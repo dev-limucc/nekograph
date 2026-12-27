@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="NekoQrLogin">Log in with QR code</string>
+    <string name="NekoQrLoginTitle">Scan to log in</string>
+    <string name="NekoQrLoginSteps">1. Open Telegram on a phone that has this account\n2. Go to Settings, then Devices\n3. Tap Link Desktop Device and scan this code</string>
+</resources>

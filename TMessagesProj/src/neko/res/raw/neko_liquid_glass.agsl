@@ -1,0 +1,86 @@
+// From MaterialGlass, https://github.com/Rahkeen/MaterialGlass
+// MIT License
+//
+// Copyright (c) 2026 Rikin Marfatia
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
+// The optics of MaterialGlass (bevel, refraction, colour fringe, mirrored rim light) for one shape, with the uniforms
+// of Telegram's liquid_glass_shader, so every glass bar and button of the app is drawn by it.
+// All lengths follow the thickness: the node may be downsampled.
+
+uniform shader img;
+
+uniform float2 center;
+uniform float2 size;
+uniform float4 radius;
+uniform float thickness;
+uniform float refract_index;
+uniform float refract_intensity;
+uniform float4 foreground_color_premultiplied;
+
+const float BEVEL = 1.25;
+const float EXTRUSION = 0.42;
+const float MAX_SLOPE = 1.2;
+const float STRENGTH = 4.0;
+const float ABERRATION = 0.45;
+const float RIM = 0.55;
+const float RIM_FLOOR = 0.15;
+const float2 LIGHT = float2(0.70710678, 0.70710678);
+
+// negative inside
+float sdf(float2 p) {
+    float2 side = p.x > 0.0 ? radius.xy : radius.zw;
+    float r = p.y > 0.0 ? side.x : side.y;
+    float2 q = abs(p) - size + r;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+half3 seen(float2 at) {
+    return img.eval(clamp(at, center - size + 0.5, center + size - 0.5)).rgb;
+}
+
+half4 main(float2 point) {
+    float2 p = point - center;
+    float edge = sdf(p);
+    // past the edge the lens goes on as at the edge: the outline clips it
+    float d = max(-edge, 0.0);
+    float bevel = max(thickness * BEVEL, 1.0);
+    half4 tint = half4(foreground_color_premultiplied);
+    if (d >= bevel) {
+        half4 flat_color = img.eval(point);
+        return half4(tint.rgb + flat_color.rgb * (1.0 - tint.a), tint.a + flat_color.a * (1.0 - tint.a));
+    }
+
+    float2 outward = float2(sdf(p + float2(1.0, 0.0)) - edge, sdf(p + float2(0.0, 1.0)) - edge);
+    float c = 1.0 - d / bevel;
+    float slope = min(EXTRUSION / BEVEL * c / sqrt(max(1.0 - c * c, 1.0e-4)), MAX_SLOPE);
+    float3 n = normalize(float3(outward * slope, 1.0));
+
+    float2 refracted = refract(float3(0.0, 0.0, 1.0), n, 1.0 / refract_index).xy;
+    float2 offset = refracted * thickness * STRENGTH * refract_intensity;
+    float2 fringe = refracted * thickness * ABERRATION * refract_intensity;
+    half3 color = half3(seen(point + offset + fringe).r, seen(point + offset).g, seen(point + offset - fringe).b);
+    color = tint.rgb + color * (1.0 - tint.a);
+
+    float axis = dot(normalize(n.xy + float2(1.0e-5, 0.0)), LIGHT);
+    float directional = axis * axis * axis * axis;
+    float rim = (1.0 - n.z) * (RIM_FLOOR + (1.0 - RIM_FLOOR) * directional) * RIM;
+    return half4(clamp(color + half3(rim), 0.0, 1.0), 1.0);
+}

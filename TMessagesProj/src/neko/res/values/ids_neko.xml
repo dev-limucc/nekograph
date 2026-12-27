@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="neko_icon" type="id" />
+    <item name="neko_glass_press" type="id" />
+    <item name="neko_glass_placed" type="id" />
+    <item name="neko_glass_bead" type="id" />
+    <item name="neko_glass_melt" type="id" />
+    <item name="neko_glass_folders" type="id" />
+    <item name="neko_glass_piece" type="id" />
+    <item name="neko_actions" type="id" />
+    <item name="neko_mention_id" type="id" />
+    <item name="neko_mention_contact" type="id" />
+    <item type="id" name="neko_glass_plain" />
+    <item name="neko_changing_rows" type="id" />
+    <item name="neko_bar_colors" type="id" />
+</resources>

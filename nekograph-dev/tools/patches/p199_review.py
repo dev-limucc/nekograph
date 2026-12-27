@@ -1,0 +1,108 @@
+"""What the last look at everything together has found."""
+import sys
+from patchlib import Patch
+x = Patch(sys.argv[1])
+M = 'TMessagesProj/src/main/java/org/telegram/messenger/'
+
+# ---- people and bots that are used often: what a lock has taken out comes back when it is gone. Telegram never takes back the mark that it has asked the server, so that mark goes too
+x.before(M + 'MediaDataController.java', '    public void loadHints(boolean cache) {\n',
+         '    public void nekoLoadHintsAgain() { buildShortcuts(); if (loaded) { loaded = loading = false; loadHints(true); } } // NEKO:HC69\n\n')
+
+# ---- a video link from another app, and the card under one
+L = 'TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java'
+x.before(L, "                if (!TextUtils.isEmpty(message)) {\n                    sendingText = message;\n", '                final CharSequence nekoGiven = sendingText; // NEKO:VL3\n')
+x.before(L, "                        sendShareText(accountInstance, dialogsFragment, sendingText, did, replyToMsg, topicId, notify, scheduleDate, scheduleRepeatPeriod);\n", '''                        final CharSequence nekoText = sendingText;
+                        final MessageObject nekoTopic = replyToMsg;
+                        if (!org.nekograph.feature.links.VideoLinks.shares(accountInstance, nekoGiven, nekoText, did, nekoTopic, dids.size() == 1, notify, scheduleDate, () -> sendShareText(accountInstance, dialogsFragment, nekoText, did, nekoTopic, topicId, notify, scheduleDate, scheduleRepeatPeriod))) // NEKO:VL3
+''')
+x.after('TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java', "        public void didPressWebPage(ChatMessageCell cell, TLRPC.WebPage webpage, String url, boolean safe) {\n            if (url == null) {\n                return;\n            }\n",
+        "            if (org.nekograph.feature.links.VideoLinks.opens(ChatActivity.this, new URLSpan(url), false)) return; // NEKO:VL4\n")
+# ---- the menu of a picture beside the messages, of a person and of a channel
+C, MENU = 'TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java', 'org.nekograph.feature.message.MemberMenu'
+def more(who, mark): return f"""                final java.util.Map<AvatarPreviewer.MenuItem, Runnable> nekoMore = {MENU}.more(ChatActivity.this, cell, {who}); // NEKO:{mark}
+                final AvatarPreviewer.MenuItem[] nekoItems = {MENU}.items(menuItems, nekoMore);
+"""
+SWITCH, LIST, PLAIN = '                        switch (item) {\n', '                    ItemOptions.makeOptions(ChatActivity.this, cell)\n', '                        .setDrawScrim(false)\n'
+x.sub(C, '                final AvatarPreviewer.MenuItem[] nekoItems = org.nekograph.Hook.memberItems(menuItems, user, currentChat); // NEKO:MM8\n', more('user', 'MM8'))
+x.sub(C, SWITCH + """                            case MESSAGES: // NEKO:MM9
+                                org.nekograph.Hook.memberMessages(ChatActivity.this, currentChat.id, user.id);
+                                break;
+                            case MEDIA:
+                                org.nekograph.Hook.memberMedia(ChatActivity.this, currentChat.id, user.id);
+                                break;
+                            case USERNAME:
+                                org.nekograph.Hook.memberUsername(ChatActivity.this, user.id);
+                                break;
+""", f'                        if ({MENU}.click(nekoMore, item)) return; // NEKO:MM9\n' + SWITCH)
+FIRST = '                        .add(R.drawable.msg_openprofile, getString(R.string.OpenProfile), () -> {\n                            openProfile(%s);\n'
+for who in ('user', 'chat'): x.sub(C, LIST + FIRST % who, LIST.replace('ItemOptions', MENU + '.rows(ItemOptions', 1) + FIRST % who)
+MEMBER = 'currentChat != null && !ChatObject.isChannelAndNotMegaGroup(currentChat)'
+x.sub(C, f"""                        }})
+                        .addIf({MEMBER}, R.drawable.msg_message, getString(R.string.NekoShowMessages), () -> org.nekograph.Hook.memberMessages(ChatActivity.this, currentChat.id, user.id)) // NEKO:MM11
+                        .addIf({MEMBER}, R.drawable.msg_media, getString(R.string.NekoShowMedia), () -> org.nekograph.Hook.memberMedia(ChatActivity.this, currentChat.id, user.id)) // NEKO:MM12
+                        .addIf(org.nekograph.Hook.hasUsername(user), R.drawable.msg_copy, getString(R.string.NekoCopyUsername), () -> org.nekograph.Hook.memberUsername(ChatActivity.this, user.id)) // NEKO:MM13
+""", '                        }), nekoMore) // NEKO:MM11\n')
+CHANNEL = """                final TLRPC.ChatFull chatFull = getMessagesController().getChatFull(chat.id);
+                final AvatarPreviewer.Data data;
+                if (chatFull != null) {
+                    data = AvatarPreviewer.Data.of(chat, chatFull, menuItems);
+                } else {
+                    data = AvatarPreviewer.Data.of(chat, classGuid, menuItems);
+"""
+x.sub(C, CHANNEL, more('chat', 'MM12') + CHANNEL.replace(', menuItems)', ', nekoItems)'))
+x.before(C, SWITCH + '                            case OPEN_PROFILE:\n                                openProfile(chat);\n', f'                        if ({MENU}.click(nekoMore, item)) return; // NEKO:MM13\n')
+x.sub(C, '                            openSearchWithChat(chat);\n                        })\n' + PLAIN, '                            openSearchWithChat(chat);\n                        }), nekoMore) // NEKO:MM14\n' + PLAIN)
+x.sub('TMessagesProj/src/main/java/org/telegram/ui/AvatarPreviewer.java', 'R.drawable.msg_menu_stories);\n', """R.drawable.msg_menu_stories),
+        PERMISSION("ChangePermissions", R.string.ChangePermissions, R.drawable.msg_permissions),
+        KICK("KickFromGroup", R.string.KickFromGroup, R.drawable.msg_remove); // NEKO:MM15
+""")
+
+# ---- the menu of a profile: Telegraph's lines stand before "Report" and "Log Out", the ID behind them
+P = 'TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java'
+OWN = '        if (!myProfile && !isTopic) org.nekograph.feature.profile.ProfileMenu.add(this, otherItem, getDialogId(), gallery_menu_save, () -> avatarsViewPager); // NEKO:PM1\n'
+x.sub(P, OWN, '        if (!myProfile && !isTopic) org.nekograph.feature.profile.ProfileMenu.addId(this, otherItem, getDialogId()); // NEKO:PM11\n')
+x.before(P, '        if (userId != 0 && !isBot && !myProfile) {\n            otherItem.addSubItem(report, ', OWN + '\n')
+
+# ---- the plan of a queue in another time zone, see DownloadSchedule
+QUEUES = '        <receiver android:name="org.nekograph.feature.download.DownloadSchedule" android:exported="false" />\n'
+x.sub('TMessagesProj/src/main/AndroidManifest.xml', QUEUES, QUEUES.replace(' />', '''> <!-- NEKO: an alarm stays at the hour of the zone in which it was set -->
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>'''))
+
+# ---- the caption of a picture: Telegram's input field has no AI in a secret chat, and here it has forgotten to ask
+x.sub('TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java', '        final boolean show = show_;\n', '        final boolean show = show_ && !org.nekograph.feature.input.Translator.isSecretOpen(); // NEKO:SC94\n')
+
+# ---- a picture of a secret chat that File Manager shows between those of other chats: its viewer knows no chat, the picture does
+x.sub('TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java', '            if (DialogObject.isEncryptedDialog(currentDialogId) && !isEmbedVideo || noforwards) {\n                setItemVisible(sendItem, false, false);\n            }\n',
+      '            if ((DialogObject.isEncryptedDialog(currentDialogId) || /* NEKO:FW20 */ DialogObject.isEncryptedDialog(newMessageObject.getDialogId())) && !isEmbedVideo || noforwards) {\n                setItemVisible(sendItem, false, false);\n            } else if (opennedFromMedia && newMessageObject.canForwardMessage()) { // NEKO:FW20 the one before can be of a secret chat\n                setItemVisible(sendItem, true, false);\n            }\n')
+
+# ---- its caption: the menu of a message there has no "Translate", the viewer has forgotten to ask and would send the words to the server
+x.sub('TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java', '        return messageObject != null && messageObject.messageOwner != null && !TextUtils.isEmpty(messageObject.messageOwner.message) && (\n            detectedLanguage == null',
+      '        return messageObject != null && messageObject.messageOwner != null && !TextUtils.isEmpty(messageObject.messageOwner.message) && !DialogObject.isEncryptedDialog(messageObject.getDialogId()) && ( // NEKO:SC95\n            detectedLanguage == null')
+# ---- the bar of the folders has Telegram's colours, also as glass
+G, B = 'org.nekograph.design.glass.GlassFolders.', 'TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java'
+x.sub(B, f"            if ({G}twice(FilterTabsView.this, this, canvas, this::onDraw)) return; // NEKO:GC78\n", '')
+x.sub(B, f"            textPaint.setColor({G}name(FilterTabsView.this, textPaint.getColor())); // NEKO:GC79\n", '')
+x.sub(B, f"                {G}counter(FilterTabsView.this, counterPaint, textCounterPaint); // NEKO:GC79b\n", '')
+x.sub('TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java', f"            {G}glass(filterTabsView, filterTabsViewBackground); // NEKO:GC82\n", '')
+# ---- the send button melts in when it comes: Telegram can leave it there unseen, and then drawing it began the movement again and again
+E = 'TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java'
+M = 'org.nekograph.design.glass.GlassMelt.'
+x.sub(E, f'{{ {M}send(this); {M}circle(this, canvas, backgroundRect, dp(RADIUS), backgroundPaint); }} else // NEKO:GC31', f'{M}circle(this, canvas, backgroundRect, dp(RADIUS), backgroundPaint); else // NEKO:GC31')
+x.sub(E, '        public void appear() {\n            appear.force(0);\n', f'        public void appear() {{\n            {M}send(this); // NEKO:GC96\n            appear.force(0);\n')
+# ---- a switch that is seen flows to its new place, also in a row that is only told its new state, and swells while its row is held
+W = 'TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java'
+C = 'org.nekograph.design.glass.GlassControls.'
+x.sub(W, '            if (attachedToWindow && animated) {\n                animateToCheckedState(checked);', f'            if (attachedToWindow && (animated || {C}flows())) {{ // NEKO:GC97\n                animateToCheckedState(checked);')
+x.sub(W, '    @Keep\n    public void setProgress(float value) {', f"""    @Override
+    public void setPressed(boolean pressed) {{
+        super.setPressed(pressed);
+        {C}hold(this, pressed); // NEKO:GC98
+    }}
+
+    @Keep
+    public void setProgress(float value) {{""")
+x.finish()

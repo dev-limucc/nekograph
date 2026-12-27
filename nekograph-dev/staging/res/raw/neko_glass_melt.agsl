@@ -1,0 +1,99 @@
+// From MaterialGlass, https://github.com/Rahkeen/MaterialGlass
+// MIT License
+//
+// Copyright (c) 2026 Rikin Marfatia
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
+// The melting of MaterialGlass (smooth union, tint by the same weight, bevel, mirrored rim) for one piece on its way out of
+// another one. The other one draws itself: here is everything but its inside. Negative outside.
+
+uniform shader img;
+
+// centre, half size
+uniform float4 piece;
+uniform float4 from;
+uniform float2 radii;
+uniform float merge;
+// 1: the other piece is drawn here too
+uniform float alone;
+uniform float thickness;
+// how bright the rim is
+uniform float gleam;
+uniform float refract_index;
+uniform float refract_intensity;
+uniform float4 tint;
+uniform float4 from_tint;
+uniform float4 shadow;
+// radius, down
+uniform float2 fall;
+
+const float BEVEL = 1.25;
+const float EXTRUSION = 0.42;
+const float MAX_SLOPE = 1.2;
+const float STRENGTH = 4.0;
+const float RIM_FLOOR = 0.15;
+const float2 LIGHT = float2(0.70710678, 0.70710678);
+
+float box(float2 p, float4 r, float radius) {
+    float2 q = abs(p - r.xy) - r.zw + radius;
+    return radius - length(max(q, 0.0)) - min(max(q.x, q.y), 0.0);
+}
+
+// x: the distance to the edge of both, y: how much of it is the piece
+float2 both(float2 p) {
+    float a = box(p, piece, radii.x);
+    float b = box(p, from, radii.y);
+    float k = max(merge, 0.01);
+    float h = clamp(0.5 + 0.5 * (a - b) / k, 0.0, 1.0);
+    return float2(mix(b, a, h) + k * h * (1.0 - h), h);
+}
+
+half4 main(float2 p) {
+    float other = max(alone, 1.0 - smoothstep(-0.7, 0.7, box(p, from, radii.y)));
+    float2 at = both(p);
+    float d = at.x;
+    float mask = smoothstep(-0.7, 0.7, d) * other;
+
+    half4 under = half4(0.0);
+    if (mask < 1.0 && shadow.a > 0.0) {
+        float2 s = both(p - float2(0.0, fall.y));
+        under = half4(shadow) * half(smoothstep(-1.4 * fall.x, 0.6 * fall.x, s.x) * max(alone, s.y) * other);
+    }
+    if (mask <= 0.0) return under;
+
+    half4 color = half4(mix(from_tint, tint, at.y));
+    float bevel = max(thickness * BEVEL, 1.0);
+    half3 seen;
+    float rim = 0.0;
+    if (d >= bevel) {
+        seen = img.eval(p).rgb;
+    } else {
+        float2 outward = float2(d - both(p + float2(1.0, 0.0)).x, d - both(p + float2(0.0, 1.0)).x);
+        float c = 1.0 - max(d, 0.0) / bevel;
+        float slope = min(EXTRUSION / BEVEL * c / sqrt(max(1.0 - c * c, 1.0e-4)), MAX_SLOPE);
+        float3 n = normalize(float3(outward * slope, 1.0));
+        float2 bent = refract(float3(0.0, 0.0, 1.0), n, 1.0 / refract_index).xy;
+        seen = img.eval(p + bent * thickness * STRENGTH * refract_intensity).rgb;
+        float axis = dot(normalize(n.xy + float2(1.0e-5, 0.0)), LIGHT);
+        rim = (1.0 - n.z) * (RIM_FLOOR + (1.0 - RIM_FLOOR) * axis * axis * axis * axis) * gleam;
+    }
+    half3 lit = clamp(color.rgb + seen * (1.0 - color.a) + half3(rim), 0.0, 1.0);
+    return half4(lit, 1.0) * half(mask) + under * half(1.0 - mask);
+}

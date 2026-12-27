@@ -1,0 +1,94 @@
+// From MaterialGlass, https://github.com/Rahkeen/MaterialGlass
+// MIT License
+//
+// Copyright (c) 2026 Rikin Marfatia
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
+// One small piece of MaterialGlass for controls: the same bevel, refraction, colour fringe and mirrored rim light. What it
+// bends is a bar with two colours (the track of a switch or slider) that is calculated, so nothing has to be captured.
+// All colours are premultiplied.
+
+uniform float2 center;
+uniform float2 half_size;
+uniform float radius;
+uniform float bevel;
+uniform float strength;
+uniform float4 tint;
+uniform float shadow;       // how far it reaches, 0 for none
+uniform float4 bar;        // left, top, right, bottom
+uniform float bar_split;
+uniform float4 bar_start;
+uniform float4 bar_end;
+
+const float SLOPE = 0.34;
+const float MAX_SLOPE = 1.2;
+const float ABERRATION = 0.12;
+const float RIM = 1.5;
+const float RIM_FLOOR = 0.15;
+const float SHADE = 0.45;
+const float2 LIGHT = float2(0.70710678, 0.70710678);
+
+float box(float2 p, float2 size, float r) {
+    float2 q = abs(p) - size + r;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+float4 behind(float2 at) {
+    float2 size = (bar.zw - bar.xy) * 0.5;
+    if (size.y <= 0.0) return float4(0.0);
+    float inside = clamp(0.5 - box(at - (bar.xy + bar.zw) * 0.5, size, min(size.x, size.y)), 0.0, 1.0);
+    return mix(bar_start, bar_end, clamp(at.x - bar_split + 0.5, 0.0, 1.0)) * inside;
+}
+
+half4 glass(float2 point) {
+    float2 p = point - center;
+    float edge = box(p, half_size, radius);
+    float mask = clamp(0.5 - edge, 0.0, 1.0);
+    if (mask <= 0.0) return half4(0.0);
+    float d = max(-edge, 0.0);
+    if (d >= bevel) {
+        float4 under = behind(point);
+        return half4(tint + under * (1.0 - tint.a)) * mask;
+    }
+    float2 outward = float2(box(p + float2(1.0, 0.0), half_size, radius) - edge, box(p + float2(0.0, 1.0), half_size, radius) - edge);
+    float c = 1.0 - d / bevel;
+    float3 n = normalize(float3(outward * min(SLOPE * c / sqrt(max(1.0 - c * c, 1.0e-4)), MAX_SLOPE), 1.0));
+    float2 bent = refract(float3(0.0, 0.0, 1.0), n, 1.0 / 1.5).xy;
+    float4 red = behind(point + bent * strength * (1.0 + ABERRATION)), green = behind(point + bent * strength), blue = behind(point + bent * strength * (1.0 - ABERRATION));
+    float4 color = float4(red.r, green.g, blue.b, max(red.a, max(green.a, blue.a)));
+    color = tint + color * (1.0 - tint.a);
+
+    float axis = dot(normalize(n.xy + float2(1.0e-5, 0.0)), LIGHT);
+    float directional = axis * axis * axis * axis;
+    float slope = 1.0 - n.z;
+    float shade = slope * (1.0 - directional) * SHADE;
+    color = float4(color.rgb * (1.0 - shade), max(color.a, shade));
+    float rim = slope * (RIM_FLOOR + (1.0 - RIM_FLOOR) * directional) * RIM;
+    color = float4(color.rgb + rim * (1.0 - color.rgb), max(color.a, rim));
+    return half4(clamp(color, 0.0, 1.0)) * mask;
+}
+
+half4 main(float2 point) {
+    half4 piece = glass(point);
+    if (shadow <= 0.0 || piece.a >= 1.0) return piece;
+    float away = max(box(point - center - float2(0.0, shadow * 0.35), half_size, radius), 0.0) / shadow;
+    float dark = 0.26 * exp(-3.0 * away * away) * clamp(0.5 + box(point - center, half_size, radius), 0.0, 1.0);
+    return half4(piece.rgb, piece.a + dark * (1.0 - piece.a));
+}

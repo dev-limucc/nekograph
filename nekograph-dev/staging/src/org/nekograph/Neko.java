@@ -46,6 +46,7 @@ import org.nekograph.feature.general.PictureTouch;
 import org.nekograph.feature.general.ScreenLight;
 import org.nekograph.feature.ghost.AlwaysOnline;
 import org.nekograph.feature.ghost.Ghost;
+import org.nekograph.feature.ghost.GhostMarks;
 import org.nekograph.feature.hashtag.HashtagsActivity;
 import org.nekograph.feature.input.Translator;
 import org.nekograph.feature.input.UzbekScreen;
@@ -298,7 +299,7 @@ public final class Neko {
         SettingsRegistry.add(section("app_pattern", R.string.NekoPatternAppGroup, R.drawable.msg_secret)
                 .group(R.string.NekoGroupSettings, PatternLook.APP.vibrate, PatternLook.APP.unseen, PatternLook.APP.noError, PatternLook.APP.size));
         SettingsRegistry.add(section("ghost", R.string.NekoGhost, R.drawable.neko_ghost)
-                .group(R.string.NekoGroupSettings, Ghost.on, Ghost.what, Ghost.answer, AlwaysOnline.on).note(R.string.NekoGhostNote));
+                .group(R.string.NekoGroupSettings, Ghost.on, Ghost.what, Ghost.answer, GhostMarks.on, AlwaysOnline.on).note(R.string.NekoGhostNote));
         waiting();
     }
 

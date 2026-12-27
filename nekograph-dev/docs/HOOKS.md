@@ -1016,6 +1016,9 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | GH12 | tgnet/ConnectionsManager.java | setAppPaused | the network is not paused then |
 | GH13 | tgnet/ConnectionsManager.java | resumeNetworkMaybe | and does not fall asleep again |
 | GH14 | tgnet/ConnectionsManager.java | isPushConnectionEnabled | the push connection is on then; Telegram's own switch keeps its value |
+| GH15 | ui/Cells/GroupCreateUserCell.java, ui/Cells/ManageChatUserCell.java, ui/Cells/UserCell.java, ui/Cells/UserCell2.java, ui/Cells/ProfileSearchCell.java | update | the own row is not called online while Ghost mode hides it |
+| GH16 | messenger/LocaleController.java | formatUserStatus | its text then |
+| GH17 | messenger/MessagesController.java | markDialogAsRead, at the start | what is read in Ghost mode gets its ghost |
 | AL1 | messenger/AndroidUtilities.java | openDocument, before a file is handed to Android | app files from lists and viewers take the way they have in a chat: checked first |
 | AL2 | messenger/AndroidUtilities.java | openForView, both | the check knows the message, so it can tell about the sender and delete the file |
 | AL3 | messenger/DownloadController.java | canDownloadMediaInternal(MessageObject) | app files never load by themselves, neither in a bubble nor in a list |

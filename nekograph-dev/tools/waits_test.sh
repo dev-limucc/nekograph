@@ -12,8 +12,8 @@ net disable; bash tools/t.sh signed x 1; $ADB shell input keyevent HOME </dev/nu
 is "without permission: runs in front" isForeground=true "$(front)"; for i in 1 2 3 4 5 6; do [ "$(notice)" = 1 ] && break; sleep 2; done; is "under a notification" 1 "$(notice)"; state "without permission"
 $ADB shell cmd statusbar expand-notifications </dev/null; sleep 1.5; shot wt1; $ADB shell cmd statusbar collapse </dev/null
 allow +; is "allowed: stays in front, an app behind others would be frozen" isForeground=true "$(front)"; is "under one notification" 1 "$(notice)"; is "still runs" 1 "$(runs)"
-$ADB shell cmd statusbar expand-notifications </dev/null; sleep 1.5; shot wt2; $ADB shell cmd statusbar collapse </dev/null
-is "it can be swiped away" 0 "$($ADB shell dumpsys notification --noredact </dev/null | tr -d '\r' | grep -A12 "NotificationRecord.*pkg=$P.*id=7301" | grep -m1 -oE 'flags=[^ ]*[A-Z_|]*' | grep -c 'ONGOING\|NO_DISMISS\|NO_CLEAR')"
+$ADB shell cmd statusbar expand-notifications </dev/null; sleep 1.5; shot wt2
+U=$(ui); Y=$(at 'Waiting for messages' | cut -d' ' -f2); [ -n "$Y" ] && $ADB shell input swipe 250 $Y 1050 $Y 120 </dev/null; sleep 2; is "it can be swiped away" 0 "$(notice)"; is "and the app stays awake" isForeground=true "$(front)"; $ADB shell cmd statusbar collapse </dev/null
 # two other apps, and longer than Android waits before it freezes; from 900 on it does
 for other in android.settings.SETTINGS android.intent.action.DIAL; do $ADB shell am start -a $other </dev/null >/dev/null 2>&1; sleep 2; done; sleep 15
 adj=$($ADB shell "cat /proc/\$(pidof $P)/oom_score_adj" </dev/null | tr -d '\r'); [ "${adj:-1000}" -lt 900 ] && echo "ok: awake behind two other apps" || echo "FAIL awake behind two other apps: $adj"; state "behind two other apps"

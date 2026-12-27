@@ -49,6 +49,8 @@ import org.telegram.tgnet.tl.TL_phone;
 import org.telegram.tgnet.tl.TL_stories;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.SimpleTextView;
+import org.telegram.ui.Cells.ManageChatUserCell;
+import org.telegram.ui.Cells.UserCell;
 import org.telegram.ui.Components.Bulletin;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.ProfileActivity;
@@ -190,13 +192,33 @@ public final class GhostTest {
             hide(c[0]);
             set(AlwaysOnline.on, c[1]);
             set(off, c[2]);
+            gone(account, false);
             final TL_account.updateStatus status = new TL_account.updateStatus();
             status.offline = c[3] == 1;
-            Ghost.block(account, status, null, null);
-            if (status.offline != (c[4] == 1)) wrong.append(Arrays.toString(c));
+            final boolean blocked = Ghost.block(account, status, null, null);
+            if (blocked || status.offline != (c[4] == 1)) wrong.append(Arrays.toString(c));
         }
         set(off, 0);
         is("online or offline, " + cases.length + " cases", "", wrong.toString());
+
+        hide(ALL);
+        final String[] said = {"nothing"};
+        final RequestDelegate hears = (answer, error) -> said[0] = answer + ", " + error;
+        final TL_account.updateStatus here = new TL_account.updateStatus();
+        in(STAGE, () -> Ghost.answered(account, here, null));
+        is("the server knows that we are gone: it hears nothing more", true, Ghost.block(account, new TL_account.updateStatus(), hears, null));
+        in(STAGE, () -> {
+        });
+        is("and Telegram hears that all is well", true, said[0].contains("boolTrue") && said[0].endsWith("null"));
+        hide(NOT_ONLINE);
+        is("not hidden any more: it is told again", false, Ghost.block(account, new TL_account.updateStatus(), null, null));
+        hide(ALL);
+        is("hidden again: once that we are gone", false, Ghost.block(account, new TL_account.updateStatus(), null, null));
+    }
+
+    /** Has the server been told that the account is gone? */
+    private static void gone(int account, boolean value) throws Exception {
+        Setting.prefs().edit().putBoolean(SaveTest.field(Ghost.class, "GONE") + "" + UserConfig.getInstance(account).getClientUserId(), value).commit();
     }
 
     private static void needed(int account) throws Exception {
@@ -777,12 +799,14 @@ public final class GhostTest {
             });
             until(() -> hidden.equals(status(page)));
             is("own profile while the status is hidden", hidden, status(page));
+            is("the own row in two lists of people", hidden + ", " + hidden, rows(me));
             Log.i("NekoTest", "look at the profile");
             Thread.sleep(2000);
             hide(NOT_ONLINE);
             in(UI, () -> NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_STATUS));
             until(() -> online.equals(status(page)));
             is("own profile while it is not", online, status(page));
+            is("the own row then", online + ", " + online, rows(me));
         } finally {
             in(UI, () -> page.finishFragment(false));
             Thread.sleep(500);
@@ -889,6 +913,18 @@ public final class GhostTest {
     }
 
     /** 0: Ghost mode is off. */
+    private static String rows(TLRPC.User me) throws Exception {
+        final String[] all = {""};
+        in(UI, () -> {
+            final UserCell member = new UserCell(LaunchActivity.instance, 0, 0, false);
+            member.setData(me, null, null, 0);
+            final ManageChatUserCell admin = new ManageChatUserCell(LaunchActivity.instance, 0, 0, false);
+            admin.setData(me, null, null, false);
+            all[0] = ((SimpleTextView) SaveTest.field(member, "statusTextView")).getText() + ", " + ((SimpleTextView) SaveTest.field(admin, "statusTextView")).getText();
+        });
+        return all[0];
+    }
+
     private static void hide(int what) {
         set(Ghost.on, what == 0 ? 0 : 1);
         set(Ghost.what, what == 0 ? ALL : what);

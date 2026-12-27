@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 /** Our own database file. Rows of an account carry its user id, not its slot number, so they cannot leak to another login. */
 public final class NekoDb extends SQLiteOpenHelper {
 
-    private static final int VERSION = 12;
+    private static final int VERSION = 13;
     private static NekoDb instance;
     /** All reads and writes run here. */
     public static final DispatchQueue queue = new DispatchQueue("nekoDb");
@@ -80,6 +80,7 @@ public final class NekoDb extends SQLiteOpenHelper {
         createKept(db);
         createOnline(db);
         createIcons(db);
+        createGhost(db);
     }
 
     private static void createFlags(SQLiteDatabase db) {
@@ -132,6 +133,12 @@ public final class NekoDb extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE folder_icon(user_id INTEGER, folder_id INTEGER, emoji TEXT, PRIMARY KEY(user_id, folder_id))");
     }
 
+    /** From the first to the last message of a chat that was read in Ghost mode. */
+    private static void createGhost(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE ghost_read(user_id INTEGER, dialog_id INTEGER, topic_id INTEGER, first INTEGER, last INTEGER)");
+        db.execSQL("CREATE INDEX ghost_read_chat ON ghost_read(user_id, dialog_id)");
+    }
+
     private static void createPeople(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE person_watch(user_id INTEGER, person_id INTEGER, special INTEGER, special_since INTEGER, tracked_since INTEGER, PRIMARY KEY(user_id, person_id))");
         db.execSQL("CREATE TABLE person_event(id INTEGER PRIMARY KEY, user_id INTEGER, person_id INTEGER, type INTEGER, date INTEGER, old TEXT, now TEXT, photo BLOB, seen INTEGER)");
@@ -156,6 +163,7 @@ public final class NekoDb extends SQLiteOpenHelper {
                 moveOnline(db);
                 createIcons(db);
             }
+            if (from < 13) createGhost(db);
             return;
         }
         // version 1 never left the test phone

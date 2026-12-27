@@ -296,6 +296,9 @@ public final class Proof {
                 return TabsRestTest.run(account, n);
             case "answer":
                 return SheetTest.run(account);
+            // n = 1: after a start
+            case "ghost":
+                return org.nekograph.feature.ghost.GhostMarksTest.run(account, n);
             case "flow":
                 return FlowTest.run();
             case "melt":

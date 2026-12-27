@@ -1,4 +1,4 @@
-# LIMIT 900
+# LIMIT 1300
 # With the real server, on the phone with the login only: PHONE=live. Never fresh, never made-up data, no pictures of the chat list. See RealTest.
 # real_test.sh [part]...: 0 the two chats, 1 one of every kind, 2 saving, 3 forwarding, 4 the queue, 5 a reminder while the app is closed, 6 a big file stops and goes on, 7 and 8 the app dies in the middle of it, 9 editing and so on, 10 recording, 11 a video link, 12 the chat as a page, 13 and 14 what others see of us
 export ANDROID_SERIAL=emulator-5584
@@ -7,7 +7,7 @@ $ADB shell mkdir -p /sdcard/Android/data/$P/files </dev/null; MSYS_NO_PATHCONV=1
 # Telegram's questions about contacts and pictures would stand over the app
 for p in READ_CONTACTS READ_MEDIA_IMAGES READ_MEDIA_VIDEO READ_MEDIA_VISUAL_USER_SELECTED READ_MEDIA_AUDIO; do $ADB shell pm set-permission-flags $P android.permission.$p user-set user-fixed </dev/null; done
 start
-for part in ${@:-0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19}; do
+for part in ${@:-0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21}; do
   echo "- part $part"
   # here the app ends itself in the middle of a file, as when Android takes the memory
   [ $part = 7 ] && { was=$($ADB shell pidof $P </dev/null); bash tools/t.sh proof real 7 >/dev/null; for i in $(seq 200); do [ "$($ADB shell pidof $P </dev/null)" = "$was" ] || break; sleep 1; done; [ $i = 200 ] && echo "FAIL it never came to the middle"; sleep 2; start; continue; }
@@ -18,8 +18,8 @@ for part in ${@:-0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19}; do
     # the app that was in front last is never frozen, so two others are opened
     for other in android.settings.SETTINGS android.intent.action.DIAL; do $ADB shell am start -a $other </dev/null >/dev/null 2>&1; sleep 2; done; for i in $(seq 100); do sleep 1; done; }
   # the chat that was hidden before stays so over a start
-  [ $part = 16 ] && start
-  proof real $part 260
+  [ $part = 16 ] || [ $part = 21 ] && start
+  proof real $part $([ $part = 20 ] && echo 420 || echo 260)
   [ $part = 10 ] && bash tools/t.sh set round_back_camera 0 >/dev/null
   [ $part = 14 ] && { bash tools/t.sh set always_online 0 >/dev/null; $ADB shell dumpsys deviceidle whitelist -$P </dev/null >/dev/null; }
   [ $part = 5 ] || continue

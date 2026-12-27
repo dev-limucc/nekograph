@@ -10,7 +10,7 @@ list() { back; shot cl-back; alive "back from $1"; has "$(chats)" 'Person 2' "Ba
 chats() { bash tools/t.sh names | tr -d '\r' | tail -1; }
 NOTICE="-a com.tmessages.openchat0.1 --ei currentAccount 0" LINK="-a android.intent.action.VIEW -d" SHARED="-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT Hello"
 
-fresh; bash tools/t.sh home 24 >/dev/null; sleep 1.5; offline; bash tools/t.sh accounts 2 2; start; bash tools/t.sh home 24 >/dev/null; sleep 1.5; alive "ready"
+fresh; bash tools/t.sh home 24 >/dev/null; keyed; offline; bash tools/t.sh accounts 2 2; start; bash tools/t.sh home 24 >/dev/null; sleep 1.5; alive "ready"
 if [ "${1:-}" != code ]; then
 door "a message of a person" '^880000001 of 2' $NOTICE --el userId 880000001; shot cl1; list "a person"
 door "a message in a group" '^-990003 of 2' $NOTICE --el chatId 990003; list "a group"

@@ -10,6 +10,7 @@ import android.provider.MediaStore;
 import android.view.MotionEvent;
 
 import org.nekograph.Proof;
+import org.nekograph.TestReceiver;
 import org.nekograph.design.Notes;
 import org.nekograph.feature.chatmenu.ExportTest;
 import org.nekograph.feature.ghost.Ghost;
@@ -81,7 +82,8 @@ public final class RealTest {
      * part: 0 the two chats, 1 one of every kind into the channel, 2 saving out of it, 3 forwarding out of it, 4 the queue, 5 a reminder for a closed app,
      * 6 a big file that stops and goes on, 7 the app dies in the middle of it, 8 after the next start, 9 editing, answering, pinning, deleting,
      * 10 a voice message and a round video with a finger, 11 a link that becomes a video, 12 the chat as a page, 13 what others see of us, 14 the same while the app is closed,
-     * 15 the second chat is hidden, 16 after the next start it is nowhere and comes back, 17 copies that are sent later, 18 a chat is counted completely, 19 a backup and back
+     * 15 the second chat is hidden, 16 after the next start it is nowhere and comes back, 17 copies that are sent later, 18 a chat is counted completely, 19 a backup and back,
+     * 20 what others see of us in Ghost mode while we do this and that, 21 the same after a start
      */
     public static String run(int account, int part) {
         final TLRPC.User me = UserConfig.getInstance(account).getCurrentUser();
@@ -104,6 +106,7 @@ public final class RealTest {
                 else if (part == 11) link(proof, account, chat(account, false));
                 else if (part == 12) export(proof, chat(account, true));
                 else if (part == 13) seen(proof, account);
+                else if (part == 20 || part == 21) gone(proof, account, chat(account, false), part == 21);
                 else if (part == 14) status(proof, account, true, 5000, "always online: others see us although the app is closed");
                 else if (part == 15 || part == 16) hidden(proof, account, chat(account, false), part == 16);
                 else if (part == 18) count(proof, account, chat(account, true));
@@ -566,6 +569,97 @@ public final class RealTest {
                     return now[0] == online;
                 })
                 .then(0, () -> Proof.that(now[0] == online, claim, said[0]));
+    }
+
+    /** Ghost mode is on, and the server is asked about us again and again. It stays on for the start in between, then it is turned off. */
+    private static void gone(Proof proof, int account, long to, boolean after) {
+        final SendMessagesHelper sender = SendMessagesHelper.getInstance(account);
+        final ConnectionsManager server = ConnectionsManager.getInstance(account);
+        final MessagesController chats = MessagesController.getInstance(account);
+        if (after) {
+            watch(proof, account, 25, "the app was started again", prefs().getInt("last_seen", 0));
+            proof.then(0, () -> Ghost.on.set(0));
+            return;
+        }
+        proof.then(0, () -> {
+            Ghost.what.set(15);
+            Ghost.on.set(0);
+        });
+        status(proof, account, true, 75_000, "before it others see us online");
+        proof.then(0, () -> Ghost.on.set(1));
+        watch(proof, account, 9, "it is turned on", -1);
+        watch(proof, account, 125, "for two minutes nothing is done", 0);
+        proof.then(0, () -> TestReceiver.open(account, to));
+        watch(proof, account, 9, "a chat is opened", 0);
+        proof.then(0, () -> {
+            final TLRPC.TL_messages_saveDraft draft = new TLRPC.TL_messages_saveDraft();
+            draft.peer = chats.getInputPeer(to);
+            draft.message = "Draft of the test";
+            server.sendRequest(draft, null);
+        });
+        watch(proof, account, 9, "a draft is saved", 0);
+        proof.then(0, () -> {
+            final TLRPC.TL_messages_saveDraft none = new TLRPC.TL_messages_saveDraft();
+            none.peer = chats.getInputPeer(to);
+            none.message = "";
+            server.sendRequest(none, null);
+            newer = Integer.MAX_VALUE;
+            sender.sendMessage(SendMessageParams.of("Words of a ghost", to, null, null, null, true, null, null, null, true, 0, 0, null, false));
+        });
+        watch(proof, account, 20, "a message is sent", -1);
+        proof.then(0, () -> {
+            final ArrayList<Integer> ids = new ArrayList<>();
+            for (MessageObject m : Proof.chat().messages) if ("Words of a ghost".contentEquals(m.messageOwner.message + "")) ids.add(m.getId());
+            Proof.that(ids.size() == 1, "it stands in the chat", ids);
+            chats.deleteMessages(ids, null, null, to, 0, true, 0);
+        });
+        watch(proof, account, 9, "and deleted", 0);
+        proof.then(0, () -> {
+            // told once more although it knows: only to learn whether that moves the time
+            Ghost.what.set(14);
+            Ghost.what.set(15);
+        });
+        watch(proof, account, 9, "told once more", -1);
+        proof.then(0, () -> LaunchActivity.getLastFragment().finishFragment());
+    }
+
+    /** seen: 0 "last seen" stays at its time, another number: at this one, -1: it may move. */
+    private static void watch(Proof proof, int account, int seconds, String what, int seen) {
+        final long[] start = {0};
+        final int[] first = {seen}, last = {0}, online = {0}, answers = {0};
+        final boolean[] now = {true};
+        final ConnectionsManager server = ConnectionsManager.getInstance(account);
+        proof.then(0, () -> {
+                    start[0] = System.currentTimeMillis();
+                    asked = 0;
+                })
+                .until(seconds * 1000 + 9000, () -> {
+                    final long time = System.currentTimeMillis();
+                    if (time - asked > BETWEEN && time - start[0] < seconds * 1000L) {
+                        asked = time;
+                        final TLRPC.TL_users_getUsers me = new TLRPC.TL_users_getUsers();
+                        me.id.add(new TLRPC.TL_inputUserSelf());
+                        server.sendRequest(me, (answer, error) -> {
+                            if (!(answer instanceof Vector)) return;
+                            final TLRPC.UserStatus status = ((TLRPC.User) ((Vector<?>) answer).objects.get(0)).status;
+                            answers[0]++;
+                            now[0] = status instanceof TLRPC.TL_userStatusOnline;
+                            if (now[0]) online[0]++;
+                            else if (status != null) {
+                                last[0] = status.expires;
+                                if (first[0] <= 0) first[0] = last[0];
+                            }
+                        });
+                    }
+                    return time - start[0] > seconds * 1000L + 1500;
+                })
+                .then(0, () -> {
+                    final String said = answers[0] + " answers, online in " + online[0] + ", last seen moved by " + (last[0] - first[0]) + " s, " + (server.getCurrentTime() - last[0]) + " s ago";
+                    Proof.say(what + ": " + said);
+                    Proof.that(answers[0] > 0 && !now[0], what + ": others see us offline", said);
+                    if (seen >= 0) Proof.that(online[0] == 0 && last[0] == first[0], what + ": and \"last seen\" does not move", said);
+                    prefs().edit().putInt("last_seen", last[0]).commit();
+                });
     }
 
     private static void hidden(Proof proof, int account, long chat, boolean after) {

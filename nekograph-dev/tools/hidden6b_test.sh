@@ -11,7 +11,7 @@ step() {
   log | grep -oE '(ok:|FAIL|skip:).*'; [ $i -lt 150 ] || echo "FAIL $1 does not end"
 }
 fresh; $ADB logcat -G 8M </dev/null
-offline
+keyed; offline
 W=.2 bash tools/t.sh away codes >/dev/null; bash tools/t.sh accounts 3 3 >/dev/null; start; bash tools/t.sh home 24 >/dev/null; sleep 1.5
 # the bubble closes the main window, so it comes last
 for s in gallery logins callers rings voice left tries fresh bubble; do step $s; done

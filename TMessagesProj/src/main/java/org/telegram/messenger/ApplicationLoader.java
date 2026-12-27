@@ -266,7 +266,7 @@ public class ApplicationLoader extends Application {
         }
 
         org.nekograph.feature.account.Accounts.start(); // NEKO:NT14
-        org.nekograph.feature.kept.Kept.start(); // NEKO:KE1
+        org.nekograph.feature.kept.Kept.start(); org.nekograph.feature.ghost.GhostMarks.start(); // NEKO:KE1
         org.nekograph.core.ChatFlags.load(); // NEKO:RF8
         ApplicationLoader app = (ApplicationLoader) ApplicationLoader.applicationContext;
         app.initPushServices();

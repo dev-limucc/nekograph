@@ -69,11 +69,12 @@ import java.util.function.Consumer;
 /** The top of the chat list: icons in the bar, the three-dot menu and its "more" page, all from one {@link ItemSet}. */
 public final class MainMenu {
 
-    public static final String DOWNLOADS = "downloads", LOCK = "lock", CATEGORIES = "categories", SEARCH = "search", NEW = "new", BOTS = "bots";
+    public static final String DOWNLOADS = "downloads", LOCK = "lock", CATEGORIES = "categories", SEARCH = "search", NEW = "new", BOTS = "bots", GHOST = "ghost";
     private static final String[] KINDS_OF_CHATS = {"new_group", "new_channel", "new_secret"};
 
-    public static final ItemSet SET = new ItemSet("main_menu", R.string.NekoMainMenu, R.string.NekoZoneBar, R.string.NekoZoneMenu, R.string.NekoZoneMore).firstMax(3)
+    public static final ItemSet SET = new ItemSet("main_menu", R.string.NekoMainMenu, R.string.NekoZoneBar, R.string.NekoZoneMenu, R.string.NekoZoneMore).firstMax(4)
             .add(SEARCH, R.string.Search, R.drawable.outline_header_search)
+            .add(GHOST, R.string.NekoGhost, R.drawable.neko_ghost)
             .add(CATEGORIES, R.string.NekoCategories, R.drawable.neko_categories, true, () -> Categories.any(UserConfig.selectedAccount) && !Locks.isOpen(UserConfig.selectedAccount)) // the hidden section is not filtered
             .add(LOCK, R.string.AccDescrPasscodeLock, R.drawable.outline_header_lock_24, true, () -> !SharedConfig.passcodeHash.isEmpty())
             .nextZone()
@@ -112,7 +113,6 @@ public final class MainMenu {
             .add("new_channel", R.string.NewChannel, R.drawable.msg_channel, false, null)
             .add("new_secret", R.string.NewSecretChat, R.drawable.msg_secret, false, null)
             .add("read_all", R.string.MarkAllAsRead, R.drawable.msg_markread, false, null)
-            .add("ghost", R.string.NekoGhost, R.drawable.neko_ghost, false, null)
             .add("recap", R.string.NekoRecap, R.drawable.msg_calendar2);
 
     static {
@@ -244,12 +244,12 @@ public final class MainMenu {
 
     public static int icon(ItemSet.Item item) {
         if (item.key.equals(CATEGORIES) && Categories.active(UserConfig.selectedAccount) != Categories.ALL) return R.drawable.neko_categories_on;
-        if (item.key.equals("ghost") && Ghost.on.on()) return R.drawable.neko_ghost_on;
+        if (item.key.equals(GHOST) && Ghost.on.on()) return R.drawable.neko_ghost_on;
         return item.key.equals("night") && Theme.isCurrentThemeDark() ? R.drawable.menu_day_mode_24 : item.icon;
     }
 
     public static String label(ItemSet.Item item) {
-        if (item.key.equals("ghost")) return getString(Ghost.on.on() ? R.string.NekoGhostTurnOff : R.string.NekoGhostTurnOn);
+        if (item.key.equals(GHOST)) return getString(Ghost.on.on() ? R.string.NekoGhostTurnOff : R.string.NekoGhostTurnOn);
         return getString(item.key.equals("night") ? Theme.isCurrentThemeDark() ? R.string.SwitchThemeToDay : R.string.SwitchThemeToNight : item.title);
     }
 
@@ -354,7 +354,7 @@ public final class MainMenu {
             case "proxy":
                 f.presentFragment(new ProxyListActivity());
                 break;
-            case "ghost":
+            case GHOST:
                 Ghost.toggle(f);
                 break;
             case "read_all":

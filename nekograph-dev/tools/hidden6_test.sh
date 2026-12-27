@@ -18,7 +18,7 @@ pin() {
   [ -n "$p" ] && $ADB shell input tap $p </dev/null; sleep 1
 }
 fresh; $ADB logcat -G 8M </dev/null; $ADB shell pm grant $P android.permission.WRITE_CONTACTS </dev/null
-offline
+keyed; offline
 W=.2 bash tools/t.sh away codes >/dev/null; bash tools/t.sh accounts 3 3 >/dev/null; start; bash tools/t.sh home 24 >/dev/null; sleep 1.5
 # the last step opens the hidden account
 for s in lists locations player notices android phone; do step $s; done

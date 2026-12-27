@@ -2958,6 +2958,7 @@ public class LocaleController {
     }
 
     public static String formatUserStatus(int currentAccount, TLRPC.User user, boolean[] isOnline, boolean[] madeShorter) {
+        if (org.nekograph.feature.ghost.Ghost.hidesMe(currentAccount, user)) return org.nekograph.feature.ghost.Ghost.ownStatus(); // NEKO:GH16
         if (user != null && user.status != null && user.status.expires == 0) {
             if (user.status instanceof TLRPC.TL_userStatusRecently) {
                 user.status.expires = user.status.by_me ? -1000 : -100;

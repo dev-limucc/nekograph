@@ -105,4 +105,16 @@ x.sub(W, '    @Keep\n    public void setProgress(float value) {', f"""    @Overr
 
     @Keep
     public void setProgress(float value) {{""")
+# ---- Ghost mode: the own row in lists of people is not called online, what was read has its ghost
+O, G = 'TMessagesProj/src/main/java/org/telegram/', 'org.nekograph.feature.ghost.'
+MY, STATUS = 'UserConfig.getInstance(currentAccount).getClientUserId() || ', '.status != null && '
+ONLINE = '.status.expires > ConnectionsManager.getInstance(currentAccount).getCurrentTime()'
+PRIVATE = ' || MessagesController.getInstance(currentAccount).onlinePrivacy.containsKey(currentUser.id)'
+for name in ('GroupCreateUserCell', 'ManageChatUserCell', 'UserCell', 'UserCell2'):
+    was = f'currentUser.id == {MY}currentUser{STATUS}currentUser{ONLINE}{PRIVATE}) {{'
+    x.sub(O + f'ui/Cells/{name}.java', was, f'!{G}Ghost.hidesMe(currentAccount, currentUser) && ({was[:-3]})) {{ // NEKO:GH15')
+x.sub(O + 'ui/Cells/ProfileSearchCell.java', f'if (user != null && (user.id == {MY}user{STATUS}user{ONLINE})) {{', f'if (user != null && !{G}Ghost.hidesMe(currentAccount, user) && (user.id == {MY}user{STATUS}user{ONLINE})) {{ // NEKO:GH15')
+x.after(O + 'messenger/LocaleController.java', '    public static String formatUserStatus(int currentAccount, TLRPC.User user, boolean[] isOnline, boolean[] madeShorter) {\n', f'        if ({G}Ghost.hidesMe(currentAccount, user)) return {G}Ghost.ownStatus(); // NEKO:GH16\n')
+x.after(O + 'messenger/MessagesController.java', '    public void markDialogAsRead(long dialogId, int maxPositiveId, int maxNegativeId, int maxDate, boolean popup, long threadId, int countDiff, boolean readNow, int scheduledCount) {\n', f'        {G}GhostMarks.read(currentAccount, dialogId, threadId, maxPositiveId); // NEKO:GH17\n')
+x.sub(O + 'messenger/ApplicationLoader.java', '        org.nekograph.feature.kept.Kept.start(); // NEKO:KE1\n', f'        org.nekograph.feature.kept.Kept.start(); {G}GhostMarks.start(); // NEKO:KE1\n')
 x.finish()

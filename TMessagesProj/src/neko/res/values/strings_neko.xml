@@ -1132,6 +1132,8 @@
     <string name="NekoGhostStories">That you have seen a story</string>
     <string name="NekoGhostAnswer">Read when you answer</string>
     <string name="NekoGhostAnswerInfo">Once you write in a chat, its messages count as read for the others. Until then the chat stays unread on your other devices too.</string>
+    <string name="NekoGhostMarks">Mark what you read</string>
+    <string name="NekoGhostMarksInfo">A small ghost stands before the time of every message that you read in Ghost mode.</string>
     <string name="NekoGhostTurnOn">Turn on Ghost mode</string>
     <string name="NekoGhostTurnOff">Turn off Ghost mode</string>
     <string name="NekoGhostIsOn">Ghost mode is on.</string>

@@ -17,7 +17,7 @@ again() { $ADB shell am start -a android.intent.action.MAIN -c android.intent.ca
 last() { local p; p=$(ui | grep -E "(text|content-desc)=\"$1" | grep -oE 'bounds="[^"]*"' | tail -1 | tr -c '0-9\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'); [ -n "$p" ] && $ADB shell input tap $p </dev/null || echo "NOT FOUND: $1"; sleep ${2:-1}; }
 # a protected window is black in a screenshot, so of its bytes only the transparency is not zero
 light() { $ADB exec-out screencap </dev/null | tr -d '\000' | wc -c; }
-fresh; offline; steps codes 0
+fresh; keyed; offline; steps codes 0
 
 if [ ${PART:-1} = 1 ]; then
   # a locked chat with all four viewers over it

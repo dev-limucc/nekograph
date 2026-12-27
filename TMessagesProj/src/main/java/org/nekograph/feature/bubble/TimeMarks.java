@@ -12,13 +12,14 @@ import androidx.annotation.Nullable;
 
 import org.nekograph.core.Setting;
 import org.nekograph.feature.chatmenu.Bookmarks;
+import org.nekograph.feature.ghost.GhostMarks;
 import org.nekograph.feature.kept.Kept;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 
-/** What stands before the time of a message: the bookmark, that it was deleted, and that it was edited. */
+/** What stands before the time of a message: the bookmark, that it was read in Ghost mode, that it was deleted, and that it was edited. */
 public final class TimeMarks {
 
     private static final int NONE = 0, PENCIL = 1, PENCIL_TIME = 2, TEXT = 3;
@@ -54,9 +55,9 @@ public final class TimeMarks {
 
     /** full contains the official text, maybe with a name before it. */
     public static CharSequence add(MessageObject m, MessageObject.GroupedMessages group, CharSequence full, String official, boolean edited, int editDate) {
-        final boolean replace = edited && type.get() != TEXT && !official.isEmpty() && m.realDate == 0 && !m.isRepostPreview && !m.isEditing(), bookmark = Bookmarks.has(m);
+        final boolean replace = edited && type.get() != TEXT && !official.isEmpty() && m.realDate == 0 && !m.isRepostPreview && !m.isEditing(), bookmark = Bookmarks.has(m), ghost = GhostMarks.has(m);
         final CharSequence bin = bin(m, group);
-        if (!replace && !bookmark && bin == null) return full;
+        if (!replace && !bookmark && !ghost && bin == null) return full;
         final SpannableStringBuilder b = new SpannableStringBuilder(full);
         final int at = full.toString().lastIndexOf(official);
         if (replace) {
@@ -66,6 +67,7 @@ public final class TimeMarks {
             b.replace(at, at + official.length(), mark.append(time(m.messageOwner.date)));
         }
         if (bin != null) b.insert(at, bin);
+        if (ghost) b.insert(at, icon(R.drawable.neko_ghost_on));
         return bookmark ? b.insert(at, icon(R.drawable.neko_bookmark)) : b;
     }
 

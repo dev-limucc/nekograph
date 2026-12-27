@@ -77,7 +77,7 @@ public final class ItemSetTest {
         Check.same(set.id + ": the entries that cannot be hidden", new TreeSet<>(List.of(keys)), is);
     }
 
-    /** Six icons for the bar, which has room for three, a locked entry, and the switch in the editor of the buttons beside received messages. */
+    /** Seven icons for the bar, which has room for four, a locked entry, and the switch in the editor of the buttons beside received messages. */
     public static void editors(Proof proof, int account) {
         proof.then(0, () -> {
             final List<ItemSet.Row> rows = MainMenu.SET.copy();
@@ -85,12 +85,12 @@ public final class ItemSetTest {
             MainMenu.SET.save(rows);
             open(MainMenu.SET);
         }).then(600, () -> {
-            Check.same("the bar shows the first three", "night downloads qr", bar());
-            Check.same("what has no room there is in the menu", true, MainMenu.SET.resolve().get(1).contains(MainMenu.SET.get(MainMenu.SEARCH)));
+            Check.same("the bar shows the first four", "night downloads qr search", bar());
+            Check.same("what has no room there is in the menu", true, MainMenu.SET.resolve().get(1).contains(MainMenu.SET.get(MainMenu.GHOST)));
             tap("qr");
-            Check.same("one is hidden, so the next one gets its place", "night downloads search", bar());
-            Check.same("and is not in the menu any more", false, MainMenu.SET.resolve().get(1).contains(MainMenu.SET.get(MainMenu.SEARCH)));
-            Check.same("the order stays as it was made", "night,downloads,-qr,search,categories,lock", first(account));
+            Check.same("one is hidden, so the next one gets its place", "night downloads search ghost", bar());
+            Check.same("and is not in the menu any more", false, MainMenu.SET.resolve().get(1).contains(MainMenu.SET.get(MainMenu.GHOST)));
+            Check.same("the order stays as it was made", "night,downloads,-qr,search,ghost,categories,lock", first(account));
             close();
             MainMenu.SET.setting.setText(account, "");
             open(ChatActions.SET);

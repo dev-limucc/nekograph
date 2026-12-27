@@ -5,10 +5,12 @@ import android.view.View;
 
 import org.nekograph.design.BarColors;
 import org.nekograph.feature.categories.Categories;
+import org.nekograph.feature.ghost.Ghost;
 import org.nekograph.feature.lock.Gate;
 import org.nekograph.feature.lock.LockSettings;
 import org.nekograph.feature.lock.Locks;
 import org.nekograph.items.ItemSet;
+import org.nekograph.settings.NekoSettingsActivity;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
@@ -121,6 +123,10 @@ public final class MainBar {
             view.setContentDescription(MainMenu.label(item));
             view.setOnClickListener(v -> MainMenu.run(fragment, item.key, v));
             if (item.key.equals(MainMenu.LOCK)) view.setOnLongClickListener(v -> Gate.gesture(fragment, LockSettings.LOCK));
+            if (item.key.equals(MainMenu.GHOST)) view.setOnLongClickListener(v -> {
+                NekoSettingsActivity.open(fragment, Ghost.on);
+                return true;
+            });
             menu.removeView(view);
             menu.addView(view, at++);
             FragmentFloatingButton.setAnimatedVisibility(view, visibility);

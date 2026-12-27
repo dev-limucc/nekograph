@@ -1068,6 +1068,8 @@
     <string name="NekoGhostStories">Hikoyani koʻrganingiz</string>
     <string name="NekoGhostAnswer">Javob berganda oʻqilgan boʻlsin</string>
     <string name="NekoGhostAnswerInfo">Chatga yozganingizdan keyin undagi xabarlar boshqalar uchun oʻqilgan hisoblanadi. Ungacha chat boshqa qurilmalaringizda ham oʻqilmagan boʻlib turadi.</string>
+    <string name="NekoGhostMarks">Oʻqilganini belgilash</string>
+    <string name="NekoGhostMarksInfo">Sharpa rejimida oʻqigan har bir xabaringiz vaqti oldida kichik sharpa turadi.</string>
     <string name="NekoGhostTurnOn">Koʻrinmas rejimni yoqish</string>
     <string name="NekoGhostTurnOff">Koʻrinmas rejimni oʻchirish</string>
     <string name="NekoGhostIsOn">Koʻrinmas rejim yoqildi.</string>

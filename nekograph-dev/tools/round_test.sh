@@ -21,7 +21,7 @@ if [ ${1:-1} = 1 ]; then
 fi
 if [ ${1:-2} = 2 ]; then
   # someone made up is logged in: without an owner a message on its way does not notice that it was sent
-  offline; bash tools/t.sh signed x 1 >/dev/null
+  keyed; offline; bash tools/t.sh signed x 1 >/dev/null
   echo "- ticks"; chat -990003; back; proof ticks; shot rt5; proof ticks 1; shot rt6
   echo "- fast sending"; proof fast
   echo "- the last crash"; proof crash; bash tools/t.sh proof crash 1 >/dev/null; sleep 2; start

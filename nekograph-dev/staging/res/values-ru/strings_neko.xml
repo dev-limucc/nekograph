@@ -1068,6 +1068,8 @@
     <string name="NekoGhostStories">Что вы посмотрели историю</string>
     <string name="NekoGhostAnswer">Прочитано при ответе</string>
     <string name="NekoGhostAnswerInfo">Когда вы напишете в чат, его сообщения станут для других прочитанными. До этого чат остаётся непрочитанным и на других ваших устройствах.</string>
+    <string name="NekoGhostMarks">Отмечать прочитанное</string>
+    <string name="NekoGhostMarksInfo">Маленький призрак перед временем каждого сообщения, которое вы прочитали в режиме призрака.</string>
     <string name="NekoGhostTurnOn">Включить режим невидимки</string>
     <string name="NekoGhostTurnOff">Выключить режим невидимки</string>
     <string name="NekoGhostIsOn">Режим невидимки включён.</string>

@@ -191,7 +191,7 @@ public final class ChatListTest {
     private static void icons(Proof proof, int account) {
         proof.then(0, () -> open(new DialogsActivity(null))).then(600, () -> {
             bar = (ViewGroup) ((DialogsActivity) page()).searchItem.getParent();
-            Check.same("the first icon above the chat list is the search", "search", shown());
+            Check.same("the first icons above the chat list are the search and Ghost mode", "search ghost", shown());
             ItemSetTest.bar(MainMenu.SET, MainMenu.DOWNLOADS, "night", MainMenu.SEARCH);
             Check.same("it can be moved", "downloads night search", shown());
             ItemSetTest.bar(MainMenu.SET, MainMenu.DOWNLOADS);

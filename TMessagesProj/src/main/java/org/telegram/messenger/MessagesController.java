@@ -12860,6 +12860,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markDialogAsRead(long dialogId, int maxPositiveId, int maxNegativeId, int maxDate, boolean popup, long threadId, int countDiff, boolean readNow, int scheduledCount) {
+        org.nekograph.feature.ghost.GhostMarks.read(currentAccount, dialogId, threadId, maxPositiveId); // NEKO:GH17
         boolean createReadTask;
 
         if (threadId != 0) {

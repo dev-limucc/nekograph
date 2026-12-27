@@ -63,6 +63,7 @@ public final class Ghost {
     private static final String BY_ITSELF = "neko_by_itself";
     private static final Set<Long> unasked = Collections.synchronizedSet(new HashSet<>());
 
+    private static final String GONE = "ghost_gone_";
     /** The topic that every group with topics has. A message for it names none, or only what it answers. */
     private static final int GENERAL = 1;
     /** An account goes offline once in this time at most. */
@@ -83,6 +84,13 @@ public final class Ghost {
         SIGNS.put(TLRPC.TL_messages_readEncryptedHistory.class, READ);
         SIGNS.put(TL_stories.TL_stories_readStories.class, STORIES);
         SIGNS.put(TL_stories.TL_stories_incrementStoryViews.class, STORIES);
+    }
+
+    /** The only status that is told in Ghost mode. */
+    private static final class Leave extends TL_account.updateStatus {
+        Leave() {
+            offline = true;
+        }
     }
 
     private static final class Read extends TLRPC.TL_messages_readHistory {
@@ -129,7 +137,12 @@ public final class Ghost {
         return hides(STORIES);
     }
 
-    /** For the user's own profile. */
+    /** The own row in a list of people: Telegram always calls it online. */
+    public static boolean hidesMe(int account, TLRPC.User user) {
+        return hidesOnline() && user != null && user.id == UserConfig.getInstance(account).getClientUserId();
+    }
+
+    /** For the own profile and the own row in a list. */
     public static String ownStatus() {
         return getString(hidesOnline() ? R.string.NekoGhostStatus : R.string.Online);
     }
@@ -144,16 +157,40 @@ public final class Ghost {
 
     /** @return whether the request is held back; its sender is told that it failed */
     public static boolean block(int account, TLObject request, RequestDelegate done, RequestDelegateTimestamp doneAt) {
-        if (request instanceof TL_account.updateStatus) {
-            final TL_account.updateStatus status = (TL_account.updateStatus) request;
-            status.offline = hidesOnline() || status.offline && (!AlwaysOnline.on.on() || Accounts.isOff(account));
-            return false;
-        }
+        if (request instanceof TL_account.updateStatus) return blockStatus(account, (TL_account.updateStatus) request, done, doneAt);
         if (!on.on()) return false;
         final Integer sign = SIGNS.get(request.getClass());
         if (sign == null || !hides(sign) || passes(account, request)) return false;
         NoReports.refuse(done, doneAt);
         return true;
+    }
+
+    /**
+     * Telegram says every minute that the user is here, and that they have left when the app closes. In Ghost mode it is told once that they are gone:
+     * each time more could make "last seen just now" of it. Then Telegram hears that all is well.
+     */
+    private static boolean blockStatus(int account, TL_account.updateStatus status, RequestDelegate done, RequestDelegateTimestamp doneAt) {
+        if (!hidesOnline()) {
+            status.offline &= !AlwaysOnline.on.on() || Accounts.isOff(account);
+            if (!status.offline) setGone(account, false);
+            return false;
+        }
+        status.offline = true;
+        if (status instanceof Leave || !isGone(account)) return false;
+        Utilities.stageQueue.postRunnable(() -> {
+            if (done != null) done.run(new TLRPC.TL_boolTrue(), null);
+            else if (doneAt != null) doneAt.run(new TLRPC.TL_boolTrue(), null, 0);
+        });
+        return true;
+    }
+
+    /** Has the server been told that the user of this account is gone, and nothing else since? It outlives the app. */
+    private static boolean isGone(int account) {
+        return Setting.prefs().getBoolean(GONE + UserConfig.getInstance(account).getClientUserId(), false);
+    }
+
+    private static void setGone(int account, boolean value) {
+        if (isGone(account) != value) Setting.prefs().edit().putBoolean(GONE + UserConfig.getInstance(account).getClientUserId(), value).apply();
     }
 
     /** In a voice chat the others have to see who speaks; in a channel nobody sees who has read a post. */
@@ -180,9 +217,14 @@ public final class Ghost {
     /** The server has answered, on the stage queue. It shows whoever sends something as online. */
     public static void answered(int account, TLObject request, TLRPC.TL_error error) {
         final boolean byItself = request instanceof TLRPC.TL_messages_sendMessage && unasked.remove(((TLRPC.TL_messages_sendMessage) request).random_id);
+        if (request instanceof TL_account.updateStatus) {
+            if (error == null && ((TL_account.updateStatus) request).offline) setGone(account, true);
+            return;
+        }
         if (!on.on()) return;
         final Sent sent = sent(request);
         if (sent == null && !SHOWS.contains(request.getClass())) return;
+        if (hidesOnline()) setGone(account, false);
         leave(account);
         if (sent == null || error != null || byItself || sent.later != 0 || !hidesRead() || !answer.on()) return;
         AndroidUtilities.runOnUIThread(() -> markRead(account, sent), 1500);
@@ -222,9 +264,7 @@ public final class Ghost {
             return;
         }
         left[account] = now;
-        final TL_account.updateStatus gone = new TL_account.updateStatus();
-        gone.offline = true;
-        ConnectionsManager.getInstance(account).sendRequest(gone, null);
+        ConnectionsManager.getInstance(account).sendRequest(new Leave(), null);
     }
 
     /** Only what was shown on this phone: Telegram counts it in Ghost mode too, for the chat and for each of its topics. */
@@ -269,7 +309,7 @@ public final class Ghost {
     }
 
     /** What a bot writes for this user alone has a number of its own, higher than all others: it says nothing about the rest. */
-    private static boolean isShown(int number) {
+    static boolean isShown(int number) {
         return number > 0 && !MessageObject.isEphemeralMessageId(number);
     }
 

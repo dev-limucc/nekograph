@@ -7,7 +7,7 @@ trap '$ADB shell cmd connectivity airplane-mode disable </dev/null' EXIT
 proof() { local l i; bash tools/t.sh $1 >/dev/null; for i in $(seq 60); do l=$($ADB logcat -d -v raw -s NekoTest </dev/null | tr -d '\r'); echo "$l" | grep -q "^$1 finished" && break; sleep 1; done
   echo "$l" | grep -aE '^(ok: |FAIL )'; echo "$l" | grep -q "^$1 finished" || echo "FAIL $1 does not come to its end"; alive "$1"; }
 # without a key from the server Telegram logs a made-up account out, so the first start has a network
-people() { $ADB shell cmd connectivity airplane-mode disable </dev/null; sleep 3; fresh; $ADB shell cmd uimode night no </dev/null >/dev/null; offline; bash tools/t.sh accounts 3 3 >/dev/null; start; }
+people() { $ADB shell cmd connectivity airplane-mode disable </dev/null; sleep 3; fresh; $ADB shell cmd uimode night no </dev/null >/dev/null; keyed; offline; bash tools/t.sh accounts 3 3 >/dev/null; start; }
 # the "Reply" button of a notification after Android has ended the app; the messages were left by the test before
 reply() { local t; $ADB shell am force-stop $P </dev/null; $ADB shell su 0 am start -W -n $P/org.telegram.ui.PopupNotificationActivity --ez force true --ei currentAccount 1 </dev/null >/dev/null; sleep 4
   t=$(texts 40); has "$t" "Are you there" "it is there too when the window is what starts the app"; hasnt "$t" "Only for you" "and that of the locked chat is not"; alive reply; }

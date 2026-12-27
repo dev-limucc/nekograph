@@ -6,6 +6,8 @@ import static org.telegram.messenger.AndroidUtilities.dpf2;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 
 import androidx.core.graphics.ColorUtils;
 
@@ -68,6 +70,7 @@ public final class GlassMenu {
         if (!Glass.on() || !(menu.getBackgroundDrawable() instanceof BlurredBackgroundDrawable)) return;
         final BlurredBackgroundDrawable glass = (BlurredBackgroundDrawable) menu.getBackgroundDrawable();
         look(glass);
+        above(menu);
         menu.setEdgeRowsInset(dp(GlassPour.EDGE));
         GlassRows.plainAll(menu);
         ItemOptions.setGapBackgroundColor(menu, ((Look) glass.getColorProvider()).dark() ? 0x0FFFFFFF : 0x0F000000);
@@ -79,6 +82,15 @@ public final class GlassMenu {
             ((ActionBarPopupWindowLayout) pages.getChildAt(i)).setBackgroundDrawable(null);
             pages.getChildAt(i).setPadding(0, 0, 0, 0);
         }
+    }
+
+    /** What Telegram puts above a menu, such as "Attach" while a text is typed, is a piece of the same glass. */
+    private static void above(ActionBarPopupWindowLayout menu) {
+        final View top = menu.getParent() instanceof LinearLayout ? ((LinearLayout) menu.getParent()).getChildAt(0) : null;
+        if (top == null || top.getClass() != FrameLayout.class || !(top.getBackground() instanceof BlurredBackgroundDrawable)) return;
+        final BlurredBackgroundDrawable glass = (BlurredBackgroundDrawable) top.getBackground();
+        look(glass);
+        GlassMelt.piece(top, glass);
     }
 
     private static final class Look implements BlurredBackgroundColorProvider {

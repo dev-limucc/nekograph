@@ -85,7 +85,7 @@ public final class Queue2Test {
                 .until(6000, () -> page[0] != null && bubbles(page[0]) == 3)
                 .then(1500, () -> {
                     Proof.that(LaunchActivity.getLastFragment() == page[0] && bubbles(page[0]) == 3, "a service message of an older list does not open the page again and again", LaunchActivity.getLastFragment() + ", " + bubbles(page[0]));
-                    menu(page[0], FILE, "menu of a file with a text", R.string.NekoDmGoTo, R.string.Copy, R.string.NekoCopyPiece, R.string.TranslateMessage, R.string.NekoAiTools, R.string.SaveToDownloads,
+                    menu(page[0], FILE, "menu of a file with a text", R.string.NekoDmGoTo, R.string.Copy, R.string.NekoCopyPiece, R.string.TranslateMessage, R.string.NekoAiTools, R.string.NekoAiAsk, R.string.SaveToDownloads,
                             R.string.Forward, R.string.NekoSf, R.string.Delete, R.string.NekoCopyFileName, R.string.NekoDetails);
                     menu(page[0], PHOTO, "menu of a photo on the phone", R.string.NekoDmGoTo, R.string.SaveToDownloads, R.string.ShareFile, R.string.Forward, R.string.NekoSf, R.string.Delete, R.string.NekoDetails);
                     final String beside = beside(cell(page[0], FILE));
@@ -147,7 +147,7 @@ public final class Queue2Test {
                 })
                 .then(300, () -> {
                     Proof.that(!DownloadItem.isMissing(bubble(page[0], FILE)), "a file that comes in is seen by its bubble", "still missing");
-                    menu(page[0], FILE, "menu of the same file on the phone", R.string.NekoDmGoTo, R.string.Copy, R.string.NekoCopyPiece, R.string.TranslateMessage, R.string.NekoAiTools, R.string.SaveToDownloads,
+                    menu(page[0], FILE, "menu of the same file on the phone", R.string.NekoDmGoTo, R.string.Copy, R.string.NekoCopyPiece, R.string.TranslateMessage, R.string.NekoAiTools, R.string.NekoAiAsk, R.string.SaveToDownloads,
                             R.string.ShareFile, R.string.Forward, R.string.NekoSf, R.string.Delete, R.string.NekoCopyFileName, R.string.NekoDetails);
                     click(page[0], DELETE_ALL);
                 })

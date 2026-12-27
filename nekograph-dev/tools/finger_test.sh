@@ -10,7 +10,12 @@ ALL="settings:0 page:general page:dialogs page:chat page:forward page:profile pa
 export MSYS_NO_PATHCONV=1
 air() { $ADB shell cmd connectivity airplane-mode $1 </dev/null >/dev/null; }
 speed() { local s; for s in window_animation_scale transition_animation_scale animator_duration_scale; do $ADB shell settings put global $s $1 </dev/null; done; }
-keep() { $ADB pull $F $B/book.txt </dev/null >/dev/null 2>&1; sed -i "s/^looked	/looked-$KIND	/" $B/book.txt; $ADB pull ${F%finger.txt}places/. $B/$KIND/ </dev/null >/dev/null 2>&1; }
+# the book as it is now, also in the middle of a page: a phone that freezes takes only the last half minute with it
+save() {
+  timeout 10 $ADB pull $F $B/book.new </dev/null >/dev/null 2>&1 && [ "$(wc -l < $B/book.new)" -ge "$(wc -l < $B/book.txt)" ] || return
+  sed -i "s/^looked	/looked-$KIND	/" $B/book.new; mv $B/book.new $B/book.txt
+}
+keep() { save; timeout 60 $ADB pull ${F%finger.txt}places/. $B/$KIND/ </dev/null >/dev/null 2>&1; }
 finish() { keep; kill $reader 2>/dev/null; air disable; speed 1; $ADB shell "settings delete global hidden_api_policy; cmd uimode night no; am force-stop $P" </dev/null >/dev/null; }
 # the made-up account with something on every page; nothing can leave the phone
 ready() {
@@ -33,9 +38,9 @@ for scene in ${@:-$ALL}; do
     [ $SECONDS -gt $LIMIT ] && break; grep -q "^$END	$scene$" $B/book.txt && break
     [ -n "$up" ] || { ready > $B/ready.txt 2>&1; up=1; grep FAIL $B/ready.txt; }
     mark="$scene try $try $(date +%T)"; echo "I/NekoTest( 0): == $mark" >> $LOG; $ADB shell am broadcast -n $P/org.nekograph.TestReceiver -a org.nekograph.TEST --es do finger --es a "$scene" --ei n $([ -z "${LOOK:-}" ] && echo 0 || echo 1) </dev/null >/dev/null
-    quiet=0; size=0; result=
+    quiet=0; size=0; round=0; result=
     while [ $SECONDS -lt $LIMIT ]; do
-      sleep 2; part=$(tac $LOG | sed "/== $mark/q" | tac)
+      sleep 2; round=$((round + 1)); [ $((round % 15)) = 0 ] && save; part=$(tac $LOG | sed "/== $mark/q" | tac)
       case "$part" in *"finger done"*) result=done; break;; *"FATAL EXCEPTION"*) result=crash; break;; *"is stuck at"*|*"FAIL finger"*) result=stuck; break;; esac
       now=$(stat -c %s $LOG); [ $now = $size ] && quiet=$((quiet + 1)) || quiet=0; size=$now; [ $quiet -gt 6 ] && { result=silent; threads; break; }
     done

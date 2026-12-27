@@ -203,13 +203,14 @@ public final class GhostTest {
 
         hide(ALL);
         final String[] said = {"nothing"};
-        final RequestDelegate hears = (answer, error) -> said[0] = answer + ", " + error;
+        final RequestDelegate hears = (answer, error) -> said[0] = answer instanceof TLRPC.TL_boolTrue && error == null ? "well" : answer + ", " + error;
         final TL_account.updateStatus here = new TL_account.updateStatus();
+        here.offline = true;
         in(STAGE, () -> Ghost.answered(account, here, null));
         is("the server knows that we are gone: it hears nothing more", true, Ghost.block(account, new TL_account.updateStatus(), hears, null));
         in(STAGE, () -> {
         });
-        is("and Telegram hears that all is well", true, said[0].contains("boolTrue") && said[0].endsWith("null"));
+        is("and Telegram hears that all is well", "well", said[0]);
         hide(NOT_ONLINE);
         is("not hidden any more: it is told again", false, Ghost.block(account, new TL_account.updateStatus(), null, null));
         hide(ALL);

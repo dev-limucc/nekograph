@@ -33,6 +33,7 @@ import org.nekograph.feature.general.CrashTest;
 import org.nekograph.feature.general.GeneralTest;
 import org.nekograph.feature.general.LogoTest;
 import org.nekograph.feature.general.ProThemeTest;
+import org.nekograph.feature.kept.OnceTest;
 import org.nekograph.feature.links.LinksTest;
 import org.nekograph.feature.lock.CodePageTest;
 import org.nekograph.feature.lock.GuardsTest;
@@ -45,11 +46,13 @@ import org.nekograph.feature.proxy.ProxyTest;
 import org.nekograph.feature.select.PickTest;
 import org.nekograph.feature.send.RoundTest;
 import org.nekograph.feature.send.SendTest;
+import org.nekograph.feature.tabs.Tabs15Test;
 import org.nekograph.feature.tabs.TabsRestTest;
 import org.nekograph.feature.timeline.TimelineTest;
 import org.nekograph.settings.BackupTest;
 import org.nekograph.settings.Base2Test;
 import org.nekograph.settings.BaseTest;
+import org.nekograph.settings.StartTest;
 import org.nekograph.settings.ThemesTest;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Utilities;
@@ -242,6 +245,10 @@ public final class Proof {
                 return LinksTest.links(account);
             case "once":
                 return ForwardTest.once(account);
+            case "oncesave":
+                return OnceTest.run(account, n);
+            case "start":
+                return StartTest.run(account, n);
             case "changed":
                 return ForwardTest.changed(account);
             case "pick":
@@ -294,6 +301,8 @@ public final class Proof {
                 return ListRestTest.run(account, n);
             case "tabs3":
                 return TabsRestTest.run(account, n);
+            case "tabs15":
+                return Tabs15Test.run(account, n);
             case "answer":
                 return SheetTest.run(account);
             // n = 1: after a start

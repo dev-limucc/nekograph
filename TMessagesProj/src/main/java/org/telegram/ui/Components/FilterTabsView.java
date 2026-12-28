@@ -1343,7 +1343,8 @@ public class FilterTabsView extends FrameLayout {
         if (tabs.isEmpty()) {
             return;
         }
-        scrollToTab(tabs.get(0), 0);
+        final int first = org.nekograph.Hook.homeTab(this); // NEKO:T27
+        scrollToTab(tabs.get(first), first);
     }
 
     public boolean isFirstTab() {
@@ -1528,6 +1529,7 @@ public class FilterTabsView extends FrameLayout {
             int tabWidth = tabs.get(a).getWidth(false);
             positionToWidth.put(a, tabWidth);
             positionToCount.put(a, tabs.get(a).counter);
+            xOffset += org.nekograph.feature.tabs.TabBorder.before(this, a); // NEKO:T28
             positionToX.put(a, xOffset + additionalTabWidth / 2);
             xOffset += tabWidth + dp(TAB_PADDING_WIDTH) + additionalTabWidth;
         }
@@ -1658,7 +1660,7 @@ public class FilterTabsView extends FrameLayout {
             final float add = additionalTabWidth / 2f;
 
             final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
-            selectorDrawable.setBounds((int) (indicatorX - dp(TAB_INTERNAL_PADDING) - add), y, (int) (indicatorX + indicatorWidth + dp(TAB_INTERNAL_PADDING) + add), y + dp(28));
+            final float around = org.nekograph.feature.tabs.TabLook.around(indicatorWidth, TAB_PADDING_WIDTH) + add; selectorDrawable.setBounds((int) (indicatorX - around), y, (int) (indicatorX + indicatorWidth + around), y + dp(28)); // NEKO:T32
             selectorDrawable.setAlpha(31);
             org.nekograph.design.glass.GlassFolders.pill(this, listView, positionToX, selectorDrawable, manualScrollingToPosition != -1, canvas); // NEKO:GC17
             canvas.restore();
@@ -1703,7 +1705,7 @@ public class FilterTabsView extends FrameLayout {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         if (!tabs.isEmpty()) {
-            final int width = MeasureSpec.getSize(widthMeasureSpec) - listViewPaddingH * 2;
+            final int width = MeasureSpec.getSize(widthMeasureSpec) - listViewPaddingH * 2 - org.nekograph.feature.tabs.TabBorder.room(this); // NEKO:T28
             Tab firstTab = findDefaultTab();
             if (firstTab != null) {
                 firstTab.setTitle(LocaleController.getString(R.string.FilterAllChats), null, false);
@@ -2036,6 +2038,7 @@ public class FilterTabsView extends FrameLayout {
             orderChanged = true;
             listView.setItemAnimator(itemAnimator);
             notifyItemMoved(fromIndex, toIndex);
+            listView.invalidateItemDecorations(); // NEKO:T28
         }
 
         public void moveElementToStart(int theIndex) {
@@ -2088,6 +2091,7 @@ public class FilterTabsView extends FrameLayout {
 
         @Override
         public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
+            if (org.nekograph.Hook.tabStays(FilterTabsView.this, viewHolder.getAdapterPosition(), -1)) return makeMovementFlags(0, 0); // NEKO:T29
             if (MessagesController.getInstance(UserConfig.selectedAccount).premiumFeaturesBlocked() && (!isEditing || (viewHolder.getAdapterPosition() == 0 && tabs.get(0).isDefault && !UserConfig.getInstance(UserConfig.selectedAccount).isPremium()))) {
                 return makeMovementFlags(0, 0);
             }
@@ -2096,7 +2100,8 @@ public class FilterTabsView extends FrameLayout {
 
         @Override
         public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder source, @NonNull RecyclerView.ViewHolder target) {
-            if (MessagesController.getInstance(UserConfig.selectedAccount).premiumFeaturesBlocked() && ((source.getAdapterPosition() == 0 || target.getAdapterPosition() == 0) && !UserConfig.getInstance(UserConfig.selectedAccount).isPremium())) {
+            if (org.nekograph.Hook.tabStays(FilterTabsView.this, source.getAdapterPosition(), target.getAdapterPosition())) return false; // NEKO:T29
+            if (MessagesController.getInstance(UserConfig.selectedAccount).premiumFeaturesBlocked() && tabs.get(0).isDefault && ((source.getAdapterPosition() == 0 || target.getAdapterPosition() == 0) && !UserConfig.getInstance(UserConfig.selectedAccount).isPremium())) {
                 return false;
             }
             adapter.swapElements(source.getAdapterPosition(), target.getAdapterPosition());
@@ -2104,7 +2109,7 @@ public class FilterTabsView extends FrameLayout {
         }
 
         private final Runnable resetDefaultPosition = () ->  {
-            if (UserConfig.getInstance(UserConfig.selectedAccount).isPremium()) {
+            if (UserConfig.getInstance(UserConfig.selectedAccount).isPremium() || org.nekograph.feature.tabs.TabLook.of(FilterTabsView.this) != null) { // NEKO:T29
                 return;
             }
             for (int i = 0; i < tabs.size(); ++i) {
@@ -2175,7 +2180,7 @@ public class FilterTabsView extends FrameLayout {
         if (tabs.isEmpty()) {
             return true;
         }
-        return selectedTabId == tabs.get(0).id;
+        return selectedTabId == tabs.get(org.nekograph.Hook.homeTab(this)).id; // NEKO:T27
     }
 
     public boolean isLocked(int id) {

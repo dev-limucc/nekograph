@@ -317,7 +317,7 @@ public class ApplicationLoader extends Application {
             try {
                 final PackageInfo info = ApplicationLoader.applicationContext.getPackageManager().getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);
                 final String abi;
-                switch (info.versionCode % 10) {
+                switch (org.nekograph.core.AppVersion.telegram(info.versionCode) % 10) { // NEKO:B18b
                     case 1:
                     case 2:
                         abi = "store bundled " + Build.CPU_ABI + " " + Build.CPU_ABI2;

@@ -51,8 +51,8 @@ public final class Kept {
     private static final int PIECE = 1000;
     private static final String STORED = "SELECT data, mid, uid, date FROM messages_v2 WHERE ";
 
-    public static final Setting deleted = Setting.toggle("keep_deleted", R.string.NekoKeepDeleted, false).info(R.string.NekoKeepDeletedInfo).keywords("anti delete recall trash");
-    public static final Setting edits = Setting.toggle("keep_edits", R.string.NekoKeepEdits, false).info(R.string.NekoKeepEditsInfo).keywords("history changed text");
+    public static final Setting deleted = Setting.toggle("keep_deleted", R.string.NekoKeepDeleted, true).wasOff().info(R.string.NekoKeepDeletedInfo).keywords("anti delete recall trash");
+    public static final Setting edits = Setting.toggle("keep_edits", R.string.NekoKeepEdits, true).wasOff().info(R.string.NekoKeepEditsInfo).keywords("history changed text");
     public static final Setting list = Setting.open("kept_list", R.string.NekoKeptTitle, page -> page.presentFragment(KeptPage.deleted(0))).icon(R.drawable.msg_delete);
 
     /** By chat and message: DELETED, EDITED or both. */

@@ -4,14 +4,17 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
 
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.ActionBarPopupWindow;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow.ActionBarPopupWindowLayout;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleActionBarMenuOverlay;
@@ -72,8 +75,7 @@ public final class GlassMenu {
         look(glass);
         above(menu);
         menu.setEdgeRowsInset(dp(GlassPour.EDGE));
-        GlassRows.plainAll(menu);
-        ItemOptions.setGapBackgroundColor(menu, ((Look) glass.getColorProvider()).dark() ? 0x0FFFFFFF : 0x0F000000);
+        rows(menu, glass);
         final PopupSwipeBackLayout pages = menu.getSwipeBack();
         if (pages == null) return;
         pages.setForegroundOnGlass(true);
@@ -84,6 +86,12 @@ public final class GlassMenu {
         }
     }
 
+    /** The rows of a menu that lies on this glass, which has its look already. */
+    static void rows(ActionBarPopupWindowLayout menu, BlurredBackgroundDrawable glass) {
+        GlassRows.plainAll(menu);
+        lines(menu, ((Look) glass.getColorProvider()).dark() ? 0x24FFFFFF : 0x1F000000);
+    }
+
     /** What Telegram puts above a menu, such as "Attach" while a text is typed, is a piece of the same glass. */
     private static void above(ActionBarPopupWindowLayout menu) {
         final View top = menu.getParent() instanceof LinearLayout ? ((LinearLayout) menu.getParent()).getChildAt(0) : null;
@@ -91,6 +99,32 @@ public final class GlassMenu {
         final BlurredBackgroundDrawable glass = (BlurredBackgroundDrawable) top.getBackground();
         look(glass);
         GlassMelt.piece(top, glass);
+    }
+
+    /** A fine line parts the groups of a menu, where Telegram has a grey band. */
+    private static void lines(ViewGroup menu, int color) {
+        for (int i = 0; i < menu.getChildCount(); i++) {
+            final View v = menu.getChildAt(i);
+            if (v instanceof ActionBarPopupWindow.GapView) v.setBackground(new Line(color));
+            else if (v instanceof ViewGroup) lines((ViewGroup) v, color);
+        }
+    }
+
+    public static boolean isLine(View gap) {
+        return gap.getBackground() instanceof Line;
+    }
+
+    private static final class Line extends ColorDrawable {
+
+        Line(int color) {
+            super(color);
+        }
+
+        @Override
+        public void setBounds(int left, int top, int right, int bottom) {
+            final int middle = (top + bottom) / 2, side = Math.min(dp(18), (right - left) / 4);
+            super.setBounds(left + side, middle, right - side, middle + Math.max(1, dp(.66f)));
+        }
     }
 
     private static final class Look implements BlurredBackgroundColorProvider {

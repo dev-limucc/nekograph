@@ -5,6 +5,8 @@ ok() { if [ "$2" = "$3" ]; then echo "ok: $1"; else echo "FAIL $1: $2 instead of
 B=$($T/aapt2.exe dump badging $F 2>/dev/null)
 ok "package" "$(echo "$B" | grep -oE "^package: name='[^']+'" | cut -d"'" -f2)" $P
 ok "name" "$(echo "$B" | grep -oE "^application-label:'[^']+'" | cut -d"'" -f2)" Nekograph
+prop() { grep "^$1=" app/gradle.properties | cut -d= -f2 | tr -d '\r '; }; N=$(grep -oE '^BUILD = [0-9]+' tools/patches/p171_start.py | cut -d' ' -f3)
+ok "version" "$(echo "$B" | grep -oE "versionCode='[0-9]+' versionName='[^']+'")" "versionCode='$(($(prop APP_VERSION_CODE) * 1000 + N))' versionName='$(prop APP_VERSION_NAME)-$N'"
 ok "processor" "$(echo "$B" | grep '^native-code' | tr -d "'" | cut -d' ' -f2-)" arm64-v8a
 ok "not debuggable" "$(echo "$B" | grep -c debuggable)" 0
 ok "no app for tests only, which a phone refuses" "$(echo "$B" | grep -c testOnly)" 0

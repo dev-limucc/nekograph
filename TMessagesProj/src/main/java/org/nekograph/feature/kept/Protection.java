@@ -3,7 +3,6 @@ package org.nekograph.feature.kept;
 import org.nekograph.core.Setting;
 import org.nekograph.core.StoredMessages;
 import org.nekograph.design.Notes;
-import org.nekograph.feature.download.FileSave;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
@@ -11,7 +10,6 @@ import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
 
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -24,7 +22,6 @@ public final class Protection {
 
     /** Written back with their mark, so that it is still known after a restart. */
     private static final Set<TLRPC.Message> LIFTED = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
-    private static final Set<String> KEPT = new HashSet<>();
 
     private Protection() {
     }
@@ -118,8 +115,8 @@ public final class Protection {
         return media.photo instanceof TLRPC.TL_photo || media.document instanceof TLRPC.TL_document;
     }
 
-    /** A copy for the gallery (voice: Downloads) when the message is opened for the first time. */
+    /** A copy when the message is opened for the first time. */
     public static void opened(MessageObject m) {
-        if (once.on() && !m.isOut() && FileSave.can(m) && KEPT.add(m.currentAccount + "_" + m.getDialogId() + "_" + m.getId())) FileSave.save(Collections.singletonList(m), FileSave.Place.FITTING, Notes.HERE);
+        if (once.on() && !m.isOut()) OnceSave.save(m, Notes.HERE);
     }
 }

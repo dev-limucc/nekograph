@@ -17,6 +17,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -45,7 +46,7 @@ final class BackupParts {
                 BackupPart.app("emojis", R.string.NekoPartEmojis).settings(FavoriteEmojis.saved),
                 BackupPart.app("drafts", R.string.NekoDrafts).settings(DraftTexts.store),
                 BackupPart.app("themes", R.string.NekoPartThemes).own("files", new ThemeBackup()),
-                BackupPart.app("items", R.string.NekoPartItems).settings(s -> s.key.startsWith("items_")));
+                BackupPart.app("items", R.string.NekoPartItems).settings(BackupParts::isItems));
         parts.add(0, BackupPart.app("settings", R.string.NekoSettings).rest(parts).silentAbout(LockSettings.HIDDEN, LockSettings.ACCOUNTS));
         return parts;
     }
@@ -96,6 +97,18 @@ final class BackupParts {
         final List<BackupPart> parts = ofAccount ? account() : app();
         if (ofAccount && Locks.isOpen(account)) parts.add(locks);
         return parts;
+    }
+
+    /** Those of the file that {@link CleanStart} has written, with nothing but what it has changed. */
+    static List<BackupPart> of(List<Setting> changed, boolean ofAccount) {
+        if (ofAccount) return Arrays.asList(BackupPart.account("settings", R.string.NekoPartAccount).settings(changed::contains),
+                BackupPart.account("telegram", R.string.NekoPartTelegram).own("themes", new ThemeChoice()));
+        return Arrays.asList(BackupPart.app("settings", R.string.NekoSettings).settings(s -> changed.contains(s) && !isItems(s)),
+                BackupPart.app("items", R.string.NekoPartItems).settings(s -> changed.contains(s) && isItems(s)));
+    }
+
+    private static boolean isItems(Setting s) {
+        return s.key.startsWith("items_");
     }
 
     /** Is not ticked before somebody does it. */

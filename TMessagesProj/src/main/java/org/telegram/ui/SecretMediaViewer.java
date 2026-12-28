@@ -1537,6 +1537,7 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
         }
         setCurrentCaption(messageObject, "", false, false);
         setCurrentCaption(messageObject, messageObject.caption, false, true);
+        actionBar.setTitleRightMargin(dp(org.nekograph.feature.kept.OnceSave.inBar(secretDeleteTimer, messageObject) ? 118 : 70)); // NEKO:KO30
         toggleActionBar(true, false);
         showPlayButton(false, false);
         playButtonDrawable.setPause(true);

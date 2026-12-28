@@ -29,6 +29,7 @@ import org.nekograph.feature.categories.Categories;
 import org.nekograph.feature.categories.Category;
 import org.nekograph.feature.kept.Protection;
 import org.nekograph.feature.lock.Locks;
+import org.nekograph.feature.tabs.TabBorder;
 import org.nekograph.feature.tabs.TabLook;
 import org.nekograph.feature.tabs.TabTitle;
 import org.nekograph.feature.tabs.Tabs;
@@ -272,13 +273,16 @@ public class ForwardSheet extends ShareAlert {
         addTabs(header);
     }
 
+    /** The tabs of the sheet; null stands for the contacts, a tab of ours like those before it. */
     private ArrayList<DialogFilter> folders() {
-        return Tabs.forward(currentAccount);
+        final ArrayList<DialogFilter> all = Tabs.forward(currentAccount);
+        if (contactTab.on()) all.add(Tabs.border(TabLook.FORWARD, all), null);
+        return all;
     }
 
     /** What the row of tabs adds to the header; it stays the same as long as the sheet is open. */
     public int extraHeight() {
-        if (extraHeight == null) extraHeight = tabs.on() && folders().size() + (contactTab.on() ? 1 : 0) > 1 ? TABS_HEIGHT : 0;
+        if (extraHeight == null) extraHeight = tabs.on() && folders().size() > 1 ? TABS_HEIGHT : 0;
         return extraHeight;
     }
 
@@ -322,7 +326,7 @@ public class ForwardSheet extends ShareAlert {
         strip.setDelegate(new FilterTabsView.FilterTabsViewDelegate() {
             @Override
             public void onPageSelected(FilterTabsView.Tab t, boolean forward) {
-                open(t.id == folders.size() ? null : folders.get(t.id));
+                open(folders.get(t.id));
                 lastTab.setText(currentAccount, inContacts ? CONTACTS : Tabs.key(tab));
                 setConfirming(false);
                 reloadChats();
@@ -365,17 +369,17 @@ public class ForwardSheet extends ShareAlert {
             }
         });
         final String start = Tabs.startKey(startTab, lastTab, currentAccount);
-        int selected = 0;
+        int selected = TabLook.FORWARD.first(folders.size());
         for (int i = 0; i < folders.size(); i++) {
             final DialogFilter f = folders.get(i);
-            if (Tabs.key(f).equals(start)) selected = i;
-            strip.addTab(i, f.isDefault() ? 0 : f.localId, TabTitle.of(currentAccount, strip, i, f, f.isDefault() ? getString(R.string.FilterAllChats) : strip.text(f.name, f.entities)), f.title_noanimate, false, false);
+            if ((f == null ? CONTACTS : Tabs.key(f)).equals(start)) selected = i;
+            if (f == null) strip.addTab(i, Integer.MAX_VALUE, TabTitle.of(strip, i, R.drawable.neko_tab_contacts, R.drawable.neko_tab_contacts_on, getString(R.string.Contacts)), false, false, false);
+            else strip.addTab(i, f.isDefault() ? 0 : f.localId, TabTitle.of(currentAccount, strip, i, f, f.isDefault() ? getString(R.string.FilterAllChats) : strip.text(f.name, f.entities)), f.title_noanimate, false, false);
         }
-        if (contactTab.on() && CONTACTS.equals(start)) selected = folders.size();
-        if (contactTab.on()) strip.addTab(folders.size(), Integer.MAX_VALUE, TabTitle.of(strip, folders.size(), new int[]{R.drawable.msg_contacts, R.drawable.msg_contacts}, false, getString(R.string.Contacts)), false, false, false);
+        TabBorder.show(strip, folders, resourcesProvider);
         strip.finishAddingTabs(false);
         strip.selectTabWithId(selected, 1f);
-        open(selected == folders.size() ? null : folders.get(selected));
+        open(folders.get(selected));
         bar.addView(strip, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, TABS_HEIGHT, Gravity.TOP, categoryButton.on() ? TABS_HEIGHT - 9 : 0, 0, 0, 0));
         header.addView(bar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, TABS_HEIGHT, Gravity.BOTTOM, 4, 0, 4, 0));
     }

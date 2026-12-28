@@ -154,6 +154,10 @@ android {
 }
 
 // Version code digit by flavor and the variant filter are in TelegramBuildAppPlugin.
+def nekoBuild = 15 // NEKO:B16
+def nekoCode = Integer.parseInt(APP_VERSION_CODE) * 1000 + nekoBuild, nekoName = APP_VERSION_NAME + '-' + nekoBuild // NEKO:B16b
+androidComponents.onVariants(androidComponents.selector().all()) { it.outputs.each { o -> o.versionCode.set(nekoCode); o.versionName.set(nekoName) } } // NEKO:B16c
+if (android.hasProperty('applicationVariants')) android.applicationVariants.all { it.outputs.each { o -> o.versionCodeOverride = nekoCode; o.versionNameOverride = nekoName } } // NEKO:B16d
 telegramApp {
     apkName = "app.apk"
 }

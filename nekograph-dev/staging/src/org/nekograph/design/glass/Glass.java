@@ -68,6 +68,7 @@ public final class Glass {
             SHADER.setFloatUniform("bevel", Math.max(1, Math.min(height * .21f, AndroidUtilities.dpf2(12))));
             SHADER.setFloatUniform("strength", height * .9f);
             color("tint", tint);
+            SHADER.setFloatUniform("paper", bar == null && Color.alpha(tint) > 0 && Color.alpha(tint) < 128 && !GlassTint.dark() ? 1 : 0);
             final float shadow = bar == null ? 0 : AndroidUtilities.dpf2(3);
             SHADER.setFloatUniform("shadow", shadow);
             if (bar == null) {

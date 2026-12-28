@@ -109,4 +109,13 @@ x.sub(CA, '''        if (messageObject == null) return;
 ''', f'''        if (messageObject == null || !messageObject.areTags() && {KEPT}isDeleted(messageObject)) return; // NEKO:RI15
         if (getUserConfig().getClientUserId() == getDialogId() && messageObject.areTags() && !getUserConfig().isPremium()) {{
 ''')
+
+# ---- what can be seen once is saved with one tap while it is open
+x.before(P + 'ui/SecretMediaViewer.java', '''        toggleActionBar(true, false);
+        showPlayButton(false, false);
+''', '''        actionBar.setTitleRightMargin(dp(org.nekograph.feature.kept.OnceSave.inBar(secretDeleteTimer, messageObject) ? 118 : 70)); // NEKO:KO30
+''')
+x.after(P + 'ui/SecretVoicePlayer.java', '''        containerView.addView(closeButton, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER, 0, 0, 0, 18));
+''', '''        org.nekograph.feature.kept.OnceSave.after(closeButton, messageObject, resourcesProvider); // NEKO:KO31
+''')
 x.finish()

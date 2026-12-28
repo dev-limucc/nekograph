@@ -29,7 +29,7 @@ import java.util.function.Predicate;
 /** Copies of the files of deleted messages: the server does not have them any more, and Telegram's own folders get emptied. All on {@link MediaFile#disk}. */
 public final class KeptFiles {
 
-    public static final Setting on = Setting.toggle("keep_deleted_files", R.string.NekoKeepFiles, false).info(R.string.NekoKeepFilesInfo).when(Kept.deleted::on).keywords("media photo video copy storage");
+    public static final Setting on = Setting.toggle("keep_deleted_files", R.string.NekoKeepFiles, true).wasOff().info(R.string.NekoKeepFilesInfo).when(Kept.deleted::on).keywords("media photo video copy storage");
     private static final long ONE_MAX = 150L << 20, ALL_MAX = 500L << 20, FREE_MIN = 200L << 20;
 
     /** One copy; it is called user_chat_message_file, the last as Telegram calls the file. */

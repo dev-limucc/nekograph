@@ -6857,6 +6857,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         filterTabsView.addTab(a, filter.localId, org.nekograph.Hook.tabTitle(currentAccount, filterTabsView, a, filter, filterTabsView.text(filter.name, filter.entities)), filter.title_noanimate, false, filters.get(a).locked); // NEKO:T10b
                     }
                 }
+                if (stableId >= 0 && !filterTabsView.selectTabWithStableId(stableId)) { // NEKO:T26
+                    id = org.nekograph.Hook.homeTab(filters);
+                    stableId = filterTabsView.getStableId(id);
+                    updateCurrentTab = true;
+                }
+                org.nekograph.feature.tabs.TabBorder.show(filterTabsView, filters, getResourceProvider()); // NEKO:T28
                 if (stableId >= 0) {
                     if (filterTabsView.selectTabWithStableId(stableId) && viewPages[0].selectedType != filterTabsView.getCurrentTabId()) { // NEKO:T23
                         viewPages[0].selectedType = filterTabsView.getCurrentTabId();
@@ -6884,7 +6890,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     viewPages[a].listView.setScrollingTouchSlop(RecyclerView.TOUCH_SLOP_PAGING);
                 }
                 filterTabsView.finishAddingTabs(animatedUpdateItems);
-                final int nekoStart = nekoFirst && folderId == 0 && initialDialogsType == DIALOGS_TYPE_DEFAULT ? org.nekograph.Hook.startTab(currentAccount, filters) : -1; // NEKO:T11b
+                final int nekoStart = !nekoFirst ? -1 : folderId == 0 && initialDialogsType == DIALOGS_TYPE_DEFAULT ? org.nekograph.Hook.startTab(currentAccount, filters) : org.nekograph.Hook.homeTab(filters); // NEKO:T11b
                 if (nekoStart >= 0 && filterTabsView.selectTabWithStableId(filterTabsView.getStableId(nekoStart))) viewPages[0].selectedType = nekoStart;
                 if (updateCurrentTab) {
                     switchToCurrentSelectedMode(false);

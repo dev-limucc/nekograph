@@ -546,8 +546,8 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
             textView.setEmojiCacheType(filter.title_noanimate ? AnimatedEmojiDrawable.CACHE_TYPE_NOANIMATE_FOLDER : AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES);
             textView.setText(title);
 
-            valueTextView.setText(org.nekograph.Hook.folderInfo(currentAccount, filter, info)); // NEKO:T17f
-            org.nekograph.feature.tabs.FolderIcons.show(this, textView, valueTextView, currentAccount, filter); // NEKO:RD6
+            valueTextView.setText(info);
+            org.nekograph.feature.tabs.FolderRow.show(this, moveImageView, textView, shareImageView, currentAccount, filter); // NEKO:RD6
             needDivider = divider;
 
             if (filter.isDefault()) {
@@ -666,10 +666,16 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
             items.add(ItemInner.asShadow(null));
         }
         if (!dialogFilters.isEmpty()) {
-            filtersSectionStart = items.size();
-            items.add(ItemInner.asHeader(LocaleController.getString(R.string.Filters)));
+            final ArrayList<MessagesController.DialogFilter> nekoTabs = org.nekograph.Hook.allTabs(currentAccount); // NEKO:T17
+            final int nekoOwn = org.nekograph.feature.tabs.Tabs.border(null, nekoTabs), nekoStart = items.size();
+            items.add(ItemInner.asHeader(LocaleController.getString(R.string.NekoTabsBuiltIn)));
             filtersStartPosition = items.size();
-            for (MessagesController.DialogFilter tab : org.nekograph.Hook.allTabs(currentAccount)) items.add(ItemInner.asFilter(tab)); // NEKO:T17
+            for (MessagesController.DialogFilter tab : nekoTabs.subList(0, nekoOwn)) items.add(ItemInner.asFilter(tab));
+            if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(nekoStart, items.size() - 1));
+            items.add(ItemInner.asShadow(LocaleController.getString(R.string.NekoTabsBuiltInInfo)));
+            filtersSectionStart = items.size();
+            items.add(ItemInner.asHeader(LocaleController.getString(R.string.NekoMyFolders)));
+            for (MessagesController.DialogFilter tab : nekoTabs.subList(nekoOwn, nekoTabs.size())) items.add(ItemInner.asFilter(tab));
             for (int i = 0; i < dialogFilters.size(); ++i) {
                 if (MessagesController.getInstance(currentAccount).folderTags && dialogFilters.get(i).color >= 0) {
                     loadedColors = true;
@@ -1262,7 +1268,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
 
         @Override
         public int getMovementFlags(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder) {
-            if (viewHolder.getItemViewType() != VIEW_TYPE_FILTER) {
+            if (viewHolder.getItemViewType() != VIEW_TYPE_FILTER || ((FilterCell) viewHolder.itemView).getCurrentFilter().isDefault()) { // NEKO:T30
                 return makeMovementFlags(0, 0);
             }
             return makeMovementFlags(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0);
@@ -1270,7 +1276,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
 
         @Override
         public boolean onMove(RecyclerView recyclerView, RecyclerView.ViewHolder source, RecyclerView.ViewHolder target) {
-            if (source.getItemViewType() != target.getItemViewType()) {
+            if (source.getItemViewType() != target.getItemViewType() || !org.nekograph.feature.tabs.Tabs.canMove(((FilterCell) source.itemView).getCurrentFilter(), ((FilterCell) target.itemView).getCurrentFilter())) { // NEKO:T30
                 return false;
             }
             adapter.swapElements(source.getAdapterPosition(), target.getAdapterPosition());

@@ -1,28 +1,16 @@
 package org.nekograph.feature.tabs;
 
-import static org.telegram.messenger.AndroidUtilities.dp;
-
 import android.database.Cursor;
-import android.graphics.PorterDuff;
-import android.view.Gravity;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.FrameLayout;
-import android.widget.ImageView;
 
 import org.nekograph.core.NekoDb;
 import org.nekograph.core.UserMap;
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesController.DialogFilter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.ActionBar.ThemeBind;
-import org.telegram.ui.Components.LayoutHelper;
 
 import java.util.HashMap;
 import java.util.List;
@@ -46,7 +34,6 @@ public final class FolderIcons {
             {R.drawable.neko_tab_channel, R.drawable.neko_tab_channel_on}, {R.drawable.neko_tab_folder, R.drawable.neko_tab_folder_on}, {R.drawable.neko_folder_setup, R.drawable.neko_folder_setup_on},
             {R.drawable.neko_folder_poop, R.drawable.neko_folder_poop_on}, {R.drawable.neko_tab_admin, R.drawable.neko_tab_admin_on}, {R.drawable.neko_tab_secret, R.drawable.neko_tab_secret_on},
     };
-    private static final Object ROW = new Object();
 
     /** The emoji by the id of the folder, "" without one. A folder that is missing was loaded before this app kept the icons. */
     private static final UserMap<Integer, String> KNOWN = new UserMap<>((user, into) -> {
@@ -140,23 +127,5 @@ public final class FolderIcons {
         if (emoji.isEmpty()) return;
         folder.flags |= TLObject.FLAG_25;
         folder.emoticon = emoji;
-    }
-
-    /** In a row of the page with all folders, between the handle and the name. */
-    public static void show(FrameLayout row, View name, View info, int account, DialogFilter folder) {
-        ImageView icon = row.findViewWithTag(ROW);
-        if (icon == null) {
-            final boolean rtl = LocaleController.isRTL;
-            icon = new ImageView(row.getContext());
-            icon.setTag(ROW);
-            ThemeBind.colorFilter(icon, Theme.key_stickers_menu, PorterDuff.Mode.SRC_IN);
-            row.addView(icon, LayoutHelper.createFrame(24, 24, (rtl ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL, 64, 0, 64, 0));
-            for (View text : new View[]{name, info}) {
-                final ViewGroup.MarginLayoutParams place = (ViewGroup.MarginLayoutParams) text.getLayoutParams();
-                if (rtl) place.rightMargin += dp(34);
-                else place.leftMargin += dp(34);
-            }
-        }
-        icon.setImageResource(TabTitle.icons(account, folder)[0]);
     }
 }

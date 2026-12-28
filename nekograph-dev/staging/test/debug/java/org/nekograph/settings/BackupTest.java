@@ -13,6 +13,7 @@ import org.nekograph.design.Holiday;
 import org.nekograph.feature.chatbar.ChatBars;
 import org.nekograph.feature.drafts.DraftTexts;
 import org.nekograph.feature.general.General;
+import org.nekograph.feature.kept.Kept;
 import org.nekograph.feature.links.QuickLinks;
 import org.nekograph.feature.lock.Guard;
 import org.nekograph.feature.lock.HiddenAccounts;
@@ -155,7 +156,11 @@ public final class BackupTest {
         Check.same("a file of the first version is for the app and the account", "true true true", old.isFor(false) + " " + old.isFor(true) + " " + old.belongsTo(account));
         Check.same("and offers what it has", "settings drafts folders settings ", titles(old, account));
         final String before = dump(0);
+        onScreen(() -> Kept.deleted.set(true));
+        Check.same("a backup of ours says that deleted messages are kept, though that is the default", true, write(account, false).contains("\"keep_deleted\":1"));
         restore(account, first);
+        Check.same("an older one without a word about it means off", false, Kept.deleted.on());
+        onScreen(() -> Kept.deleted.set(true));
         Check.same("its settings are taken, an effect by what it meant then", "of old bot 2", DraftTexts.store.getText(account) + " " + Tabs.order.getText(account) + " " + Holiday.chat.get());
         Check.same("what it says of the hidden section is not taken, because that has a code", "Somebody false", LockSettings.fakeName.getText(account) + " " + HiddenAccounts.onLeave.on());
         onScreen(() -> Holiday.chat.set(0));
@@ -219,14 +224,14 @@ public final class BackupTest {
         return done[0];
     }
 
-    private static void inDb(Consumer<SQLiteDatabase> work) throws Exception {
+    static void inDb(Consumer<SQLiteDatabase> work) throws Exception {
         final CountDownLatch end = new CountDownLatch(1);
         NekoDb.write(work);
         NekoDb.queue.postRunnable(end::countDown);
         end.await(10, TimeUnit.SECONDS);
     }
 
-    private static void onScreen(Runnable step) throws Exception {
+    static void onScreen(Runnable step) throws Exception {
         final CountDownLatch end = new CountDownLatch(1);
         AndroidUtilities.runOnUIThread(() -> {
             step.run();
@@ -236,7 +241,7 @@ public final class BackupTest {
     }
 
     /** Everything of this user, with the names of queues and categories; numbers that are only counted up are left out. */
-    private static String dump(long user) throws Exception {
+    static String dump(long user) throws Exception {
         final StringBuilder all = new StringBuilder();
         inDb(db -> {
             for (String table : TABLES) {

@@ -32,6 +32,7 @@ import org.nekograph.feature.lock.Locks;
 import org.nekograph.feature.notify.AutoAnswer;
 import org.nekograph.feature.people.SpecialNotice;
 import org.nekograph.feature.tabs.Tabs;
+import org.nekograph.settings.CleanStart;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.DialogObject;
@@ -354,6 +355,7 @@ public final class Accounts {
         Categories.forget(account);
         ChatBars.pinned.reset(account);
         AccountTheme.clear(account);
+        CleanStart.forget(account);
         name.reset(account);
         connectAgain(account);
         Setting.forget(account);

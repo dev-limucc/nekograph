@@ -816,8 +816,8 @@ public class SharedConfig {
 
     // returns a >= b
     public static boolean versionBiggerOrEqual(String a, String b) {
-        String[] partsA = a.split("\\.");
-        String[] partsB = b.split("\\.");
+        String[] partsA = org.nekograph.core.AppVersion.telegram(a).split("\\."); // NEKO:B19
+        String[] partsB = org.nekograph.core.AppVersion.telegram(b).split("\\."); // NEKO:B19
         for (int i = 0; i < Math.min(partsA.length, partsB.length); ++i) {
             int numA = Integer.parseInt(partsA[i]);
             int numB = Integer.parseInt(partsB[i]);

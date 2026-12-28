@@ -119,6 +119,16 @@ public final class AccountTheme {
         if (!refuses(null, chosen, -1)) put(chosen);
     }
 
+    /** The day begins anew with this one. A theme of an account stays, and so does the night, also one that was chosen as the only theme. */
+    public static void begin(Theme.ThemeInfo day) {
+        if (of(UserConfig.selectedAccount) != null || Theme.selectedAutoNightType != Theme.AUTO_NIGHT_TYPE_NONE || !Theme.getActiveTheme().isDark()) {
+            restored(day);
+            return;
+        }
+        night.set(true);
+        last().edit().putString("lastDayTheme", day.getKey()).apply();
+    }
+
     /** At night the night theme stays, and the day brings this one. */
     static void wear(int account) {
         AndroidUtilities.runOnUIThread(() -> {

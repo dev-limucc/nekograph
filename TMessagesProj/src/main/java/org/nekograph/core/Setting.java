@@ -52,6 +52,7 @@ public final class Setting {
     private UnaryOperator<String> naming, toFile, fromFile;
     private Setting holder;
     private String former;
+    private Integer before;
     private IntUnaryOperator number;
     /** Stands in the page instead of a row. */
     public Function<BaseFragment, View> view;
@@ -178,6 +179,8 @@ public final class Setting {
     public Setting when(BooleanSupplier condition) { visible = condition; return this; }
     /** Its name when its numbers meant something else: a value from then is still understood. */
     public Setting was(String former, IntUnaryOperator number) { this.former = former; this.number = number; return this; }
+    /** A switch that was off by default in the apps before version 15. A backup without a word about it is from one of those: ours always say it. */
+    public Setting wasOff() { before = 0; return this; }
     /** One more to be told; whoever was told before still is. */
     public Setting onChange(Runnable r) {
         final Runnable before = onChange;
@@ -271,6 +274,11 @@ public final class Setting {
         return value instanceof Number && ((Number) value).intValue() == strict;
     }
 
+    /** {@link #wasOff}: an app from then goes on with it, unless the user has chosen. */
+    public void stayOff() {
+        if (!prefs().contains(key)) set(before);
+    }
+
     /** Back to the default. Returns whether that changed anything. */
     public boolean reset(int account) {
         return !kept && clear(account);
@@ -292,7 +300,7 @@ public final class Setting {
     /** For the backup file, null for the default. The chats that skip names are left out. */
     Object export(int account, LongPredicate skip) {
         if (secret) return null;
-        if (isDefault(account)) return null;
+        if (isDefault(account) && before == null) return null;
         if (strings == null) return get(account);
         final String all = getText(account), text = chats ? String.join(",", entries(all, skip.negate())) : toFile == null ? all : toFile.apply(all);
         return text.equals(defString) ? null : text;
@@ -301,7 +309,7 @@ public final class Setting {
     /** Takes its value from a backup file; wrong types are ignored. In a list of chats those that keep names stay, and those that skip names are not taken. */
     boolean restore(int account, JSONObject saved, LongPredicate keep, LongPredicate skip) {
         final boolean old = former != null && !saved.has(key);
-        final Object value = saved.opt(old ? former : key);
+        final Object value = before != null && !saved.has(key) ? before : saved.opt(old ? former : key);
         if (chats) {
             final Set<String> all = new LinkedHashSet<>(entries(value instanceof String ? (String) value : defString, skip.negate()));
             all.addAll(entries(getText(account), keep));

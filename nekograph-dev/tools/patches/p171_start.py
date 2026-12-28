@@ -1,6 +1,7 @@
 """LG8, SC93, GC93, GC94: the clock on the first page, a code page that lies under another page, the edge under a title of two lines. usage: p171_start.py <app> [--check]"""
-import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import re, sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from patchlib import Patch
+BUILD = 15  # of ours: the one number that each new release changes. 13.4.6-15, for Android 7421015
 p = Patch(sys.argv[1])
 p.after('TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java', '        AndroidUtilities.enableEdgeToEdge(this);\n',
         '        checkSystemBarColors(true); // NEKO:LG8 the flags set above have wiped out the dark clock\n')
@@ -20,4 +21,12 @@ if (p.root / G).exists():
     p.once(G, "    implementation files('../TMessagesProj/libs/libgsaverification-client.aar')\n", "    compileOnly 'org.maplibre.gl:android-sdk-opengl:13.8.1' // NEKO:B13\n")
     # libraries of others come for every processor: a phone takes the first folder it knows, and ours is only in one
     p.once(G, '                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"\n', "                abiFilters.retainAll((project.findProperty('android.injected.build.abi') ?: 'arm64-v8a').split(',').toList()) // NEKO:B15\n")
+    # after Telegram's plugin has made its own number, whichever of Android's two ways it takes
+    NUMBER = '// Version code digit by flavor and the variant filter are in TelegramBuildAppPlugin.\n'
+    p.files[G] = re.sub(r'def nekoBuild = \d+ // NEKO:B16\r?\n', '', p.load(G))
+    p.once(G, NUMBER, """def nekoCode = Integer.parseInt(APP_VERSION_CODE) * 1000 + nekoBuild, nekoName = APP_VERSION_NAME + '-' + nekoBuild // NEKO:B16b
+androidComponents.onVariants(androidComponents.selector().all()) { it.outputs.each { o -> o.versionCode.set(nekoCode); o.versionName.set(nekoName) } } // NEKO:B16c
+if (android.hasProperty('applicationVariants')) android.applicationVariants.all { it.outputs.each { o -> o.versionCodeOverride = nekoCode; o.versionNameOverride = nekoName } } // NEKO:B16d
+""")
+    p.after(G, NUMBER, f'def nekoBuild = {BUILD} // NEKO:B16\n')
 p.finish()

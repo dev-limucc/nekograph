@@ -1,5 +1,8 @@
 # Hook register
 One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compares this table with the code.
+
+**Version of Nekograph:** the number of our build is `BUILD` at the top of `tools/patches/p171_start.py`, the only place where a new release changes it. Name = Telegram's version, a dash, our build (13.4.6-15). Code for Android = Telegram's code × 1000 + our build (7421015).
+
 | Id | File | Anchor | Purpose |
 |---|---|---|---|
 | Q1 | ui/LoginActivity.java | PhoneView constructor, before bottomSpacer | extra login buttons |
@@ -118,7 +121,7 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | T10 | ui/DialogsActivity.java | updateFilterTabs, main tab | icon and name of a tab of this account |
 | T10b | ui/DialogsActivity.java | updateFilterTabs, other tabs | icon and name of a tab of this account |
 | T11 | ui/DialogsActivity.java | updateFilterTabs | default tab |
-| T11b | ui/DialogsActivity.java | updateFilterTabs | default tab |
+| T11b | ui/DialogsActivity.java | updateFilterTabs | the tab a new page opens: the chosen one in the chat list, "All chats" in the archive and where a chat is chosen |
 | T12 | ui/DialogsActivity.java | getTabCounter | own counters; tabs above the archive count the archived chats |
 | T13 | ui/DialogsActivity.java | didSelectTab | menu of a held tab |
 | T14 | ui/DialogsActivity.java | onPause | last opened tab |
@@ -128,12 +131,11 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | S16 | ui/DialogsActivity.java | end of updateCounters | entries of the bar of selected chats |
 | S16b | ui/DialogsActivity.java | bar clicks | favourite, home screen, add to group, link, preview |
 | S16c | ui/DialogsActivity.java | showChatPreview(long) | preview from the selection, also of a chat whose row is not on the screen |
-| T17 | ui/FiltersSetupActivity.java | updateRows | local tabs in the page of the folders |
-| T17b | ui/FiltersSetupActivity.java | swapElements | order of all tabs |
+| T17 | ui/FiltersSetupActivity.java | updateRows | two groups: ours with a line that says they are only on this phone, and the folders of the account |
+| T17b | ui/FiltersSetupActivity.java | swapElements | order of ours, or of the folders of the account |
 | T17c | ui/FiltersSetupActivity.java | moveElementToStart | main tab first |
 | T17d | ui/FiltersSetupActivity.java | row tap | a local tab has nothing to edit: its places are asked |
 | T17e | ui/FiltersSetupActivity.java | row menu | where the folder is shown: main page, forward sheet |
-| T17f | ui/FiltersSetupActivity.java | row text | local, where it is hidden |
 | K1 | ui/DialogsActivity.java | nekoCategory | only the chats of the active category |
 | K1b | ui/DialogsActivity.java | getDialogsArray | uses it in the normal chat list and where a chat is chosen |
 | T18 | ui/Components/FilterTabsView.java | Tab.setTitle | the icon of the first tab stays when the bar shortens its name |
@@ -771,6 +773,8 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | GC96 | ui/Components/ChatActivityEnterView.java | SendButton appear | the send button melts in, once, when it comes |
 | GC97 | ui/Components/Switch.java | setChecked | a switch of glass that is seen flows to its new place, also where Telegram lets it jump |
 | GC98 | ui/Components/Switch.java | setPressed | the bead swells while the row of the switch is held |
+| GC99 | ui/ActionBar/ActionBarPopupWindow.java | GapView.setColor | a fine line between the groups of a glass menu |
+| GC99b | ui/ActionBar/ActionBarPopupWindow.java | GapView.onDraw | the same, without the shadow of the grey band |
 | GC32 | ui/ActionBar/ActionBarMenuItem.java | getSubMenuOverlay | header menus grow out of their button |
 | GC33 | ui/ActionBar/ActionBarMenuItem.java | getSubMenuOverlayHost | header menus grow out of their button |
 | GC34 | ui/ActionBar/ActionBar.java | createMenuGlass | header menus grow out of their button |
@@ -869,6 +873,8 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | KO21 | ui/SecretMediaViewer.java | openMedia | screenshots of view-once media |
 | KO22 | ui/SecretVoicePlayer.java | onCreate | the same for voice and round video |
 | KO23 | ui/Cells/ChatMessageCell.java | updateFlagSecure | the same for its bubble |
+| KO30 | ui/SecretMediaViewer.java | openMedia, before toggleActionBar | a button that saves the open view-once photo or video |
+| KO31 | ui/SecretVoicePlayer.java | setCell, after the close button | the same for voice and round video |
 | GR1 | ui/ActionBar/ActionBarPopupWindow.java | static startAnimation | one motion for all menus |
 | GR2 | ui/ActionBar/ActionBarPopupWindow.java | startAnimation | the same |
 | GR3 | ui/ActionBar/ActionBarPopupWindow.java | layout, dispatchTouchEvent | a finger slides over the rows of a menu |
@@ -1114,6 +1120,20 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | B13 | TMessagesProj_AppStandalone/build.gradle | dependencies | the tests can look at the map itself; nothing of it goes into the app |
 | B14 | TMessagesProj_AppStandalone/build.gradle | android | the folder of pictures that take the place of Telegram's with the same name |
 | B15 | TMessagesProj_AppStandalone/build.gradle | afat | only the libraries for the processor of this build: with those of other processors beside them a phone looks for ours in the wrong folder |
+| B16 | TMessagesProj_AppStandalone/build.gradle | after the comment on the digit of the version | the number of our build: BUILD in tools/patches/p171_start.py, the one place where a new release changes it |
+| B16b | TMessagesProj_AppStandalone/build.gradle | the same place | 13.4.6-15, for Android 7421015: Telegram's number, then ours in three digits |
+| B16c | TMessagesProj_AppStandalone/build.gradle | the same place | given to every output after Telegram's plugin has made its own number |
+| B16d | TMessagesProj_AppStandalone/build.gradle | the same place | the same for a plugin that uses Android's older way |
+| B17 | tgnet/ConnectionsManager.java | constructor, appVersion | the server hears the version of Telegram's own app, 13.4.6 (74219), as before; nothing about our build |
+| B17b | tgnet/ConnectionsManager.java | init, version | the same number for the native part: a new build of ours is no new version for the server |
+| B17c | ui/SessionsActivity.java | the session of this phone before the list is there | the same as the server says |
+| B17d | ui/web/BotWebViewContainer.java | user agent | the same for pages of bots |
+| B17e | ui/LoginActivity.java, ui/PassportActivity.java | letters to the support | the same in the letters |
+| B18 | ui/LoginActivity.java | versionType, two letters | the last digit is the kind of app; that of our build says nothing about it |
+| B18b | messenger/ApplicationLoader.java | the first line of the log | the same |
+| B18c | messenger/AndroidUtilities.java, ui/SettingsActivity.java | the version at the bottom of the settings | v13.4.6-15 (7421): Telegram's number in the brackets, not a part of ours |
+| B18d | messenger/AndroidUtilities.java, ui/SettingsActivity.java | the version at the bottom of the settings | the kind of app, as B18 |
+| B19 | messenger/SharedConfig.java | versionBiggerOrEqual | "6-15" is no number: only Telegram's part is compared |
 | M12 | messenger/HashtagSearchController.java | getSearchResult | our pages of bubbles have no results of a hashtag: taking a bubble off them is no fault |
 | NT41 | messenger/NotificationsService.java | onStartCommand | it runs in front under a quiet notification; before Android 11 unseen with Android's permission |
 | NT42 | tgnet/ConnectionsManager.java | onInternalPushReceived | the phone stays awake until the messages are here |
@@ -1192,7 +1212,7 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | RD3 | ui/DialogsActivity.java, ui/FilteredSearchView.java | onItemLongClick; the hold on a found message | what a hold on a picture does: preview, or select if there is none; also in the results of a search |
 | RD4 | ui/TopicsFragment.java | createView, three dots, after "View as messages"; updateTopicsList | the order of topics of this group |
 | RD5 | messenger/MessagesStorage.java, messenger/MessagesController.java, ui/FilterCreateActivity.java | checkLoadedRemoteFilters; processLoadedDialogFilters, after loadRemoteFilters, and removeFilter; saveFilterToServer, before the request | the icon of a cloud folder is kept and goes back to the server with every change |
-| RD6 | ui/FilterCreateActivity.java, ui/FiltersSetupActivity.java | field, save, checkDoneButton, the name of the folder; row of a folder, after T17f | the icon of a folder is chosen and shown |
+| RD6 | ui/FilterCreateActivity.java, ui/FiltersSetupActivity.java | field, save, checkDoneButton, the name of the folder; end of the row of a folder | the icon of a folder is chosen and shown; in its row also the eye that hides the tab |
 | RD7 | messenger/TranslateController.java | isSummarizable, before AI3 | the switch "Summary" of the buttons beside a message |
 | RD8 | ui/DialogsActivity.java | onResume, after C4 | hint at the three dots |
 | RD9 | ui/MainTabsActivity.java | onResume | hint at the tab Chats: hold it for Quick Links |
@@ -1496,6 +1516,13 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | SC94 | ui/Components/CaptionPhotoViewer.java | showAiButton | No AI button at the caption of a picture for a secret chat, as in the input field and in the attach menu: what is written there would go to a server |
 | FW20 | ui/PhotoViewer.java | onSwitch to a picture, forward arrow | No forward arrow (and with it no "Special forward") for a picture of a secret chat in File Manager, whose viewer is opened without a chat; the next picture of another chat has it again |
 | SC95 | messenger/TranslateController.java | canTranslatePhoto | No "Translate" in the media viewer for the caption of a picture of a secret chat: the words would go to the server |
+| T26 | ui/DialogsActivity.java | updateFilterTabs, before the chosen tab is marked | the open tab is gone (hidden, deleted, switched off): "All chats" opens, not its neighbour |
+| T27 | ui/Components/FilterTabsView.java | selectFirstTab, isFirstTabSelected | Back and a locked tab lead to "All chats", also when the tabs run from right to left |
+| T28 | ui/DialogsActivity.java, ui/Components/FilterTabsView.java | updateFilterTabs; onMeasure, updateTabsWidths, swapElements | the quiet line between our tabs and the folders of the account, with room of its own |
+| T29 | ui/Components/FilterTabsView.java | getMovementFlags, onMove, resetDefaultPosition | a finger moves a tab only among its own kind; "All chats" stays |
+| T30 | ui/FiltersSetupActivity.java | getMovementFlags, onMove | the same on the page of the folders |
+| T31 | ui/NewsSettings.java, ui/NewsSettingsActivity.java, ui/ArchiveSettingsActivity.java | lists of folders | the folders of the account, also those that are hidden above the chat list, and none of ours |
+| T32 | ui/Components/FilterTabsView.java | drawSelector | the marker of the chosen tab leaves its neighbours free when the tabs stand close together |
 | GC92 | ui/Components/FilterTabsView.java | TabView, onDraw | the pill lies under the names: it is drawn once more when a name has got another width |
 | PV7 | ui/SecretVoicePlayer.java | show, close button | "Close" when nothing is deleted |
 | B9 | TMessagesProj_AppStandalone/build.gradle | standalone | `lean`: the phone build with the test key and the test name |

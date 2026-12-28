@@ -21,20 +21,21 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 
-/** The tabs above the chat list: the account's folders and our local ones, in one order the user can change. Only on the main thread. */
+/** The tabs above the chat list: the main list, our local ones, then the account's folders in the order of the account. A tab is moved only among its own kind. Only on the main thread. */
 public final class Tabs {
 
     /** Where a tab is shown. */
     public static final int IN_LIST = 1, IN_FORWARD = 2;
     private static final String MAIN = "all", SAME = "same";
+    /** The kinds of tabs, in their order. */
+    static final int HOME = 0, BUILT_IN = 1, FOLDER = 2;
 
     public static final Setting show = Setting.toggle("tabs_show", R.string.NekoTabsShow, true).onChange(Tabs::changed);
     public static final Setting archive = Setting.toggle("tabs_archive", R.string.NekoTabsArchive, true).when(show::on);
@@ -51,7 +52,7 @@ public final class Tabs {
     public static final Setting countChats = Setting.toggle("tabs_count_chats", R.string.NekoTabsCountChats, false).info(R.string.NekoTabsCountChatsInfo).when(counter::on).onChange(TabCounters::refreshAll);
     public static final Setting filled = Setting.toggle("tabs_filled", R.string.NekoTabsFilled, true).onChange(Tabs::changed);
 
-    /** Comma separated keys. Not shown as rows: the page of the folders and the menu of a tab change them. */
+    /** Comma separated keys, not shown as rows: the page of the folders and the menu of a tab change them. This one orders only ours; an older version has written the folders too. */
     public static final Setting order = Setting.text("tabs_order", 0, "").perAccount().when(() -> false);
     public static final Setting hidden = Setting.text("tabs_hidden", 0, "secret,admin,admin_group,admin_channel").perAccount().when(() -> false);
     /** {@link #SAME} as for the main page until the user decides it for one of the two. */
@@ -229,33 +230,32 @@ public final class Tabs {
         return f instanceof LocalTab ? ((LocalTab) f).type.key : f.isDefault() ? MAIN : "f" + f.id;
     }
 
+    /** null: the contacts of the forward sheet. */
+    static int kind(DialogFilter f) {
+        return f == null || f instanceof LocalTab ? BUILT_IN : f.isDefault() ? HOME : FOLDER;
+    }
+
+    /** Whether one can be put in the place of the other. */
+    public static boolean canMove(DialogFilter from, DialogFilter to) {
+        return kind(from) != HOME && kind(from) == kind(to);
+    }
+
+    /** The place where the folders of the account meet the other tabs. */
+    public static int border(TabLook look, List<DialogFilter> tabs) {
+        int folders = 0;
+        for (DialogFilter f : tabs) if (kind(f) == FOLDER) folders++;
+        return look != null && look.isTurned() ? folders : tabs.size() - folders;
+    }
+
     /** look == null: all of them. */
     private ArrayList<DialogFilter> build(ArrayList<DialogFilter> folders, TabLook look) {
-        final Map<String, DialogFilter> byKey = new HashMap<>();
-        final List<String> natural = new ArrayList<>();
-        // the main list first, then ours, then the folders in the order of the account
-        for (DialogFilter f : folders) {
-            byKey.put(key(f), f);
-            if (f.isDefault()) natural.add(MAIN);
-        }
-        for (LocalTab tab : local) {
-            tab.refreshName();
-            byKey.put(tab.type.key, tab);
-            natural.add(tab.type.key);
-        }
-        for (DialogFilter f : folders) {
-            if (!f.isDefault()) natural.add(key(f));
-        }
-        final Set<String> keys = new LinkedHashSet<>(list(order, account));
-        keys.addAll(natural);
+        for (LocalTab tab : local) tab.refreshName();
+        final ArrayList<DialogFilter> out = new ArrayList<>(folders);
+        out.addAll(local);
+        final List<String> ours = list(order, account);
+        Collections.sort(out, Comparator.<DialogFilter>comparingInt(Tabs::kind).thenComparingInt(f -> !(f instanceof LocalTab) ? 0 : ours.contains(key(f)) ? ours.indexOf(key(f)) : ours.size()));
         final Set<String> gone = hiddenIn(account, look);
-        final ArrayList<DialogFilter> out = new ArrayList<>();
-        for (String key : keys) {
-            final DialogFilter f = byKey.get(key);
-            if (f == null) continue;
-            if (look != null && !f.isDefault() && (look == TabLook.LIST && !show.on() || gone.contains(key) || look.hideLocal.on() && f instanceof LocalTab)) continue;
-            out.add(f);
-        }
+        if (look != null) out.removeIf(f -> !f.isDefault() && (look == TabLook.LIST && !show.on() || gone.contains(key(f)) || f instanceof LocalTab && !look.local.on()));
         // Telegram shows no bar for a single tab
         if (look == TabLook.LIST && noMain.on() && out.size() > 2) out.removeIf(DialogFilter::isDefault);
         if (look != null && look.isTurned()) Collections.reverse(out);
@@ -276,48 +276,49 @@ public final class Tabs {
         if (in ? keys.add(key) : keys.remove(key)) s.setText(account, String.join(",", keys));
     }
 
-    /** The user has dragged tabs: {@link #shown} holds the new order. The account's own folders follow in theirs. */
+    /** The user has dragged tabs: {@link #shown} holds the new order. The hidden ones keep their places. */
     public static void saveOrder(int account) {
-        final Tabs t = of(account);
-        if (t.shown == null) return;
-        final List<DialogFilter> now = new ArrayList<>(t.shown);
+        final ArrayList<DialogFilter> shown = of(account).shown;
+        if (shown == null) return;
+        final List<DialogFilter> all = all(account), now = new ArrayList<>(shown);
         if (TabLook.LIST.isTurned()) Collections.reverse(now);
-        // hidden tabs keep their place behind the tab they followed
-        final List<String> keys = new ArrayList<>();
-        for (DialogFilter f : now) keys.add(key(f));
-        String before = null;
-        for (DialogFilter f : all(account)) {
-            final String key = key(f);
-            if (!keys.contains(key)) keys.add(before == null ? 0 : keys.indexOf(before) + 1, key);
-            before = key;
-        }
-        save(account, keys);
+        now.retainAll(all);
+        final Iterator<DialogFilter> next = now.iterator();
+        all.replaceAll(f -> now.contains(f) ? next.next() : f);
+        save(account, all);
     }
 
     /** Dragging on the page of the folders. */
     public static void swap(int account, DialogFilter a, DialogFilter b) {
-        final List<String> keys = keys(account);
-        Collections.swap(keys, keys.indexOf(key(a)), keys.indexOf(key(b)));
-        save(account, keys);
+        final List<DialogFilter> all = all(account);
+        if (!canMove(a, b) || !all.contains(a) || !all.contains(b)) return;
+        Collections.swap(all, all.indexOf(a), all.indexOf(b));
+        save(account, all);
     }
 
+    /** The main list keeps its place among the folders: a Premium account can have it anywhere. */
+    private static void save(int account, List<DialogFilter> all) {
+        final List<String> ours = new ArrayList<>();
+        final List<DialogFilter> folders = new ArrayList<>();
+        for (DialogFilter f : all) {
+            if (kind(f) == BUILT_IN) ours.add(key(f));
+            else if (kind(f) == FOLDER) folders.add(f);
+        }
+        order.setText(account, String.join(",", ours));
+        final Iterator<DialogFilter> next = folders.iterator();
+        MessagesController.getInstance(account).dialogFilters.replaceAll(f -> f.isDefault() ? f : next.next());
+        if (UserConfig.getInstance(account).isPremium()) count(account);
+        else mainFirst(account);
+    }
+
+    /** Without Premium the server wants it to be the first. */
     public static void mainFirst(int account) {
-        final List<String> keys = keys(account);
-        keys.remove(MAIN);
-        keys.add(0, MAIN);
-        save(account, keys);
+        Collections.sort(MessagesController.getInstance(account).dialogFilters, Comparator.comparingInt(f -> f.isDefault() ? 0 : 1));
+        count(account);
     }
 
-    private static List<String> keys(int account) {
-        final List<String> keys = new ArrayList<>();
-        for (DialogFilter f : all(account)) keys.add(key(f));
-        return keys;
-    }
-
-    static void save(int account, List<String> keys) {
-        order.setText(account, String.join(",", keys));
+    private static void count(int account) {
         final ArrayList<DialogFilter> folders = MessagesController.getInstance(account).dialogFilters;
-        Collections.sort(folders, Comparator.comparingInt(f -> keys.indexOf(key(f))));
         for (int i = 0; i < folders.size(); i++) folders.get(i).order = i;
         of(account).from = null;
     }
@@ -332,16 +333,33 @@ public final class Tabs {
 
     /** {@link #IN_LIST} and {@link #IN_FORWARD} */
     public static int places(int account, DialogFilter f) {
-        final String key = key(f);
-        return (hiddenIn(account, TabLook.LIST).contains(key) ? 0 : IN_LIST) | (hiddenIn(account, TabLook.FORWARD).contains(key) ? 0 : IN_FORWARD);
+        return (isShown(account, f, TabLook.LIST) ? IN_LIST : 0) | (isShown(account, f, TabLook.FORWARD) ? IN_FORWARD : 0);
+    }
+
+    private static boolean isShown(int account, DialogFilter f, TabLook look) {
+        return f.isDefault() ? look == TabLook.FORWARD || !noMain.on() : !hiddenIn(account, look).contains(key(f)) && (look.local.on() || !(f instanceof LocalTab));
     }
 
     public static void setPlaces(int account, DialogFilter f, int places) {
+        final int changed = places ^ places(account, f);
+        if (f.isDefault()) {
+            if ((changed & IN_LIST) != 0) noMain.set((places & IN_LIST) == 0);
+            return;
+        }
         if (isOneSet(account)) hiddenInForward.setText(account, hidden.getText(account));
-        put(hidden, account, key(f), (places & IN_LIST) == 0);
-        put(hiddenInForward, account, key(f), (places & IN_FORWARD) == 0);
+        if ((changed & IN_LIST) != 0) show(account, f, TabLook.LIST, hidden, (places & IN_LIST) != 0);
+        if ((changed & IN_FORWARD) != 0) show(account, f, TabLook.FORWARD, hiddenInForward, (places & IN_FORWARD) != 0);
         of(account).from = null;
         NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.dialogFiltersUpdated);
+    }
+
+    private static void show(int account, DialogFilter f, TabLook look, Setting hidden, boolean on) {
+        // the switch hides all of ours: the one that is wanted now comes back alone
+        if (on && f instanceof LocalTab && !look.local.on()) {
+            for (LocalTab tab : of(account).local) put(hidden, account, key(tab), true);
+            look.local.set(true);
+        }
+        put(hidden, account, key(f), !on);
     }
 
     public static boolean isUnreadFirst(int account, DialogFilter f) {
@@ -379,13 +397,13 @@ public final class Tabs {
         return true;
     }
 
-    /** The place of the tab to open the chat list with, -1 to leave it. */
+    /** The place of the tab to open the chat list with; "All chats" when the wanted one is hidden or gone. */
     public static int startIndex(int account, List<DialogFilter> tabs) {
         final String key = startKey(start, last, account);
         for (int i = 0; i < tabs.size(); i++) {
             if (key(tabs.get(i)).equals(key)) return i;
         }
-        return -1;
+        return TabLook.LIST.first(tabs.size());
     }
 
     public static void saveLast(int account, int index) {

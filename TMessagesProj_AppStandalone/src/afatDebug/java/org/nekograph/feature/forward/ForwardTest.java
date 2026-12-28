@@ -29,6 +29,7 @@ import org.nekograph.feature.kept.Protection;
 import org.nekograph.feature.message.MessageMenu;
 import org.nekograph.feature.select.MessageActions;
 import org.nekograph.feature.select.PeopleActions;
+import org.nekograph.feature.tabs.TabBorder;
 import org.nekograph.feature.tabs.TabLook;
 import org.nekograph.feature.tabs.Tabs;
 import org.telegram.SQLite.SQLiteCursor;
@@ -320,7 +321,7 @@ public final class ForwardTest {
         final MessagesController controller = MessagesController.getInstance(account);
         final MessagesController.DialogFilter work = controller.dialogFiltersById.get(WORK);
         ForwardSheet.startTab.set(1);
-        TabLook.FORWARD.hideLocal.set(true);
+        TabLook.FORWARD.local.set(false);
         controller.putUser(person(FOUND), false);
         store(account, LATE);
         work.alwaysShow.add(LATE);
@@ -330,21 +331,21 @@ public final class ForwardTest {
         for (String end : new String[]{"dialogsEndReached", "serverDialogsEndReached"}) ((SparseBooleanArray) SaveTest.field(controller, end)).put(1, true);
         return new Proof("more")
                 .then(600, ForwardTest::open)
-                .then(900, () -> strip().scrollToTab(strip().getTab(1), 1))
+                .then(900, () -> strip().scrollToTab(strip().getTab(2), 2))
                 .until(6000, () -> shown().contains(LATE))
                 .then(300, () -> {
                     Check.same("a tab loads on until the chats of its folder are there", ids(Arrays.asList(CLOSED, LATE, FIRST)), shown());
                     strip().scrollToTab(strip().getTab(0), 0);
                     tick(FOUND);
                 })
-                .then(500, () -> strip().scrollToTab(strip().getTab(1), 1))
+                .then(500, () -> strip().scrollToTab(strip().getTab(2), 2))
                 .then(500, () -> strip().scrollToTab(strip().getTab(0), 0))
                 .then(500, () -> {
                     Proof.that(shown().contains(FOUND), "a chosen chat that the search has found stays in the list when the tab changes", shown());
                     sheet().dismiss();
                     work.alwaysShow.remove(LATE);
                     ForwardSheet.startTab.reset(account);
-                    TabLook.FORWARD.hideLocal.reset(account);
+                    TabLook.FORWARD.local.reset(account);
                 })
                 .run();
     }
@@ -670,7 +671,7 @@ public final class ForwardTest {
         final String all = getString(R.string.FilterAllChats) + ", ", people = getString(R.string.Contacts), creator = getString(R.string.NekoFwdCreator), admin = getString(R.string.NekoFwdAdmin);
         final int[] width = new int[1];
         ForwardSheet.startTab.set(1);
-        look.hideLocal.set(true);
+        look.local.set(false);
         Tabs.setPlaces(account, work, Tabs.IN_LIST);
         open();
         return new Proof("sheet")
@@ -680,9 +681,9 @@ public final class ForwardTest {
                     open();
                 })
                 .then(900, () -> {
-                    Check.same("a folder can be hidden in the main list alone", all + "Work, " + people + ", in the main list false", tabs() + ", in the main list " + controller.getDialogFilters().contains(work));
+                    Check.same("a folder can be hidden in the main list alone", all + people + ", Work, in the main list false", tabs() + ", in the main list " + controller.getDialogFilters().contains(work));
                     Tabs.setPlaces(account, work, Tabs.IN_LIST | Tabs.IN_FORWARD);
-                    strip().scrollToTab(strip().getTab(1), 1);
+                    strip().scrollToTab(strip().getTab(2), 2);
                 })
                 .then(500, () -> {
                     Check.same("a tab of the sheet shows the chats of its folder", ids(Arrays.asList(CLOSED, FIRST)), shown());
@@ -734,7 +735,7 @@ public final class ForwardTest {
                     sheet().dismiss();
                     Tabs.hidden.reset(account);
                     Tabs.hiddenInForward.reset(account);
-                    for (Setting s : new Setting[]{ForwardSheet.tabs, ForwardSheet.startTab, look.width, look.margin, look.hideLocal}) s.reset(account);
+                    for (Setting s : new Setting[]{ForwardSheet.tabs, ForwardSheet.startTab, look.width, look.margin, look.local}) s.reset(account);
                 })
                 .run();
     }
@@ -765,7 +766,7 @@ public final class ForwardTest {
 
     /** What the tabs leave free of their bar. */
     private static int rest() throws Exception {
-        return strip().getMeasuredWidth() - 2 * number("listViewPaddingH") - number("allTabsWidth") - strip().getTabsCount() * number("additionalTabWidth");
+        return strip().getMeasuredWidth() - 2 * number("listViewPaddingH") - number("allTabsWidth") - strip().getTabsCount() * number("additionalTabWidth") - TabBorder.room(strip());
     }
 
     /** Presses the category button; the next step can choose. */

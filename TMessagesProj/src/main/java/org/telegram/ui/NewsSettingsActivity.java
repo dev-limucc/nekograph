@@ -80,7 +80,7 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
         folders.addAll(NewsSettings.foldersWithChannels(currentAccount));
         if (folders.isEmpty()) {
             // no folder holds a channel yet: all source folders are listed
-            for (MessagesController.DialogFilter filter : getMessagesController().getDialogFilters()) {
+            for (MessagesController.DialogFilter filter : getMessagesController().dialogFilters) { // NEKO:T31
                 if (NewsSettings.isSourceFolder(filter)) folders.add(filter);
             }
         }

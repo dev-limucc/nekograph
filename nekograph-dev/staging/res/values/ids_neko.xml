@@ -7,6 +7,8 @@
     <item name="neko_glass_melt" type="id" />
     <item name="neko_glass_folders" type="id" />
     <item name="neko_glass_piece" type="id" />
+    <item name="neko_tab_border" type="id" />
+    <item name="neko_folder_row" type="id" />
     <item name="neko_actions" type="id" />
     <item name="neko_mention_id" type="id" />
     <item name="neko_mention_contact" type="id" />

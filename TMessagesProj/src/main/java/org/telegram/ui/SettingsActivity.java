@@ -1022,9 +1022,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     public String getVersionName() {
         try {
             PackageInfo pInfo = ApplicationLoader.applicationContext.getPackageManager().getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);
-            int code = pInfo.versionCode / 10;
+            int code = org.nekograph.core.AppVersion.telegram(pInfo.versionCode) / 10; // NEKO:B18c
             String abi = "";
-            switch (pInfo.versionCode % 10) {
+            switch (org.nekograph.core.AppVersion.telegram(pInfo.versionCode) % 10) { // NEKO:B18d
                 case 1:
                 case 2:
                     abi = "store bundled " + Build.CPU_ABI + " " + Build.CPU_ABI2;

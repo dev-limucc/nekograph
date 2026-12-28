@@ -19,8 +19,9 @@ import org.telegram.ui.Components.FilterTabsView;
 /** The icon of a tab as a piece of its title: the bar measures, colours and animates it like text, and the name stays readable for TalkBack. */
 public final class TabTitle extends ReplacementSpan {
 
-    static final int ICON = 0;
-    private static final int NAME = 1;
+    private static final int ICON = 0, NAME = 1, BOTH = 2;
+    /** Our tabs as icons, the folders of the account with their names, as in Telegram. */
+    static final int MIXED = 3;
 
     private final FilterTabsView bar;
     private final int id, slot;
@@ -39,16 +40,28 @@ public final class TabTitle extends ReplacementSpan {
     }
 
     public static CharSequence of(int account, FilterTabsView bar, int id, DialogFilter filter, CharSequence name) {
-        return of(bar, id, icons(account, filter), filter.isDefault(), name);
+        final int style = style(bar);
+        if (style != MIXED || Tabs.kind(filter) != Tabs.FOLDER) return of(bar, id, icons(account, filter), style, filter.isDefault(), name);
+        final int[] chosen = FolderIcons.picture(FolderIcons.of(account, filter.id));
+        return chosen == null ? name : of(bar, id, chosen, BOTH, false, name);
+    }
+
+    /** One of ours that is no folder. */
+    public static CharSequence of(FilterTabsView bar, int id, int icon, int filled, CharSequence name) {
+        return of(bar, id, new int[]{icon, filled}, style(bar), false, name);
+    }
+
+    private static int style(FilterTabsView bar) {
+        final TabLook look = TabLook.of(bar);
+        return (look == null ? TabLook.LIST : look).style.get();
     }
 
     /** icons: outline and filled */
-    public static CharSequence of(FilterTabsView bar, int id, int[] icons, boolean first, CharSequence name) {
-        final TabLook look = TabLook.of(bar);
-        final int style = (look == null ? TabLook.LIST : look).style.get();
+    private static CharSequence of(FilterTabsView bar, int id, int[] icons, int style, boolean first, CharSequence name) {
         if (style == NAME || name.length() == 0) return name;
-        final SpannableStringBuilder title = new SpannableStringBuilder(style == ICON ? name.toString() : name);
-        if (style == ICON) {
+        final boolean alone = style != BOTH;
+        final SpannableStringBuilder title = new SpannableStringBuilder(alone ? name.toString() : name);
+        if (alone) {
             title.setSpan(new TabTitle(bar, id, icons[0], icons[1], 28, false), 0, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         } else if (first) {
             // the bar compares this title with the plain name, so nothing may be added to it

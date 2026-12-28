@@ -762,7 +762,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
         session.app_version = "";
         try {
             final PackageInfo pInfo = ApplicationLoader.applicationContext.getPackageManager().getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);
-            session.app_version = pInfo.versionName + " (" + pInfo.versionCode + ")";
+            session.app_version = org.nekograph.core.AppVersion.telegram(pInfo); // NEKO:B17c
             if (BuildVars.DEBUG_PRIVATE_VERSION) {
                 session.app_version += " pbeta";
             } else if (BuildVars.DEBUG_VERSION) {

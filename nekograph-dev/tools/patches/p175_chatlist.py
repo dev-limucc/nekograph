@@ -74,7 +74,7 @@ x.after(F, '''EditorInfo.IME_FLAG_NO_EXTRACT_UI);
 ''', '                    icon.attach(cell, filter, creatingNew, () -> checkDoneButton(true)); // NEKO:RD6\n')
 x.before(F, '        if (filter.title_noanimate != (!newFilterAnimations)) {\n', '        if (icon.isChanged()) return true; // NEKO:RD6\n')
 x.before(F, '        saveFilterToServer(filter, newFilterFlags, parsedTitle[0]', '        icon.save(); // NEKO:RD6\n')
-x.after(U + 'FiltersSetupActivity.java', '            valueTextView.setText(org.nekograph.Hook.folderInfo(currentAccount, filter, info)); // NEKO:T17f\n', '            ' + FI + 'show(this, textView, valueTextView, currentAccount, filter); // NEKO:RD6\n')
+x.sub(U + 'FiltersSetupActivity.java', '            valueTextView.setText(org.nekograph.Hook.folderInfo(currentAccount, filter, info)); // NEKO:T17f\n', '            valueTextView.setText(info);\n            org.nekograph.feature.tabs.FolderRow.show(this, moveImageView, textView, shareImageView, currentAccount, filter); // NEKO:RD6\n')
 
 # ---- the switch 'AI Summary' in the editor of the buttons beside a message
 x.before(M + 'TranslateController.java', '            (messageObject.messageOwner.summary_from_language != null || org.nekograph.feature.ai.', '            org.nekograph.feature.bubble.SideButtons.showsSummary(messageObject) && // NEKO:RD7\n')

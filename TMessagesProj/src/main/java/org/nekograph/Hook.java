@@ -113,6 +113,7 @@ import org.nekograph.feature.tabs.TabMenu;
 import org.nekograph.feature.tabs.TabTitle;
 import org.nekograph.feature.tabs.Tabs;
 import org.nekograph.feature.voice.Voice;
+import org.nekograph.settings.CleanStart;
 import org.nekograph.settings.NekoSettingsActivity;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ContactsController;
@@ -195,6 +196,7 @@ public final class Hook {
 
     /** The app process has started. */
     public static void appStarted() {
+        CleanStart.first();
         KeepAlive.first();
         LastCrash.install();
         Neko.init();
@@ -219,6 +221,7 @@ public final class Hook {
         Gate.expect(false);
         RecentsCard.front(true);
         org.nekograph.feature.ghost.AlwaysOnline.back();
+        CleanStart.resumed();
     }
 
     /** Another account is in use now. The hints of the launcher are always of this one. */
@@ -1261,6 +1264,23 @@ public final class Hook {
         return Tabs.startIndex(account, tabs);
     }
 
+    /** The place of "All chats", or of the tab that stands first without it. */
+    public static int homeTab(ArrayList<MessagesController.DialogFilter> tabs) {
+        return TabLook.LIST.first(tabs.size());
+    }
+
+    public static int homeTab(org.telegram.ui.Components.FilterTabsView bar) {
+        final TabLook look = TabLook.of(bar);
+        return look == null ? 0 : look.first(bar.getTabsCount());
+    }
+
+    /** A finger moves a tab only among its own kind. to: -1 while it is only lifted. */
+    public static boolean tabStays(org.telegram.ui.Components.FilterTabsView bar, int from, int to) {
+        if (!TabCounters.knows(bar)) return false;
+        final ArrayList<MessagesController.DialogFilter> tabs = MessagesController.getInstance(UserConfig.selectedAccount).getDialogFilters();
+        return from < 0 || from >= tabs.size() || to >= tabs.size() || !Tabs.canMove(tabs.get(from), tabs.get(to < 0 ? from : to));
+    }
+
     public static void tabLeft(int account, int index) {
         Tabs.saveLast(account, index);
     }
@@ -1310,12 +1330,6 @@ public final class Hook {
         if (!(filter instanceof LocalTab)) return false;
         TabMenu.places(page, filter, changed);
         return true;
-    }
-
-    public static CharSequence folderInfo(int account, MessagesController.DialogFilter filter, CharSequence info) {
-        final CharSequence text = filter instanceof LocalTab ? getString(R.string.NekoTabLocal) : info;
-        final int places = Tabs.places(account, filter), hidden = places == 0 ? R.string.NekoTabHidden : places == Tabs.IN_LIST ? R.string.NekoTabHiddenForward : places == Tabs.IN_FORWARD ? R.string.NekoTabHiddenMain : 0;
-        return hidden == 0 ? text : getString(hidden) + ", " + text;
     }
 
     /** The bar renames its first tab when there is little room; the icon stays. */

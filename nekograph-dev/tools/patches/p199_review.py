@@ -117,4 +117,55 @@ x.sub(O + 'ui/Cells/ProfileSearchCell.java', f'if (user != null && (user.id == {
 x.after(O + 'messenger/LocaleController.java', '    public static String formatUserStatus(int currentAccount, TLRPC.User user, boolean[] isOnline, boolean[] madeShorter) {\n', f'        if ({G}Ghost.hidesMe(currentAccount, user)) return {G}Ghost.ownStatus(); // NEKO:GH16\n')
 x.after(O + 'messenger/MessagesController.java', '    public void markDialogAsRead(long dialogId, int maxPositiveId, int maxNegativeId, int maxDate, boolean popup, long threadId, int countDiff, boolean readNow, int scheduledCount) {\n', f'        {G}GhostMarks.read(currentAccount, dialogId, threadId, maxPositiveId); // NEKO:GH17\n')
 x.sub(O + 'messenger/ApplicationLoader.java', '        org.nekograph.feature.kept.Kept.start(); // NEKO:KE1\n', f'        org.nekograph.feature.kept.Kept.start(); {G}GhostMarks.start(); // NEKO:KE1\n')
+# ---- the groups of a menu on glass are parted by a fine line
+POPUP, LINE = O + 'ui/ActionBar/ActionBarPopupWindow.java', 'org.nekograph.design.glass.GlassMenu.isLine(this)'
+x.sub(POPUP, '        public void setColor(int color) {\n            setBackgroundColor(color);', f'        public void setColor(int color) {{\n            if (!{LINE}) setBackgroundColor(color); // NEKO:GC99')
+x.sub(POPUP, '            super.onDraw(canvas);\n            if (shadowDrawable != null) {\n                shadowDrawable.setBounds(0, 0, getWidth(), getHeight());', f'            super.onDraw(canvas);\n            if (shadowDrawable != null && !{LINE}) {{ // NEKO:GC99b\n                shadowDrawable.setBounds(0, 0, getWidth(), getHeight());')
+# ---- the tabs: "All chats", ours, a quiet line, the folders of the account. Each kind keeps to itself, and when the open tab goes, "All chats" opens
+D, S, T = O + 'ui/DialogsActivity.java', O + 'ui/FiltersSetupActivity.java', 'org.nekograph.feature.tabs.'
+STABLE = '                if (stableId >= 0) {\n                    if (filterTabsView.selectTabWithStableId(stableId) && '
+x.before(D, STABLE, """                if (stableId >= 0 && !filterTabsView.selectTabWithStableId(stableId)) { // NEKO:T26
+                    id = org.nekograph.Hook.homeTab(filters);
+                    stableId = filterTabsView.getStableId(id);
+                    updateCurrentTab = true;
+                }
+""")
+x.before(D, STABLE, f'                {T}TabBorder.show(filterTabsView, filters, getResourceProvider()); // NEKO:T28\n')
+x.sub(D, 'nekoStart = nekoFirst && folderId == 0 && initialDialogsType == DIALOGS_TYPE_DEFAULT ? org.nekograph.Hook.startTab(currentAccount, filters) : -1; // NEKO:T11b',
+      'nekoStart = !nekoFirst ? -1 : folderId == 0 && initialDialogsType == DIALOGS_TYPE_DEFAULT ? org.nekograph.Hook.startTab(currentAccount, filters) : org.nekograph.Hook.homeTab(filters); // NEKO:T11b')
+x.sub(B, '        scrollToTab(tabs.get(0), 0);\n', '        final int first = org.nekograph.Hook.homeTab(this); // NEKO:T27\n        scrollToTab(tabs.get(first), first);\n')
+x.sub(B, '        return selectedTabId == tabs.get(0).id;\n', '        return selectedTabId == tabs.get(org.nekograph.Hook.homeTab(this)).id; // NEKO:T27\n')
+x.sub(B, 'final int width = MeasureSpec.getSize(widthMeasureSpec) - listViewPaddingH * 2;\n', f'final int width = MeasureSpec.getSize(widthMeasureSpec) - listViewPaddingH * 2 - {T}TabBorder.room(this); // NEKO:T28\n')
+x.before(B, '            positionToX.put(a, xOffset + additionalTabWidth / 2);\n', f'            xOffset += {T}TabBorder.before(this, a); // NEKO:T28\n')
+x.after(B, '            notifyItemMoved(fromIndex, toIndex);\n', '            listView.invalidateItemDecorations(); // NEKO:T28\n')
+x.before(B, '            if (MessagesController.getInstance(UserConfig.selectedAccount).premiumFeaturesBlocked() && (!isEditing || ', '            if (org.nekograph.Hook.tabStays(FilterTabsView.this, viewHolder.getAdapterPosition(), -1)) return makeMovementFlags(0, 0); // NEKO:T29\n')
+x.before(B, '            if (MessagesController.getInstance(UserConfig.selectedAccount).premiumFeaturesBlocked() && ((source', '            if (org.nekograph.Hook.tabStays(FilterTabsView.this, source.getAdapterPosition(), target.getAdapterPosition())) return false; // NEKO:T29\n')
+x.sub(B, 'premiumFeaturesBlocked() && ((source', 'premiumFeaturesBlocked() && tabs.get(0).isDefault && ((source')
+x.sub(B, '            if (UserConfig.getInstance(UserConfig.selectedAccount).isPremium()) {\n                return;\n', f'            if (UserConfig.getInstance(UserConfig.selectedAccount).isPremium() || {T}TabLook.of(FilterTabsView.this) != null) {{ // NEKO:T29\n                return;\n')
+# the page of the folders
+x.sub(S, """            filtersSectionStart = items.size();
+            items.add(ItemInner.asHeader(LocaleController.getString(R.string.Filters)));
+            filtersStartPosition = items.size();
+            for (MessagesController.DialogFilter tab : org.nekograph.Hook.allTabs(currentAccount)) items.add(ItemInner.asFilter(tab)); // NEKO:T17
+""", f"""            final ArrayList<MessagesController.DialogFilter> nekoTabs = org.nekograph.Hook.allTabs(currentAccount); // NEKO:T17
+            final int nekoOwn = {T}Tabs.border(null, nekoTabs), nekoStart = items.size();
+            items.add(ItemInner.asHeader(LocaleController.getString(R.string.NekoTabsBuiltIn)));
+            filtersStartPosition = items.size();
+            for (MessagesController.DialogFilter tab : nekoTabs.subList(0, nekoOwn)) items.add(ItemInner.asFilter(tab));
+            if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(nekoStart, items.size() - 1));
+            items.add(ItemInner.asShadow(LocaleController.getString(R.string.NekoTabsBuiltInInfo)));
+            filtersSectionStart = items.size();
+            items.add(ItemInner.asHeader(LocaleController.getString(R.string.NekoMyFolders)));
+            for (MessagesController.DialogFilter tab : nekoTabs.subList(nekoOwn, nekoTabs.size())) items.add(ItemInner.asFilter(tab));
+""")
+CELL = '((FilterCell) %s.itemView).getCurrentFilter()'
+x.sub(S, '            if (viewHolder.getItemViewType() != VIEW_TYPE_FILTER) {\n', f"            if (viewHolder.getItemViewType() != VIEW_TYPE_FILTER || {CELL % 'viewHolder'}.isDefault()) {{ // NEKO:T30\n")
+x.sub(S, '            if (source.getItemViewType() != target.getItemViewType()) {\n', f"            if (source.getItemViewType() != target.getItemViewType() || !{T}Tabs.canMove({CELL % 'source'}, {CELL % 'target'})) {{ // NEKO:T30\n")
+# other pages that ask for the folders of the account get them all, also the hidden ones, and none of ours: the server does not know those
+for name, was in (('NewsSettings', 'controller.getDialogFilters()) {'), ('NewsSettingsActivity', 'getMessagesController().getDialogFilters()) {')):
+    x.sub(O + f'ui/{name}.java', was, was.replace('getDialogFilters()) {', 'dialogFilters) { // NEKO:T31'), 2 if name == 'NewsSettings' else 1)
+x.sub(O + 'ui/ArchiveSettingsActivity.java', 'getMessagesController().getDialogFilters().size() > 1;', 'getMessagesController().dialogFilters.size() > 1; // NEKO:T31')
+# the marker of the chosen tab: as wide as the space between the tabs allows
+x.sub(B, 'selectorDrawable.setBounds((int) (indicatorX - dp(TAB_INTERNAL_PADDING) - add), y, (int) (indicatorX + indicatorWidth + dp(TAB_INTERNAL_PADDING) + add), y + dp(28));\n',
+      f'final float around = {T}TabLook.around(indicatorWidth, TAB_PADDING_WIDTH) + add; selectorDrawable.setBounds((int) (indicatorX - around), y, (int) (indicatorX + indicatorWidth + around), y + dp(28)); // NEKO:T32\n')
 x.finish()

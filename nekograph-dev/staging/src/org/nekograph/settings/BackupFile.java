@@ -4,6 +4,7 @@ import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.app.Activity;
+import android.util.AtomicFile;
 
 import org.nekograph.core.BackupPart;
 import org.nekograph.core.NekoBackup;
@@ -64,6 +65,7 @@ public final class BackupFile {
         if (signed) choices.add(R.drawable.msg_openprofile, getString(R.string.NekoBackupAccount), () -> choose(page, true));
         choices.add(R.drawable.msg_openin, getString(R.string.NekoBackupRestoreApp), () -> pick(page, false));
         if (signed) choices.add(R.drawable.msg_reset, getString(R.string.NekoBackupRestoreAccount), () -> pick(page, true));
+        if (CleanStart.canUndo()) choices.add(R.drawable.msg_recent, getString(R.string.NekoBackupBefore), () -> before(page));
         choices.sheet(page);
     }
 
@@ -126,8 +128,39 @@ public final class BackupFile {
         }
     }
 
+    /** For a copy that waits in the app: it counts only when it can be read again. */
+    static boolean keep(File file, String text) {
+        final AtomicFile safe = new AtomicFile(file);
+        FileOutputStream out = null;
+        try {
+            out = safe.startWrite();
+            out.write(text.getBytes(StandardCharsets.UTF_8));
+            safe.finishWrite(out);
+            return text.equals(text(() -> new FileInputStream(file))) && NekoBackup.open(text) != null;
+        } catch (IOException | RuntimeException | OutOfMemoryError e) {
+            FileLog.e(e);
+            safe.failWrite(out);
+            return false;
+        }
+    }
+
+    /** One of those, or null. */
+    static NekoBackup open(File file) {
+        final String text = file.exists() ? text(() -> new FileInputStream(file)) : null;
+        return text == null ? null : NekoBackup.open(text);
+    }
+
     // endregion
     // region restore
+
+    /** What {@link CleanStart} has changed. */
+    private static void before(BaseFragment page) {
+        Ask.confirm(page, getString(R.string.NekoBackupBefore), getString(R.string.NekoBackupBeforeInfo), getString(R.string.Restore), true, () -> {
+            final Activity activity = page.getParentActivity();
+            final AlertDialog wait = Ask.wait(page);
+            if (wait != null) CleanStart.undo(restored -> end(page, activity, wait, restored));
+        });
+    }
 
     private static void pick(BaseFragment page, boolean ofAccount) {
         FilePick.open(page, uri -> read(page, () -> ApplicationLoader.applicationContext.getContentResolver().openInputStream(uri), backup -> {
@@ -204,18 +237,20 @@ public final class BackupFile {
         if (wait == null) return;
         final int account = page.getCurrentAccount();
         final Set<Long> secret = chosen.stream().anyMatch(BackupParts::isSecret) ? Collections.emptySet() : BackupParts.secret(backup);
-        backup.load(account, chosen, chat -> Locks.isGuarded(account, chat), secret::contains, restored -> {
-            wait.dismiss();
-            if (!restored) {
-                say(page, R.string.ErrorOccurred);
-                return;
-            }
-            final AlertDialog dialog = new AlertDialog.Builder(activity, page.getResourceProvider()).setTitle(getString(R.string.NekoBackup)).setMessage(getString(R.string.NekoBackupRestored))
-                    .setPositiveButton(getString(R.string.OK), (d, w) -> Restart.now(activity)).create();
-            dialog.setCancelable(false);
-            dialog.setCanceledOnTouchOutside(false);
-            dialog.show();
-        });
+        backup.load(account, chosen, chat -> Locks.isGuarded(account, chat), secret::contains, restored -> end(page, activity, wait, restored));
+    }
+
+    private static void end(BaseFragment page, Activity activity, AlertDialog wait, boolean restored) {
+        wait.dismiss();
+        if (!restored) {
+            say(page, R.string.ErrorOccurred);
+            return;
+        }
+        final AlertDialog dialog = new AlertDialog.Builder(activity, page.getResourceProvider()).setTitle(getString(R.string.NekoBackup)).setMessage(getString(R.string.NekoBackupRestored))
+                .setPositiveButton(getString(R.string.OK), (d, w) -> Restart.now(activity)).create();
+        dialog.setCancelable(false);
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.show();
     }
 
     // endregion

@@ -4,6 +4,7 @@ import static org.telegram.messenger.LocaleController.getString;
 
 import android.os.Build;
 
+import org.nekograph.core.AppVersion;
 import org.nekograph.core.Setting;
 import org.nekograph.design.Ask;
 import org.nekograph.design.Clip;
@@ -11,7 +12,6 @@ import org.nekograph.feature.download.MediaFile;
 import org.nekograph.settings.NekoSettingsActivity;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
-import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -70,7 +70,7 @@ public final class LastCrash {
     private static String text(Thread thread, Throwable fault) {
         final StringWriter text = new StringWriter();
         final PrintWriter out = new PrintWriter(text);
-        out.printf(Locale.US, "%1$tF %1$tT\nNekograph %2$s (%3$d)\nAndroid %4$s (%5$d), %6$s %7$s\nThread %8$s\n\n", System.currentTimeMillis(), BuildVars.BUILD_VERSION_STRING, SharedConfig.buildVersion(),
+        out.printf(Locale.US, "%1$tF %1$tT\nNekograph %2$s (%3$d)\nAndroid %4$s (%5$d), %6$s %7$s\nThread %8$s\n\n", System.currentTimeMillis(), AppVersion.own(), SharedConfig.buildVersion(),
                 Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.MODEL, thread.getName());
         fault.printStackTrace(out);
         final String all = text.toString();

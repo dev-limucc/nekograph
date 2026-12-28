@@ -1212,13 +1212,13 @@ public class ActionBarPopupWindow extends PopupWindow {
         }
 
         public void setColor(int color) {
-            setBackgroundColor(color);
+            if (!org.nekograph.design.glass.GlassMenu.isLine(this)) setBackgroundColor(color); // NEKO:GC99
         }
 
         @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
-            if (shadowDrawable != null) {
+            if (shadowDrawable != null && !org.nekograph.design.glass.GlassMenu.isLine(this)) { // NEKO:GC99b
                 shadowDrawable.setBounds(0, 0, getWidth(), getHeight());
                 shadowDrawable.draw(canvas);
             }

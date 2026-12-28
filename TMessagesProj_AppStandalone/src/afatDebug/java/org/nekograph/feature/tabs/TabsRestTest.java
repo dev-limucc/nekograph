@@ -59,7 +59,7 @@ public final class TabsRestTest {
         return null;
     }
 
-    /** Tabs that are put in order. "User" is the first one, the main list stands behind it. */
+    /** Tabs that are put in order. An older version has put "User" before the main list; now it is the first of ours. */
     private static void signs(Proof proof, int account) {
         final String order = Tabs.order.getText(account), hidden = Tabs.hidden.getText(account), forward = Tabs.hiddenInForward.getText(account);
         proof.then(0, () -> {
@@ -69,16 +69,16 @@ public final class TabsRestTest {
                 })
                 .then(1500, () -> bar().setIsEditing(true))
                 .then(700, () -> {
-                    touch(1);
-                    Check.same("the main list has no sign, wherever it stands", "", Proof.dialog());
+                    touch(0);
+                    Check.same("the main list is the first one again and has no sign", "all ", Tabs.key(MessagesController.getInstance(account).getDialogFilters().get(0)) + " " + Proof.dialog());
                     final Object tabs = bar().getTabsContainer().getAdapter();
                     final Method drag = tabs.getClass().getMethod("swapElements", int.class, int.class);
                     drag.setAccessible(true);
                     drag.invoke(tabs, 2, 3);
-                    touch(0);
+                    touch(1);
                 })
                 .then(500, () -> {
-                    Check.shows("the sign at the first tab asks to hide it: it is no folder", Proof.dialog(), getString(R.string.NekoTabHideTitle), true);
+                    Check.shows("the sign at the first of ours asks to hide it: it is no folder", Proof.dialog(), getString(R.string.NekoTabHideTitle), true);
                     if (!Proof.dialog().isEmpty()) Proof.press(AlertDialog.BUTTON_POSITIVE);
                 })
                 .then(700, () -> {

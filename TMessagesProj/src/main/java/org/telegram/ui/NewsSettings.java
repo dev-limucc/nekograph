@@ -277,7 +277,7 @@ public class NewsSettings {
         AccountInstance instance = AccountInstance.getInstance(account);
         ArrayList<MessagesController.DialogFilter> result = new ArrayList<>();
         ArrayList<TLRPC.Dialog> all = new ArrayList<>(controller.getAllDialogs());
-        for (MessagesController.DialogFilter filter : controller.getDialogFilters()) {
+        for (MessagesController.DialogFilter filter : controller.dialogFilters) { // NEKO:T31
             if (!isSourceFolder(filter)) continue;
             for (TLRPC.Dialog dialog : all) {
                 if (dialog == null || dialog.id >= 0) continue;
@@ -307,7 +307,7 @@ public class NewsSettings {
         HashSet<Integer> shown = get(account).folders;
         if (shown.isEmpty()) return false;
         AccountInstance instance = AccountInstance.getInstance(account);
-        for (MessagesController.DialogFilter filter : controller.getDialogFilters()) {
+        for (MessagesController.DialogFilter filter : controller.dialogFilters) { // NEKO:T31
             if (filter == null || !shown.contains(filter.id)) continue;
             if (filter.includesDialog(instance, dialogId, dialog, true)) return false;
         }

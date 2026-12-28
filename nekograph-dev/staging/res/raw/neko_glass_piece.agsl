@@ -32,6 +32,7 @@ uniform float bevel;
 uniform float strength;
 uniform float4 tint;
 uniform float shadow;       // how far it reaches, 0 for none
+uniform float paper;        // 1: a pale piece on a light ground. White light would wipe its edge out there, so the edge has its own colour
 uniform float4 bar;        // left, top, right, bottom
 uniform float bar_split;
 uniform float4 bar_start;
@@ -43,6 +44,8 @@ const float ABERRATION = 0.12;
 const float RIM = 1.5;
 const float RIM_FLOOR = 0.15;
 const float SHADE = 0.45;
+const float PAPER = 0.93;
+const float PAPER_FLOOR = 0.3;
 const float2 LIGHT = float2(0.70710678, 0.70710678);
 
 float box(float2 p, float2 size, float r) {
@@ -78,6 +81,10 @@ half4 glass(float2 point) {
     float axis = dot(normalize(n.xy + float2(1.0e-5, 0.0)), LIGHT);
     float directional = axis * axis * axis * axis;
     float slope = 1.0 - n.z;
+    if (paper > 0.0) {
+        float own = clamp(slope * (PAPER_FLOOR + (1.0 - PAPER_FLOOR) * directional) * PAPER, 0.0, 1.0);
+        return half4(float4(tint.rgb / max(tint.a, 1.0e-3), 1.0) * own + color * (1.0 - own)) * mask;
+    }
     float shade = slope * (1.0 - directional) * SHADE;
     color = float4(color.rgb * (1.0 - shade), max(color.a, shade));
     float rim = slope * (RIM_FLOOR + (1.0 - RIM_FLOOR) * directional) * RIM;

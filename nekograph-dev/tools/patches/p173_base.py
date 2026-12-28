@@ -125,4 +125,19 @@ p.sub(DIALOGS, 'iBlur3SourceColor.setColor(' + WHITE + ');', 'iBlur3SourceColor.
 p.sub(DIALOGS, 'topBubblesFadeView.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));', 'topBubblesFadeView.setColor(' + GROUND % 'Theme.getColor(Theme.key_windowBackgroundWhite)' + ');', 2)
 p.sub(DIALOGS, '            if (drawMovingViewsOverlayed()) {\n                paint.setColor(' + WHITE + ');\n', '            if (drawMovingViewsOverlayed()) {\n                paint.setColor(' + GROUND % WHITE + ');\n')
 p.sub(UI + 'MainTabsActivity.java', '                ' + WHITE + ',\n                viewPager != null', '                ' + GROUND % WHITE + ',\n                viewPager != null')
+# our build behind Telegram's number: the servers, the support and the bots hear what Telegram's own app says, our rows show both
+OWN = 'org.nekograph.core.AppVersion.telegram('
+p.sub('TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java', 'appVersion = pInfo.versionName + " (" + pInfo.versionCode + ")";', f'appVersion = {OWN}pInfo); // NEKO:B17')
+p.sub('TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java', '        init(SharedConfig.buildVersion(), TLRPC.LAYER,', f'        init({OWN}SharedConfig.buildVersion()), /* NEKO:B17b */ TLRPC.LAYER,')
+p.sub(UI + 'SessionsActivity.java', 'session.app_version = pInfo.versionName + " (" + pInfo.versionCode + ")";', f'session.app_version = {OWN}pInfo); // NEKO:B17c')
+p.sub(UI + 'web/BotWebViewContainer.java', '" Telegram-Android/" + packageInfo.versionName + " ("', f'" Telegram-Android/" + {OWN}packageInfo.versionName) /* NEKO:B17d */ + " ("')
+for f, count in ('LoginActivity', 3), ('PassportActivity', 1):
+    p.sub(UI + f + '.java', 'String.format(Locale.US, "%s (%d)", pInfo.versionName, pInfo.versionCode);', f'{OWN}pInfo); // NEKO:B17e', count)
+p.sub(UI + 'LoginActivity.java', 'switch (pInfo.versionCode % 10) {', f'switch ({OWN}pInfo.versionCode) % 10) {{ // NEKO:B18', 2)
+p.sub(MESSENGER + 'ApplicationLoader.java', 'switch (info.versionCode % 10) {', f'switch ({OWN}info.versionCode) % 10) {{ // NEKO:B18b')
+for f in MESSENGER + 'AndroidUtilities.java', UI + 'SettingsActivity.java':
+    p.sub(f, 'int code = pInfo.versionCode / 10;\n            String abi = "";\n            switch (pInfo.versionCode % 10) {\n',
+          f'int code = {OWN}pInfo.versionCode) / 10; // NEKO:B18c\n            String abi = "";\n            switch ({OWN}pInfo.versionCode) % 10) {{ // NEKO:B18d\n')
+for v in 'ab':
+    p.sub(MESSENGER + 'SharedConfig.java', f'String[] parts{v.upper()} = {v}.split("\\\\.");', f'String[] parts{v.upper()} = {OWN}{v}).split("\\\\."); // NEKO:B19')
 p.finish()

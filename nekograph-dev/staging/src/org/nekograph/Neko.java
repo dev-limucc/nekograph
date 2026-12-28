@@ -196,9 +196,9 @@ public final class Neko {
                 .group(R.string.NekoGroupHeader, MainMenu.SET.setting, ListTitle.text, Holiday.title, ListLook.downloads, ListLook.stories, newsTab, QuickLinks.hold)
                 .group(R.string.NekoGroupTabs,
                         folders("folders"),
-                        Tabs.show, Tabs.archive, TabLook.LIST.hideLocal, Tabs.start, Tabs.place, TabLook.LIST.style, TabLook.LIST.width, TabLook.LIST.margin, TabLook.LIST.infinite, TabLook.LIST.invert,
-                        Tabs.height, Tabs.counter, Tabs.counterType, Tabs.countChats, Tabs.filled, TabMenu.SET.setting,
-                        Tabs.noMain, Tabs.order, Tabs.hidden, Tabs.hiddenInForward, Tabs.unreadFirst, Tabs.last, Tabs.pins)
+                        Tabs.show, TabLook.LIST.local, Tabs.noMain, TabLook.LIST.style, Tabs.filled, Tabs.place, Tabs.start, TabLook.LIST.width, TabLook.LIST.margin, Tabs.height,
+                        Tabs.counter, Tabs.counterType, Tabs.countChats, TabLook.LIST.infinite, TabLook.LIST.invert, Tabs.archive, TabMenu.SET.setting,
+                        Tabs.order, Tabs.hidden, Tabs.hiddenInForward, Tabs.unreadFirst, Tabs.last, Tabs.pins)
                 .group(R.string.NekoCategories,
                         Setting.open("categories", R.string.NekoCategories, f -> f.presentFragment(new CategoriesActivity())).icon(R.drawable.neko_categories).info(R.string.NekoCatInfo).keywords("groups sort manage"),
                         Categories.sort, Categories.start, Categories.last)
@@ -233,8 +233,8 @@ public final class Neko {
                 .group(R.string.NekoAiChat, AiSettings.chats, AiSettings.deleteChats));
         SettingsRegistry.add(section("forward", R.string.Forward, R.drawable.msg_forward)
                 .group(R.string.NekoGroupSettings, Painting.several, ForwardSheet.many, ForwardSheet.confirm,
-                        folders("forward_folders"), ForwardSheet.tabs, TabLook.FORWARD.hideLocal, ForwardSheet.startTab, TabLook.FORWARD.style, TabLook.FORWARD.width, TabLook.FORWARD.margin,
-                        TabLook.FORWARD.swipe, TabLook.FORWARD.infinite, TabLook.FORWARD.invert, ForwardSheet.categoryButton, ForwardSheet.contactTab,
+                        folders("forward_folders"), ForwardSheet.tabs, TabLook.FORWARD.local, ForwardSheet.contactTab, TabLook.FORWARD.style, ForwardSheet.startTab, TabLook.FORWARD.width, TabLook.FORWARD.margin,
+                        TabLook.FORWARD.swipe, TabLook.FORWARD.infinite, TabLook.FORWARD.invert, ForwardSheet.categoryButton,
                         ForwardSheet.quote, ForwardSheet.caption, ForwardSheet.album, ForwardSheet.asList, ForwardSheet.lastTab, LinkTools.kinds));
         SettingsRegistry.add(section("contacts", R.string.Contacts, R.drawable.msg_contacts)
                 .group(R.string.NekoGroupSettings, separateMutual)

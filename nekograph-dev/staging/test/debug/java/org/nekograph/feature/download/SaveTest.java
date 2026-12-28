@@ -420,19 +420,41 @@ public final class SaveTest {
         final ChatActivity chat = chat();
         chat.scrollToMessageId(FIRST + n, 0, false, 0, true, 0);
         AndroidUtilities.runOnUIThread(() -> {
-            String at = "FAIL not on the screen";
-            for (int i = 0; i < chat.getChatListView().getChildCount(); i++) {
-                final android.view.View v = chat.getChatListView().getChildAt(i);
-                if (!(v instanceof org.telegram.ui.Cells.ChatMessageCell) || ((org.telegram.ui.Cells.ChatMessageCell) v).getMessageObject().getId() != FIRST + n) continue;
-                final org.telegram.ui.Cells.ChatMessageCell cell = (org.telegram.ui.Cells.ChatMessageCell) v;
-                final android.graphics.RectF button = cell.getRadialProgress().getProgressRect();
-                final int[] place = new int[2];
-                cell.getLocationOnScreen(place);
-                at = "at " + (int) (place[0] + (n == 3 ? button.centerX() : cell.getPhotoImage().getCenterX())) + " " + (int) (place[1] + (n == 3 ? button.centerY() : cell.getPhotoImage().getCenterY()));
-            }
-            android.util.Log.i("NekoTest", at);
+            final int[] at = place(chat, n);
+            android.util.Log.i("NekoTest", at == null ? "FAIL not on the screen" : "at " + at[0] + " " + at[1]);
         }, 900);
         return NAMES[n];
+    }
+
+    /** Where a finger opens it; null when it is not on the screen. */
+    private static int[] place(ChatActivity chat, int n) {
+        for (int i = 0; i < chat.getChatListView().getChildCount(); i++) {
+            final android.view.View v = chat.getChatListView().getChildAt(i);
+            if (!(v instanceof org.telegram.ui.Cells.ChatMessageCell) || ((org.telegram.ui.Cells.ChatMessageCell) v).getMessageObject().getId() != FIRST + n) continue;
+            final org.telegram.ui.Cells.ChatMessageCell cell = (org.telegram.ui.Cells.ChatMessageCell) v;
+            final android.graphics.RectF button = cell.getRadialProgress().getProgressRect();
+            final int[] place = new int[2];
+            cell.getLocationOnScreen(place);
+            return new int[]{(int) (place[0] + (n == 3 ? button.centerX() : cell.getPhotoImage().getCenterX())), (int) (place[1] + (n == 3 ? button.centerY() : cell.getPhotoImage().getCenterY()))};
+        }
+        return null;
+    }
+
+    /** A finger on it, as fast as a script cannot be: what is seen once closes by itself. */
+    public static void touch(int n) {
+        final int[] at = place(chat(), n);
+        final long now = android.os.SystemClock.uptimeMillis();
+        for (int action : new int[]{android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP}) {
+            final android.view.MotionEvent e = android.view.MotionEvent.obtain(now, now + 60 * action, action, at[0], at[1], 0);
+            org.telegram.ui.LaunchActivity.instance.getWindow().getDecorView().dispatchTouchEvent(e);
+            e.recycle();
+        }
+    }
+
+    /** Its message in the open chat. */
+    public static MessageObject message(int n) {
+        for (MessageObject one : chat().messages) if (one.getId() == FIRST + n) return one;
+        return null;
     }
 
     /** Whether the media of the first four are still there: in the open chat and in the database. */

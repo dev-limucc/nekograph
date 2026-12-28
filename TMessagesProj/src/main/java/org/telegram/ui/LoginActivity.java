@@ -1290,7 +1290,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         builder.setNeutralButton(getString("BotHelp", R.string.BotHelp), (dialog, which) -> {
             try {
                 PackageInfo pInfo = ApplicationLoader.applicationContext.getPackageManager().getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);
-                String version = String.format(Locale.US, "%s (%d)", pInfo.versionName, pInfo.versionCode);
+                String version = org.nekograph.core.AppVersion.telegram(pInfo); // NEKO:B17e
 
                 Intent mailer = new Intent(Intent.ACTION_SENDTO);
                 mailer.setData(Uri.parse("mailto:"));
@@ -4018,7 +4018,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                 .setNeutralButton(getString(R.string.DidNotGetTheCodeHelpButton), (dialog, which) -> {
                                     try {
                                         PackageInfo pInfo = ApplicationLoader.applicationContext.getPackageManager().getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);
-                                        String version = String.format(Locale.US, "%s (%d)", pInfo.versionName, pInfo.versionCode);
+                                        String version = org.nekograph.core.AppVersion.telegram(pInfo); // NEKO:B17e
 
                                         Intent mailer = new Intent(Intent.ACTION_SENDTO);
                                         mailer.setData(Uri.parse("mailto:"));
@@ -4097,7 +4097,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                         body.append("\n");
                                         body.append("App: ").append(BuildVars.APP_ID).append("\n");
                                         final String versionType;
-                                        switch (pInfo.versionCode % 10) {
+                                        switch (org.nekograph.core.AppVersion.telegram(pInfo.versionCode) % 10) { // NEKO:B18
                                             case 1:
                                             case 2:
                                                 versionType = "store";
@@ -10044,7 +10044,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     .add(R.drawable.msg_help, getString(R.string.SettingsHelp), () -> {
                         try {
                             PackageInfo pInfo = ApplicationLoader.applicationContext.getPackageManager().getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);
-                            String version = String.format(Locale.US, "%s (%d)", pInfo.versionName, pInfo.versionCode);
+                            String version = org.nekograph.core.AppVersion.telegram(pInfo); // NEKO:B17e
 
                             Intent mailer = new Intent(Intent.ACTION_SENDTO);
                             mailer.setData(Uri.parse("mailto:"));
@@ -10130,7 +10130,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             body.append("\n");
                             body.append("App: ").append(BuildVars.APP_ID).append("\n");
                             final String versionType;
-                            switch (pInfo.versionCode % 10) {
+                            switch (org.nekograph.core.AppVersion.telegram(pInfo.versionCode) % 10) { // NEKO:B18
                                 case 1:
                                 case 2:
                                     versionType = "store";

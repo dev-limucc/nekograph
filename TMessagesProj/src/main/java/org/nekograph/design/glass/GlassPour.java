@@ -191,7 +191,7 @@ public final class GlassPour {
         if (!turns || !pours) rest(menu);
         if (!pours) return null;
         GlassMenu.look(glass);
-        GlassRows.plainAll(menu);
+        GlassMenu.rows(menu, glass);
         return menu.pour = turns ? moving : next(menu, overlay).begin();
     }
 

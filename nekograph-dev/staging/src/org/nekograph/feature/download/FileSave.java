@@ -135,6 +135,19 @@ public final class FileSave {
         return true;
     }
 
+    /** Only one that its folder does not have yet. A name of its own says nothing: other files can have it too. */
+    public static void saveOnce(MessageObject message, Notes notes) {
+        final Item item = items(Collections.singletonList(message), Place.FITTING).get(0);
+        final boolean named = item.folder >= DOWNLOAD && !FileLoader.getDocumentFileName(item.file.document).isEmpty();
+        MediaFile.disk.postRunnable(() -> {
+            final boolean there = !named && isThere(item.folder, item.name);
+            AndroidUtilities.runOnUIThread(() -> {
+                if (there) notes.ended(true);
+                else save(message.currentAccount, Collections.singletonList(item), notes, null);
+            });
+        });
+    }
+
     /** The ending stays: Android adds one of its own to a name that does not fit the kind. @return null when nothing is left of the name */
     public static String named(String text, String old) {
         final String ending = old.lastIndexOf('.') > 0 ? old.substring(old.lastIndexOf('.')) : "";
@@ -252,7 +265,10 @@ public final class FileSave {
             if (item.moving != null) files.add(item.moving);
             what.append(' ').append(item.folder).append(item.file.name);
         }
-        if (!RUNNING.add(what.toString())) return;
+        if (!RUNNING.add(what.toString())) {
+            notes.ended(false);
+            return;
+        }
         boolean here = true;
         long size = 0;
         for (MediaFile file : files) {

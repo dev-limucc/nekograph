@@ -690,6 +690,7 @@ public class SecretVoicePlayer extends Dialog {
             dismiss();
         });
         containerView.addView(closeButton, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER, 0, 0, 0, 18));
+        org.nekograph.feature.kept.OnceSave.after(closeButton, messageObject, resourcesProvider); // NEKO:KO31
 
         if (!isOut && myCell != null && myCell.getMessageObject() != null && myCell.getMessageObject().messageOwner != null) {
             myCell.getMessageObject().messageOwner.media_unread = false;

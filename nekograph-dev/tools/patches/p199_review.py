@@ -168,4 +168,21 @@ x.sub(O + 'ui/ArchiveSettingsActivity.java', 'getMessagesController().getDialogF
 # the marker of the chosen tab: as wide as the space between the tabs allows
 x.sub(B, 'selectorDrawable.setBounds((int) (indicatorX - dp(TAB_INTERNAL_PADDING) - add), y, (int) (indicatorX + indicatorWidth + dp(TAB_INTERNAL_PADDING) + add), y + dp(28));\n',
       f'final float around = {T}TabLook.around(indicatorWidth, TAB_PADDING_WIDTH) + add; selectorDrawable.setBounds((int) (indicatorX - around), y, (int) (indicatorX + indicatorWidth + around), y + dp(28)); // NEKO:T32\n')
+# a tap on a shortened text is looked up in the text that is drawn: the message itself knows nothing of "Whole message"
+MO, CELLS, SHORT = O + 'messenger/MessageObject.java', O + 'ui/Cells/ChatMessageCell.java', 'org.nekograph.feature.bubble.ShortText.'
+x.sub(MO, '    public int nekoShort; // NEKO:SH1\n', '    public int nekoShort; // NEKO:SH1\n    public CharSequence nekoCut; // NEKO:SH6\n')
+x.sub(MO, '        public final CharSequence text;\n        public int lastLineWidth;\n', '        public final CharSequence text;\n        public CharSequence nekoCut; // NEKO:SH6\n        public int lastLineWidth;\n')
+x.sub(MO, 'if (nekoText != text) textLayout = makeStaticLayout(text = nekoText, paint, maxWidth, 1f, 0f, false); // NEKO:SH2\n',
+      'nekoCut = nekoText == text ? null : nekoText; // NEKO:SH6\n        if (nekoText != text) textLayout = makeStaticLayout(text = nekoText, paint, maxWidth, 1f, 0f, false); // NEKO:SH2\n')
+x.sub(MO, 'if (nekoText != text) textLayout = makeStaticLayout(text = nekoText, textPaint, width, 1f, 0f, false); // NEKO:SH3\n',
+      'nekoCut = nekoText == text ? null : nekoText; // NEKO:SH6\n            if (nekoText != text) textLayout = makeStaticLayout(text = nekoText, textPaint, width, 1f, 0f, false); // NEKO:SH3\n')
+for all_, cut, top, height in (('currentMessageObject.messageText', 'currentMessageObject.nekoCut', 'textY', 'currentMessageObject.textHeight(transitionParams)'),
+                               ('currentCaption', 'captionLayout.nekoCut', 'captionY', 'captionLayout.textHeight(transitionParams)')):
+    x.sub(CELLS, f'                        Spannable buffer = (Spannable) {all_};\n', f'                        Spannable buffer = (Spannable) {SHORT}drawn({cut}, {all_}); // NEKO:SH7\n')
+    left, wide = 'textX' if top == 'textY' else 'captionX', 'currentMessageObject.textWidth' if top == 'textY' else 'captionLayout.textWidth'
+    x.sub(CELLS, f'            if (x >= {left} && y >= {top} && x <= {left} + {wide} && y <= {top} + {height}) {{\n                y -= {top};\n                int blockNum = 0;\n',
+          f'            if (x >= {left} && y >= {top} && x <= {left} + {wide} && y <= {top} + {height} + {SHORT}below({cut})) {{ // NEKO:SH8\n                y -= {top};\n                int blockNum = 0;\n')
+x.sub(CELLS, '!(currentMessageObject.messageText instanceof Spannable)) {', f'!({SHORT}drawn(currentMessageObject.nekoCut, currentMessageObject.messageText) instanceof Spannable)) {{ // NEKO:SH7')
+x.sub(CELLS, '        if (!(currentCaption instanceof Spannable) || captionLayout == null || touchedByExpanation) {\n',
+      f'        if (captionLayout == null || !({SHORT}drawn(captionLayout.nekoCut, currentCaption) instanceof Spannable) || touchedByExpanation) {{ // NEKO:SH7\n')
 x.finish()

@@ -2,7 +2,7 @@
 
 An unofficial Telegram client for Android with a lot of extras: tabs, a real download manager, hidden chats and accounts, Ghost mode, kept deleted messages, themes, and buttons made of moving glass.
 
-Version `13.4.6-15` means: built on Telegram **13.4.6**, our build number **15**.
+Version `13.4.6-16` means: built on Telegram **13.4.6**, our build number **16**.
 
 > **Read this first.** Nekograph is a hobby project. I make it for fun and for my own phone.
 > - It comes **as it is, without any warranty**. I take no responsibility for lost messages, limited or banned accounts, broken phones or anything else that happens because of it.

@@ -2402,13 +2402,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private boolean checkTextBlockMotionEvent(MotionEvent event) {
-        if (!(currentMessageObject.type == MessageObject.TYPE_TEXT || currentMessageObject.type == MessageObject.TYPE_EMOJIS || currentMessageObject.type == MessageObject.TYPE_STORY_MENTION) || currentMessageObject.textLayoutBlocks == null || currentMessageObject.textLayoutBlocks.isEmpty() || !(currentMessageObject.messageText instanceof Spannable)) {
+        if (!(currentMessageObject.type == MessageObject.TYPE_TEXT || currentMessageObject.type == MessageObject.TYPE_EMOJIS || currentMessageObject.type == MessageObject.TYPE_STORY_MENTION) || currentMessageObject.textLayoutBlocks == null || currentMessageObject.textLayoutBlocks.isEmpty() || !(org.nekograph.feature.bubble.ShortText.drawn(currentMessageObject.nekoCut, currentMessageObject.messageText) instanceof Spannable)) { // NEKO:SH7
             return false;
         }
         if (event.getAction() == MotionEvent.ACTION_DOWN || event.getAction() == MotionEvent.ACTION_UP && (pressedLinkType == 1 || pressedCopyCode != null)) {
             int x = (int) getEventX(event);
             int y = (int) getEventY(event);
-            if (x >= textX && y >= textY && x <= textX + currentMessageObject.textWidth && y <= textY + currentMessageObject.textHeight(transitionParams)) {
+            if (x >= textX && y >= textY && x <= textX + currentMessageObject.textWidth && y <= textY + currentMessageObject.textHeight(transitionParams) + org.nekograph.feature.bubble.ShortText.below(currentMessageObject.nekoCut)) { // NEKO:SH8
                 y -= textY;
                 int blockNum = 0;
                 for (int a = 0; a < currentMessageObject.textLayoutBlocks.size(); a++) {
@@ -2457,7 +2457,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
                     final float left = block.textLayout.getLineLeft(line);
                     if (left <= x && left + block.textLayout.getLineWidth(line) >= x) {
-                        Spannable buffer = (Spannable) currentMessageObject.messageText;
+                        Spannable buffer = (Spannable) org.nekograph.feature.bubble.ShortText.drawn(currentMessageObject.nekoCut, currentMessageObject.messageText); // NEKO:SH7
                         CharacterStyle[] link = buffer.getSpans(off, off, ClickableSpan.class);
                         boolean isMono = false;
                         if (link == null || link.length == 0) {
@@ -2638,13 +2638,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private boolean checkCaptionMotionEvent(MotionEvent event) {
-        if (!(currentCaption instanceof Spannable) || captionLayout == null || touchedByExpanation) {
+        if (captionLayout == null || !(org.nekograph.feature.bubble.ShortText.drawn(captionLayout.nekoCut, currentCaption) instanceof Spannable) || touchedByExpanation) { // NEKO:SH7
             return false;
         }
         if (event.getAction() == MotionEvent.ACTION_DOWN || event.getAction() == MotionEvent.ACTION_UP && (pressedLinkType == 1 || pressedCopyCode != null)) {
             int x = (int) getEventX(event);
             int y = (int) getEventY(event);
-            if (x >= captionX && y >= captionY && x <= captionX + captionLayout.textWidth && y <= captionY + captionLayout.textHeight(transitionParams)) {
+            if (x >= captionX && y >= captionY && x <= captionX + captionLayout.textWidth && y <= captionY + captionLayout.textHeight(transitionParams) + org.nekograph.feature.bubble.ShortText.below(captionLayout.nekoCut)) { // NEKO:SH8
                 y -= captionY;
                 int blockNum = 0;
                 for (int a = 0; a < captionLayout.textLayoutBlocks.size(); a++) {
@@ -2695,7 +2695,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
                     final float left = block.textLayout.getLineLeft(line);
                     if (left <= x && left + block.textLayout.getLineWidth(line) >= x) {
-                        Spannable buffer = (Spannable) currentCaption;
+                        Spannable buffer = (Spannable) org.nekograph.feature.bubble.ShortText.drawn(captionLayout.nekoCut, currentCaption); // NEKO:SH7
                         CharacterStyle[] link = buffer.getSpans(off, off, ClickableSpan.class);
                         boolean isMono = false;
                         if (link == null || link.length == 0) {

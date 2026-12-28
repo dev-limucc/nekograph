@@ -306,6 +306,7 @@ public class MessageTest {
         seen("a jump to the message opens it: what is looked for may be in the rest", all, () -> look(chat, LONG));
         tapLink(chat, LONG);
         outside(cut, all);
+        caption(cut, all);
 
         set(ShortText.button, 1);
         // the bubble has to be high enough for all buttons
@@ -334,6 +335,37 @@ public class MessageTest {
     }
 
     /** A cell in a list that is not a chat, as in the search for posts. */
+    /** The words under a picture are laid out by the cell and not by the message. */
+    private void caption(String cut, String all) throws Exception {
+        final MessageObject m = shown(message(PERSON, 41, words(), ProtectedTest.photo(FILES + PHOTO)));
+        final ChatMessageCell cell = main(() -> {
+            final Activity activity = LaunchActivity.getSafeLastFragment().getParentActivity();
+            final ChatMessageCell made = new ChatMessageCell(activity, account);
+            made.setDelegate(new ChatMessageCell.ChatMessageCellDelegate() {
+                @Override
+                public boolean canPerformActions() {
+                    return true;
+                }
+            });
+            made.setAlpha(.02f);
+            activity.addContentView(made, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            made.setMessageObject(m, null, false, false, false);
+            return made;
+        });
+        for (String then : new String[]{cut, all, cut}) {
+            Thread.sleep(REST);
+            seen("a long caption, tapped with a finger: " + then, then, () -> main(() -> look(cell.captionLayout.textLayoutBlocks)));
+            main(() -> {
+                fingerOnLink(cell, cell.captionLayout.textLayoutBlocks, (Float) SaveTest.field(cell, "captionX"), cell.captionY);
+                return null;
+            });
+        }
+        main(() -> {
+            ((ViewGroup) cell.getParent()).removeView(cell);
+            return null;
+        });
+    }
+
     private void outside(String cut, String all) throws Exception {
         final TLRPC.Message post = message(PERSON, 40, words(), null);
         post.flags |= TLRPC.MESSAGE_FLAG_HAS_VIEWS;
@@ -343,16 +375,21 @@ public class MessageTest {
             final Activity activity = LaunchActivity.getSafeLastFragment().getParentActivity();
             final ChatMessageCell made = new ChatMessageCell(activity, account);
             made.setDelegate(new ChatMessageCell.ChatMessageCellDelegate() {
+                @Override
+                public boolean canPerformActions() {
+                    return true;
+                }
             });
-            made.setVisibility(View.INVISIBLE);
+            made.setAlpha(.02f); // drawn, or it does not know where its text is
             activity.addContentView(made, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             made.setMessageObject(m, null, false, false, false);
             return made;
         });
+        Thread.sleep(REST);
         is("in a list that is no chat it is cut too", cut, main(() -> look(m)));
         is("its views are counted to the last one", "12,345", main(() -> SaveTest.field(cell, "currentViewsString")));
         main(() -> {
-            cell.getDelegate().didPressUrl(cell, link(m), false);
+            fingerOnLink(cell);
             return null;
         });
         is("a tap opens it there too", all, main(() -> look(m)));
@@ -1029,14 +1066,18 @@ public class MessageTest {
 
     /** Is the end of the text to be seen, and what stands below it to be tapped? */
     private static String look(MessageObject m) {
-        if (m.textLayoutBlocks == null || m.textLayoutBlocks.isEmpty()) return "not drawn";
-        final StringBuilder text = new StringBuilder();
-        for (MessageObject.TextLayoutBlock block : m.textLayoutBlocks) text.append(block.textLayout.getText());
-        return (text.indexOf(END) >= 0 ? "all, " : "cut, ") + (link(m) == null ? "nothing" : text.substring(text.lastIndexOf("\n") + 1));
+        return look(m.textLayoutBlocks);
     }
 
-    private static ClickableSpan link(MessageObject m) {
-        final CharSequence text = m.textLayoutBlocks.get(m.textLayoutBlocks.size() - 1).textLayout.getText();
+    private static String look(List<MessageObject.TextLayoutBlock> blocks) {
+        if (blocks == null || blocks.isEmpty()) return "not drawn";
+        final StringBuilder text = new StringBuilder();
+        for (MessageObject.TextLayoutBlock block : blocks) text.append(block.textLayout.getText());
+        return (text.indexOf(END) >= 0 ? "all, " : "cut, ") + (link(blocks) == null ? "nothing" : text.substring(text.lastIndexOf("\n") + 1));
+    }
+
+    private static ClickableSpan link(List<MessageObject.TextLayoutBlock> blocks) {
+        final CharSequence text = blocks.get(blocks.size() - 1).textLayout.getText();
         final ClickableSpan[] links = text instanceof Spanned ? ((Spanned) text).getSpans(0, text.length(), ClickableSpan.class) : new ClickableSpan[0];
         return links.length == 0 ? null : links[links.length - 1];
     }
@@ -1044,9 +1085,28 @@ public class MessageTest {
     private static void tapLink(ChatActivity chat, int id) throws Exception {
         main(() -> {
             final ChatMessageCell cell = cell(chat, id);
-            cell.getDelegate().didPressUrl(cell, link(cell.getMessageObject()), false);
+            fingerOnLink(cell);
             return null;
         });
+    }
+
+    /** With a finger: what is under it is found by the cell, not by the test. */
+    private static void fingerOnLink(ChatMessageCell cell) {
+        fingerOnLink(cell, cell.getMessageObject().textLayoutBlocks, cell.getTextX(), cell.getTextY());
+    }
+
+    private static void fingerOnLink(ChatMessageCell cell, List<MessageObject.TextLayoutBlock> blocks, float left, float top) {
+        final MessageObject.TextLayoutBlock last = blocks.get(blocks.size() - 1);
+        final android.text.Layout text = last.textLayout;
+        final int line = text.getLineCount() - 1;
+        final float x = left + (text.getLineLeft(line) + text.getLineRight(line)) / 2;
+        final float y = top + last.textYOffset(new ArrayList<>(blocks), cell.transitionParams) + (text.getLineTop(line) + text.getLineBottom(line)) / 2f;
+        final long now = SystemClock.uptimeMillis();
+        for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
+            final MotionEvent touch = MotionEvent.obtain(now, now, action, x, y, 0);
+            cell.dispatchTouchEvent(touch);
+            touch.recycle();
+        }
     }
 
     /** Our buttons beside a bubble, from top to bottom. */

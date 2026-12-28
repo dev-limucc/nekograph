@@ -1,7 +1,7 @@
 """LG8, SC93, GC93, GC94: the clock on the first page, a code page that lies under another page, the edge under a title of two lines. usage: p171_start.py <app> [--check]"""
 import re, sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from patchlib import Patch
-BUILD = 15  # of ours: the one number that each new release changes. 13.4.6-15, for Android 7421015
+BUILD = 16  # of ours: the one number that each new release changes. 13.4.6-15, for Android 7421015
 p = Patch(sys.argv[1])
 p.after('TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java', '        AndroidUtilities.enableEdgeToEdge(this);\n',
         '        checkSystemBarColors(true); // NEKO:LG8 the flags set above have wiped out the dark clock\n')

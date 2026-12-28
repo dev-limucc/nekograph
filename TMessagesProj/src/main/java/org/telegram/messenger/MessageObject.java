@@ -350,6 +350,7 @@ public class MessageObject {
 
     public boolean forceUpdate;
     public int nekoShort; // NEKO:SH1
+    public CharSequence nekoCut; // NEKO:SH6
 
     public SendAnimationData sendAnimationData;
 
@@ -9085,6 +9086,7 @@ public class MessageObject {
         }
 
         final CharSequence nekoText = org.nekograph.Hook.shortText(this, text, textLayout);
+        nekoCut = nekoText == text ? null : nekoText; // NEKO:SH6
         if (nekoText != text) textLayout = makeStaticLayout(text = nekoText, paint, maxWidth, 1f, 0f, false); // NEKO:SH2
         if (isRepostPreview) {
             int maxLines = 22;
@@ -9496,6 +9498,7 @@ public class MessageObject {
     public static class TextLayoutBlocks {
 
         public final CharSequence text;
+        public CharSequence nekoCut; // NEKO:SH6
         public int lastLineWidth;
         public int textWidth;
         public boolean hasRtl;
@@ -9572,6 +9575,7 @@ public class MessageObject {
                 return;
             }
             final CharSequence nekoText = org.nekograph.Hook.shortText(textPaint == Theme.chat_msgTextPaint ? messageObject : null, text, textLayout);
+            nekoCut = nekoText == text ? null : nekoText; // NEKO:SH6
             if (nekoText != text) textLayout = makeStaticLayout(text = nekoText, textPaint, width, 1f, 0f, false); // NEKO:SH3
             if (messageObject != null && messageObject.isRepostPreview) {
                 int maxLines = 22;

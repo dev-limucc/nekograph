@@ -377,6 +377,9 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | SH3 | messenger/MessageObject.java | TextLayoutBlocks | a long caption is cut |
 | SH4 | ui/ChatActivity.java | didPressMessageUrl | "Whole message" |
 | SH5 | ui/ChatActivity.java | updateMessageAnimated | public, to show the change |
+| SH6 | messenger/MessageObject.java | field, generateLayout, TextLayoutBlocks | the shortened text that is drawn |
+| SH7 | ui/Cells/ChatMessageCell.java | checkTextBlockMotionEvent, checkCaptionMotionEvent | a tap is looked up in the text that is drawn |
+| SH8 | ui/Cells/ChatMessageCell.java | checkTextBlockMotionEvent, checkCaptionMotionEvent | and may be a little below its last line |
 | ED1 | ui/Cells/ChatMessageCell.java | measureTime | bookmark and edited mark before the time |
 | CM1 | ui/ChatActivity.java | createView | our entries in the chat menu |
 | CM2 | ui/ChatActivity.java | onItemClick | a click on them |

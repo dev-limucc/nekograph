@@ -32,6 +32,8 @@ public final class ShortText {
     private static final int TIMELINE_KIND = 32;
     /** Milliseconds until the list has drawn a changed text. */
     private static final int REDRAWN = 100;
+    /** A finger may be a little below the last line. */
+    private static final int NEAR = 8;
 
     public static final Setting in = Setting.toggle("short_messages_in", R.string.NekoShortIn, true);
     public static final Setting out = Setting.toggle("short_messages_out", R.string.NekoShortOut, true);
@@ -111,6 +113,15 @@ public final class ShortText {
         b.append(getString(whole ? R.string.NekoShortLess : R.string.NekoShortWhole));
         b.setSpan(new Toggle(m), from, b.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         return b;
+    }
+
+    /** Where a tap looks for a link: the message itself does not have the words at the end. */
+    public static CharSequence drawn(CharSequence cut, CharSequence all) {
+        return cut == null ? all : cut;
+    }
+
+    public static int below(CharSequence cut) {
+        return cut == null ? 0 : AndroidUtilities.dp(NEAR);
     }
 
     private static int end(CharSequence text, int end) {

@@ -9,7 +9,7 @@ part() { local l i; bash tools/t.sh chatlist $1 >/dev/null; for i in $(seq 30); 
   echo "$l" | grep -oE '(ok: |FAIL ).*'; echo "$l" | grep -q "chatlist $1 finished" || echo "FAIL $1 does not come to its end"; }
 fingers() { local x; people; bash tools/t.sh archive >/dev/null; sleep 1.5; strip "above the archive"; hold 'User'; shot cl1; x=$(texts 30)
   has "$x" 'Mark all as read' 'a held tab above the archive has a menu'; hasnt "$x" 'Reorder' 'without an order that nobody could end there'
-  tap 'Edit folders' 1.5; shot cl2; tap 'Work' 1.5; tap 'Folder icon' 1.2; shot cl3; $ADB shell cmd uimode night yes </dev/null >/dev/null; sleep 1.5; shot cl4; }
+  tap 'Edit folders' 1.5; shot cl2; $ADB shell input swipe 540 1900 540 500 500 </dev/null; sleep 1; tap 'Work' 1.5; tap 'Folder icon' 1.2; shot cl3; $ADB shell cmd uimode night yes </dev/null >/dev/null; sleep 1.5; shot cl4; }
 people; bash tools/t.sh posts x 6 >/dev/null; alive "chat list"
 for p in ${1:-logic tabs pages list fingers}; do echo "- $p"; if [ $p = fingers ]; then fingers; else part $p; fi; alive "$p"; done
 echo "CHATLIST2 DONE"

@@ -8,7 +8,9 @@ trap '$ADB shell cmd uimode night no </dev/null >/dev/null' EXIT
 people() { bash tools/t.sh home 24 >/dev/null; sleep 2; alive "chat list"; }
 # drag <first> <second>: from one tab to a little behind another; robot 1, Work 3, user 5, channel 7
 drag() { local p; p=($($ADB logcat -d -s NekoTest </dev/null | tr -d '\r' | grep -o 'places .*' | tail -1)); [ ${#p[@]} = 9 ] || { echo "FAIL no tabs to drag: ${p[*]}"; return; }
-  $ADB shell input draganddrop ${p[$1]} ${p[$(($1 + 1))]} $((p[$2] + 30)) ${p[$(($2 + 1))]} 1500 </dev/null; sleep .6; }
+  # "input draganddrop" moves just when the hold is recognised, and sometimes too early
+  local x=${p[$1]} y=${p[$(($1 + 1))]} to=$((p[$2] + 30)) i m=; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do m="$m input motionevent MOVE $((x + (to - x) * i / 12)) $y;"; done
+  $ADB shell "input motionevent DOWN $x $y; sleep .8; $m sleep .3; input motionevent UP $to $y" </dev/null; sleep .7; }
 # the same pages in both looks: pages <first number>
 pages() { proof tabs15 2; shot ta$1; back; proof tabs15 4; sleep .6; shot ta$(($1 + 1)); back; proof tabs15 3; shot ta$(($1 + 2)); back
   bash tools/t.sh chat 880000001 12 >/dev/null; sleep 1.8; proof tabs15 5; shot ta$(($1 + 3)); back; back

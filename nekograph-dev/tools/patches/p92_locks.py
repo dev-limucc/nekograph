@@ -77,22 +77,22 @@ x.after(C, """                    (dialog.unread_mentions_count > 0 ? (1 << 19) 
 """, f'            readHash ^= {L}.look(currentAccount, currentDialogId); // NEKO:VG18\n')
 
 M = T + 'messenger/MessagesController.java'
-x.sub(M, """    public ArrayList<TLRPC.Dialog> getAllDialogs() {
+x.sub(M, """    public ArrayList<TLGen_Dialog> getAllDialogs() {
         return allDialogs;
     }
-""", f"""    public ArrayList<TLRPC.Dialog> getAllDialogs() {{
+""", f"""    public ArrayList<TLGen_Dialog> getAllDialogs() {{
         return {L}.dialogs(currentAccount, allDialogs); // NEKO:VG19
     }}
-    public ArrayList<TLRPC.Dialog> nekoAllDialogs() {{ return allDialogs; }} // NEKO:VG19
+    public ArrayList<TLGen_Dialog> nekoAllDialogs() {{ return allDialogs; }} // NEKO:VG19
 """)
 x.sub(M, 'return SharedConfig.archiveHidden && dialogs_dict', f'return !{L}.isOpen(currentAccount) /* NEKO:VG20 */ && SharedConfig.archiveHidden && dialogs_dict')
 x.before(M, '                        long dialogId = d.id;\n                        if (isCommunity) {\n', f'                        if ({L}.sealed(currentAccount, d.id)) continue; // NEKO:VG21\n')
-x.sub(M, """            if (d instanceof TLRPC.TL_dialog) {
+x.sub(M, """            if (d instanceof TLGen_Dialog_dialog) {
                 ArrayList<MessageObject> messageObjects = dialogMessage.get(d.id);""", f"""            if ({L}.sealed(currentAccount, d.id)) {{ // NEKO:VG22
                 if ({L}.canForward(currentAccount, d.id) && canAddToForward(d) && d.folder_id == 0) dialogsForward.add(d);
                 continue;
             }}
-            if (d instanceof TLRPC.TL_dialog) {{
+            if (d instanceof TLGen_Dialog_dialog) {{
                 ArrayList<MessageObject> messageObjects = dialogMessage.get(d.id);""")
 x.sub(M, '            boolean addToFolder = true;\n            if (addDialogToItsCommunity(d)) {', f'            boolean addToFolder = !{L}.excludes(currentAccount, d.id); // NEKO:VG23\n            if (addDialogToItsCommunity(d)) {{')
 
@@ -105,8 +105,8 @@ x.before(K, '    private void buildContactsSectionsArrays(boolean sort) {\n', ' 
 CONTACTS = 'new ArrayList<>(ContactsController.getInstance(currentAccount).contacts)'
 for i, f in ((26, 'DialogsAdapter'), (27, 'ContactsAdapter'), (28, 'SearchAdapter')):
     x.sub(T + f'ui/Adapters/{f}.java', CONTACTS, f'{L}.contacts(currentAccount) /* NEKO:VG{i} */')
-x.sub(T + 'ui/GroupCreateActivity.java', """                TLRPC.User user = getMessagesController().getUser(arrayList.get(a).user_id);
-                if (user == null || user.self || user.deleted) {""", f"""                TLRPC.User user = getMessagesController().getUser(arrayList.get(a).user_id);
+x.sub(T + 'ui/GroupCreateActivity.java', """                TLGen_User user = getMessagesController().getUser(arrayList.get(a).user_id);
+                if (user == null || user.self || user.deleted) {""", f"""                TLGen_User user = getMessagesController().getUser(arrayList.get(a).user_id);
                 if (user == null || user.self || user.deleted || {L}.sealed(currentAccount, user.id)) {{ // NEKO:VG29""")
 
 # search
@@ -131,9 +131,9 @@ x.sub(S, 'getAllDialogs().add(newDialog);', 'nekoAllDialogs().add(newDialog); //
 x.before(T + 'ui/FilteredSearchView.java', """                        MessageObject messageObject = new MessageObject(currentAccount, res.messages.get(i), false, true);
                         messageObject.setQuery(finalQuery);""", f'                        if ({L}.covers(currentAccount, MessageObject.getDialogId(res.messages.get(i)))) continue; // NEKO:VG34\n')
 H = T + 'ui/Adapters/SearchAdapterHelper.java'
-x.after(H, 'TLRPC.TL_contacts_found res = (TLRPC.TL_contacts_found) response;\n', f'                        {L}.drop(currentAccount, res); // NEKO:VG35\n')
-x.sub(H, """TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(contact.user_id);
-                if (user == null) {""", f"""TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(contact.user_id);
+x.after(H, 'TLGen_contacts_Found res = (TLGen_contacts_Found) response;\n', f'                        {L}.drop(currentAccount, res); // NEKO:VG35\n')
+x.sub(H, """TLGen_User user = MessagesController.getInstance(currentAccount).getUser(contact.user_id);
+                if (user == null) {""", f"""TLGen_User user = MessagesController.getInstance(currentAccount).getUser(contact.user_id);
                 if (user == null || {L}.sealed(currentAccount, contact.user_id)) {{ // NEKO:VG36""")
 R = T + 'messenger/MessagesStorage.java'
 x.before(R, '                dialogsResult.put(id, dialogSearchResult);\n\n                if (dialogsType == DialogsActivity.DIALOGS_TYPE_BOT_REQUEST_PEER', f'                if ({L}.sealed(currentAccount, id)) continue; // NEKO:VG37\n')
@@ -153,12 +153,12 @@ for pad, rest in (' ' * 20, 'if (add) {'), (' ' * 28, 'dids.add(dialogId);'):
 for pad in ' ' * 24, ' ' * 28:
     x.sub(R, f'\n{pad}long dialogId = cursor.longValue(0);\n{pad}dids.add(dialogId);\n', f'\n{pad}long dialogId = cursor.longValue(0);\n{pad}if ({L}.isGuarded(currentAccount, dialogId)) continue; // NEKO:VG41\n{pad}dids.add(dialogId);\n')
 E = T + 'ui/Components/ShareAlert.java'
-x.sub(E, 'ArrayList<TLRPC.Dialog> allDialogs = MessagesController.getInstance(currentAccount).getAllDialogs();', f'ArrayList<TLRPC.Dialog> allDialogs = {L}.shareDialogs(currentAccount); // NEKO:VG42')
+x.sub(E, 'ArrayList<TLGen_Dialog> allDialogs = MessagesController.getInstance(currentAccount).getAllDialogs();', f'ArrayList<TLGen_Dialog> allDialogs = {L}.shareDialogs(currentAccount); // NEKO:VG42')
 x.before(E, '                        dialogsResult.put(id, dialogSearchResult);\n', f'                        if (!{L}.canForward(currentAccount, id)) continue; // NEKO:VG43\n')
 x.sub(E, '                        if (dialogsResult.indexOfKey(uid) >= 0) {\n', f'                        if (dialogsResult.indexOfKey(uid) >= 0 || !{L}.canForward(currentAccount, uid)) {{ // NEKO:VG44\n')
 Q = T + 'messenger/MediaDataController.java'
 x.after(Q, '    public void buildShortcuts() {\n', f'        hints = {L}.hints(currentAccount, hints); // NEKO:VG45\n')
-x.sub(Q, '        TLRPC.User user = getMessagesController().getUser(dialogId);\n        if (user == null || user.bot || user.self) {', f'        TLRPC.User user = getMessagesController().getUser(dialogId);\n        if (user == null || user.bot || user.self || {L}.isGuarded(currentAccount, dialogId)) {{ // NEKO:VG46')
+x.sub(Q, '        TLGen_User user = getMessagesController().getUser(dialogId);\n        if (user == null || user.bot || user.self) {', f'        TLGen_User user = getMessagesController().getUser(dialogId);\n        if (user == null || user.bot || user.self || {L}.isGuarded(currentAccount, dialogId)) {{ // NEKO:VG46')
 
 # notifications
 O = T + 'messenger/NotificationsController.java'
@@ -174,7 +174,7 @@ x.before(O, """        getMessagesController().putUsers(users, true);
         notificationsQueue.postRunnable(() -> {
             pushDialogs.clear();""", f'        {L}.dropSilent(currentAccount, dialogs, messages, push); // NEKO:VG50\n')
 x.sub(O, 'new ArrayList<>(MessagesController.getInstance(a).allDialogs)', f'{L}.counted(a, MessagesController.getInstance(a).allDialogs) /* NEKO:VG51 */')
-x.after(O, '                            TLRPC.Dialog dialog = MessagesController.getInstance(a).allDialogs.get(i);\n', f'                            if ({L}.silent(a, dialog.id)) continue; // NEKO:VG52\n')
+x.after(O, '                            TLGen_Dialog dialog = MessagesController.getInstance(a).allDialogs.get(i);\n', f'                            if ({L}.silent(a, dialog.id)) continue; // NEKO:VG52\n')
 VEIL = f'final String nekoVeil = {L}.veil(currentAccount, messageObject.getDialogId()); if (nekoVeil != null) return nekoVeil; // NEKO:VG'
 x.sub(O, """            return LocaleController.getString(R.string.NotificationHiddenMessage);
         }

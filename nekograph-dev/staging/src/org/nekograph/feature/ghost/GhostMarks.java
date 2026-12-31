@@ -14,6 +14,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -81,7 +82,7 @@ public final class GhostMarks {
     private static boolean isTold(int account, long dialog) {
         if (DialogObject.isEncryptedDialog(dialog) || dialog == UserConfig.getInstance(account).getClientUserId()) return false;
         if (dialog > 0) return true;
-        final TLRPC.Chat chat = MessagesController.getInstance(account).getChat(-dialog);
+        final TLGen_Chat chat = MessagesController.getInstance(account).getChat(-dialog);
         return chat != null && !ChatObject.isNotInChat(chat) && !ChatObject.isChannelAndNotMegaGroup(chat);
     }
 

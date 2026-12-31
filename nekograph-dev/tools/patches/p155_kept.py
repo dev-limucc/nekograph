@@ -35,7 +35,7 @@ x.after(MS, '''                markMessagesAsDeletedInternal(dialogId, mids, fal
 x.after(MS, '''                if (mode == 0) org.nekograph.feature.kept.Protection.keepMedia(currentAccount, messages.messages); // NEKO:PV6
 ''', f'''                if (mode == 0) {KEPT}onHistory(currentAccount, messages.messages, dialogId, load_type, max_id, threadMessageId); // NEKO:KE10
 ''')
-x.after(P + 'messenger/SendMessagesHelper.java', '''            } else if (req instanceof TLRPC.TL_messages_editMessage) {
+x.after(P + 'messenger/SendMessagesHelper.java', '''            } else if (req instanceof TLMethod_messages_editMessage) {
                 AndroidUtilities.runOnUIThread(() -> {
                     if (error == null) {
 ''', f'''                        {KEPT}onOwnEdit(msgObj); // NEKO:KE11
@@ -57,7 +57,7 @@ x.sub(CA, '''                            message.isEphemeral() && message.isOut(
 ''')
 x.sub(CA, '            return !isFactCheck && (\n', f'            return !isFactCheck && (selectedView == null || selectedView.getMessageObject() == null || !{KEPT}isDeleted(selectedView.getMessageObject())) && ( // NEKO:KE15\n')
 x.sub(CA, 'actionsButtonsLayout.showReplyButton(newVisibility == View.VISIBLE, true);', f'actionsButtonsLayout.showReplyButton(newVisibility == View.VISIBLE && !{KEPT}isAnyDeleted(org.nekograph.feature.select.ChatSelection.all(selectedMessagesIds)), true); // NEKO:KE16')
-x.sub(CA, '                        TLRPC.InputPeer inputPeer = selectedObject != null && (', f'                        TLRPC.InputPeer inputPeer = /* NEKO:KE17 */ {KEPT}isAnyDeleted(org.nekograph.feature.message.MessageMenu.messages(message, groupedMessages)) || selectedObject != null && (')
+x.sub(CA, '                        TLGen_InputPeer inputPeer = selectedObject != null && (', f'                        TLGen_InputPeer inputPeer = /* NEKO:KE17 */ {KEPT}isAnyDeleted(org.nekograph.feature.message.MessageMenu.messages(message, groupedMessages)) || selectedObject != null && (')
 x.sub(CA, 'if (isInScheduleMode() || primaryMessage == null) {', f'if (isInScheduleMode() || primaryMessage == null || {KEPT}isDeleted(primaryMessage)) {{ // NEKO:KE18')
 
 # ---- how many of an album

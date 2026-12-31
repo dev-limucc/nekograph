@@ -18,7 +18,7 @@ import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.SerializedData;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_update;
+import org.telegram.tlgen.*;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -67,41 +67,38 @@ public final class PersonEvents {
     }
 
     /** Every update of the server, before Telegram applies it. */
-    public static void update(int account, TLRPC.Update update) {
+    public static void update(int account, TLGen_Update update) {
         org.nekograph.feature.notify.ToastNotice.update(account, update);
         final MessagesController mc = MessagesController.getInstance(account);
         final int now = ConnectionsManager.getInstance(account).getCurrentTime();
-        if (update instanceof TL_update.TL_updateUserStatus) {
-            final TL_update.TL_updateUserStatus u = (TL_update.TL_updateUserStatus) update;
+        if (update instanceof TLGen_Update_updateUserStatus) {
+            final TLGen_Update_updateUserStatus u = (TLGen_Update_updateUserStatus) update;
             OnlineTimes.status(account, u.user_id, u.status);
-            presence(account, mc.getUser(u.user_id), u.status, !(u instanceof OnlineTimes.Answer), now);
-        } else if (update instanceof TL_update.TL_updateUserName) {
-            final TL_update.TL_updateUserName u = (TL_update.TL_updateUserName) update;
-            final TLRPC.User user = mc.getUser(u.user_id);
+            presence(account, mc.getUser(u.user_id), u.status, !OnlineTimes.wasAsked(u), now);
+        } else if (update instanceof TLGen_Update_updateUserName) {
+            final TLGen_Update_updateUserName u = (TLGen_Update_updateUserName) update;
+            final TLGen_User user = mc.getUser(u.user_id);
             if (user == null) return;
             final String name = UserObject.getUserName(user), other = org.telegram.messenger.ContactsController.formatName(u.first_name, u.last_name);
             final String login = text(UserObject.getPublicUsername(user)), otherLogin = u.usernames.stream().filter(n -> n.active).map(n -> n.username).findFirst().orElse("");
             if (!name.equals(other) && !other.isEmpty() && !UserObject.isContact(user)) add(account, user, NAME, name, other, now, null);
             if (!login.equals(otherLogin)) add(account, user, USERNAME, login, otherLogin, now, null);
-        } else if (update instanceof TL_update.TL_updateUserPhoto) {
-            final TLRPC.User user = mc.getUser(((TL_update.TL_updateUserPhoto) update).user_id);
-            if (user != null) photo(account, user, user.photo, ((TL_update.TL_updateUserPhoto) update).photo, ((TL_update.TL_updateUserPhoto) update).previous, now);
-        } else if (update instanceof TL_update.TL_updateUserPhone) {
-            final TLRPC.User user = mc.getUser(((TL_update.TL_updateUserPhone) update).user_id);
-            final String phone = text(((TL_update.TL_updateUserPhone) update).phone);
+        } else if (update instanceof TLGen_Update_updateUserPhone) {
+            final TLGen_User user = mc.getUser(((TLGen_Update_updateUserPhone) update).user_id);
+            final String phone = text(((TLGen_Update_updateUserPhone) update).phone);
             if (user != null && !text(user.phone).equals(phone)) add(account, user, PHONE, text(user.phone), phone, now, null);
-        } else if (update instanceof TL_update.TL_updatePeerBlocked) {
-            final TL_update.TL_updatePeerBlocked u = (TL_update.TL_updatePeerBlocked) update;
-            final TLRPC.User user = mc.getUser(MessageObject.getPeerId(u.peer_id));
+        } else if (update instanceof TLGen_Update_updatePeerBlocked) {
+            final TLGen_Update_updatePeerBlocked u = (TLGen_Update_updatePeerBlocked) update;
+            final TLGen_User user = mc.getUser(MessageObject.getPeerId(u.peer_id));
             if (user != null && u.blocked != mc.blockePeers.indexOfKey(user.id) >= 0) add(account, user, u.blocked ? BLOCKED : UNBLOCKED, "", "", now, null);
-        } else if (update instanceof TL_update.TL_updateReadHistoryOutbox) {
-            final TL_update.TL_updateReadHistoryOutbox u = (TL_update.TL_updateReadHistoryOutbox) update;
-            if (u.peer instanceof TLRPC.TL_peerUser) add(account, mc.getUser(u.peer.user_id), READ, "", "" + u.max_id, now, null);
+        } else if (update instanceof TLGen_Update_updateReadHistoryOutbox) {
+            final TLGen_Update_updateReadHistoryOutbox u = (TLGen_Update_updateReadHistoryOutbox) update;
+            if (u.peer instanceof TLGen_Peer_peerUser) add(account, mc.getUser(u.peer.user_id), READ, "", "" + u.max_id, now, null);
         }
     }
 
     /** A user that came along with an answer of the server. */
-    public static void changed(int account, TLRPC.User old, TLRPC.User user) {
+    public static void changed(int account, TLGen_User old, TLGen_User user) {
         // Telegram's own two come while the controllers are still being made: nothing may be asked then
         if (old == user || user.min || isIgnored(user)) return;
         told(account, user.id, user, user.status);
@@ -110,17 +107,17 @@ public final class PersonEvents {
     }
 
     /** A status in an answer of the server: it may be old. user can be null. */
-    public static void told(int account, long person, TLRPC.User user, TLRPC.UserStatus status) {
+    public static void told(int account, long person, TLGen_User user, TLGen_UserStatus status) {
         OnlineTimes.status(account, person, status);
         presence(account, user, status, false, ConnectionsManager.getInstance(account).getCurrentTime());
     }
 
     /** Telegram's database is about to forget how this person was before. On its own thread; memory may have the new state already, or none. */
-    public static void saved(int account, TLRPC.User user) {
+    public static void saved(int account, TLGen_User user) {
         if (user.min || !isOn()) return;
-        final TLRPC.User here = MessagesController.getInstance(account).getUser(user.id);
+        final TLGen_User here = MessagesController.getInstance(account).getUser(user.id);
         if (!unknown.remove(key(account, user.id)) && here != null && !here.min) return;
-        final TLRPC.User old = MessagesStorage.getInstance(account).getUser(user.id);
+        final TLGen_User old = MessagesStorage.getInstance(account).getUser(user.id);
         if (old != null && !old.min) compare(account, old, user, ConnectionsManager.getInstance(account).getCurrentTime());
     }
 
@@ -132,7 +129,7 @@ public final class PersonEvents {
         return UserConfig.getInstance(account).getClientUserId() + "_" + person;
     }
 
-    private static void compare(int account, TLRPC.User old, TLRPC.User user, int now) {
+    private static void compare(int account, TLGen_User old, TLGen_User user, int now) {
         final String name = UserObject.getUserName(old), other = UserObject.getUserName(user), login = text(UserObject.getPublicUsername(old)), otherLogin = text(UserObject.getPublicUsername(user));
         // the name of a contact is the one I gave
         if (!name.equals(other) && !other.isEmpty() && !UserObject.isContact(old) && !UserObject.isContact(user)) add(account, user, NAME, name, other, now, null);
@@ -143,7 +140,7 @@ public final class PersonEvents {
     }
 
     /** older: the newest was removed and one from before shows again. */
-    private static void photo(int account, TLRPC.User user, TLRPC.UserProfilePhoto old, TLRPC.UserProfilePhoto now, boolean older, int date) {
+    private static void photo(int account, TLGen_User user, TLRPC.UserProfilePhoto old, TLRPC.UserProfilePhoto now, boolean older, int date) {
         // I chose that photo myself
         if (old != null && old.personal || now != null && now.personal) return;
         final long before = old == null ? 0 : old.photo_id, after = now == null ? 0 : now.photo_id;
@@ -156,12 +153,12 @@ public final class PersonEvents {
     }
 
     /** Nobody whose changes or times say anything. */
-    public static boolean isIgnored(TLRPC.User user) {
+    public static boolean isIgnored(TLGen_User user) {
         return user == null || user.self || user.bot || UserObject.isDeleted(user) || MessagesController.isSupportUser(user);
     }
 
     /** news: it happens now, so an "online" after one that has run out counts again. Everything else may be old and only counts when it was different before. */
-    private static void presence(int account, TLRPC.User user, TLRPC.UserStatus status, boolean news, int now) {
+    private static void presence(int account, TLGen_User user, TLGen_UserStatus status, boolean news, int now) {
         final int told = user == null || !Watch.special.on() ? 0 : Watch.of(account, user.id).kinds & PRESENCE;
         if (told == 0 || isIgnored(user)) return;
         final int type = OnlineTimes.isOnline(status, now) ? ONLINE : OnlineTimes.seen(status, now) != 0 ? OFFLINE : 0;
@@ -171,7 +168,7 @@ public final class PersonEvents {
         if ((told & type) != 0 && !same && (news || before != null)) SpecialNotice.show(account, user, type, "");
     }
 
-    private static void add(int account, TLRPC.User user, int type, String old, String now, int date, TLRPC.UserProfilePhoto photo) {
+    private static void add(int account, TLGen_User user, int type, String old, String now, int date, TLRPC.UserProfilePhoto photo) {
         if (isIgnored(user)) return;
         final Watch watch = Watch.of(account, user.id);
         final boolean tell = Watch.special.on() && (watch.kinds & type) != 0;
@@ -196,7 +193,7 @@ public final class PersonEvents {
         if (over > 0) db.execSQL("DELETE FROM person_event WHERE id IN (SELECT id FROM person_event WHERE user_id=? ORDER BY id LIMIT ?)", new Object[]{me, over});
     }
 
-    private static boolean wanted(TLRPC.User user, Watch watch) {
+    private static boolean wanted(TLGen_User user, Watch watch) {
         switch (whose.get()) {
             case ALL: return true;
             case CONTACTS: return user.contact || user.mutual_contact;

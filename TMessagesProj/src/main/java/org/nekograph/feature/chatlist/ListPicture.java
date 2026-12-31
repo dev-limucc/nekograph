@@ -11,7 +11,7 @@ import android.view.ViewParent;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Utilities;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ChatBackgroundDrawable;
 import org.telegram.ui.Components.WallpaperParallaxEffect;
@@ -22,7 +22,7 @@ public final class ListPicture implements View.OnAttachStateChangeListener {
 
     private final View page;
     private final Runnable recolor;
-    private TLRPC.WallPaper wallpaper;
+    private TLGen_WallPaper wallpaper;
     private Drawable picture;
     private int ground;
     private WallpaperParallaxEffect motion;
@@ -36,7 +36,7 @@ public final class ListPicture implements View.OnAttachStateChangeListener {
     }
 
     public void draw(Canvas canvas) {
-        final TLRPC.WallPaper now = ListBackground.wallpaper();
+        final TLGen_WallPaper now = ListBackground.wallpaper();
         if (now != wallpaper) show(now);
         if (picture != null && ListBackground.mean() == 0) measure();
         if (ground != ListBackground.mean()) {
@@ -59,7 +59,7 @@ public final class ListPicture implements View.OnAttachStateChangeListener {
         for (ViewParent parent = page.getParent(); parent instanceof View; parent = parent.getParent()) ((View) parent).invalidate();
     }
 
-    private void show(TLRPC.WallPaper now) {
+    private void show(TLGen_WallPaper now) {
         attach(false);
         if (motion != null) motion.setEnabled(false);
         motion = null;

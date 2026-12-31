@@ -61,7 +61,7 @@ T = J + 'tgnet/ConnectionsManager.java'
 x.sub(T, '        native_setNetworkAvailable(currentAccount, ApplicationLoader.isNetworkOnline(), ', f'        native_setNetworkAvailable(currentAccount, ApplicationLoader.isNetworkOnline() && !{U}.isOff(currentAccount) /* NEKO:NT15 */, ')
 x.sub(T, '        native_setPushConnectionEnabled(currentAccount, value);', f'        native_setPushConnectionEnabled(currentAccount, value && !{U}.isOff(currentAccount)); // NEKO:NT15b')
 x.sub(T, 'userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ', f'userPremium, enablePushConnection && !{U}.isOff(currentAccount), ApplicationLoader.isNetworkOnline() && !{U}.isOff(currentAccount) /* NEKO:NT15c */, ')
-x.after(J + 'messenger/MessagesController.java', '    public void processUpdates(final TLRPC.Updates updates, boolean fromQueue) {\n', f'        if ({U}.isOff(currentAccount)) return; // NEKO:NT16\n')
+x.after(J + 'messenger/MessagesController.java', '    public void processUpdates(final TLGen_Updates updates, boolean fromQueue) {\n', f'        if ({U}.isOff(currentAccount)) return; // NEKO:NT16\n')
 x.before(J + 'ui/LaunchActivity.java', '        UserConfig.selectedAccount = account;\n        UserConfig.getInstance(0).saveConfig(false);\n', f'        {U}.switching(account); // NEKO:NT17\n')
 
 M = J + 'ui/MainTabsActivity.java'

@@ -8,7 +8,7 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 /** A tab that exists only on this phone. It is a folder to the chat list, but never part of the account's folder list, so it is never sent anywhere. */
 public final class LocalTab extends MessagesController.DialogFilter {
@@ -52,7 +52,7 @@ public final class LocalTab extends MessagesController.DialogFilter {
     }
 
     @Override
-    public boolean includesDialog(AccountInstance account, long dialogId, TLRPC.Dialog d, boolean ignoreRead) {
+    public boolean includesDialog(AccountInstance account, long dialogId, TLGen_Dialog d, boolean ignoreRead) {
         switch (type) {
             case FAVORITE:
                 return inList(d) && ChatFlags.has(account.getCurrentAccount(), d.id, ChatFlags.FAVORITE);
@@ -68,11 +68,11 @@ public final class LocalTab extends MessagesController.DialogFilter {
     }
 
     /** The archive has its own tabs, see {@link Tabs#archived}. */
-    private boolean inList(TLRPC.Dialog d) {
+    private boolean inList(TLGen_Dialog d) {
         return d.folder_id == 0 || (flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0;
     }
 
-    boolean isAdmin(TLRPC.Chat chat) {
+    boolean isAdmin(TLGen_Chat chat) {
         if (chat == null || !chat.creator && !ChatObject.hasAdminRights(chat)) return false;
         final boolean channel = ChatObject.isChannelAndNotMegaGroup(chat);
         return type == Type.ADMIN || channel == (type == Type.ADMIN_CHANNEL);

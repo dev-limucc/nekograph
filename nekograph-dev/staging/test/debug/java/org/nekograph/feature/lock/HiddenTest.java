@@ -34,11 +34,12 @@ import org.telegram.messenger.TelegramMediaSession;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.RequestDelegate;
+import org.telegram.tgnet.TLEnumObject;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
 import org.telegram.tgnet.tl.TL_chatlists;
 import org.telegram.tgnet.tl.TL_stories;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.Premium.LimitReachedBottomSheet;
@@ -79,8 +80,8 @@ public final class HiddenTest {
     static final int WORK = 2;
     static final Consumer<Runnable> STAGE = Utilities.stageQueue::postRunnable, UI = AndroidUtilities::runOnUIThread;
 
-    private static final Class<TLRPC.TL_messages_searchGlobal> SEARCH = TLRPC.TL_messages_searchGlobal.class;
-    private static final Class<TLRPC.TL_messages_reorderPinnedDialogs> ORDER = TLRPC.TL_messages_reorderPinnedDialogs.class;
+    private static final Class<TLMethod_messages_searchGlobal> SEARCH = TLMethod_messages_searchGlobal.class;
+    private static final Class<TLMethod_messages_reorderPinnedDialogs> ORDER = TLMethod_messages_reorderPinnedDialogs.class;
     private static final Ear ear = new Ear();
 
     private HiddenTest() {
@@ -210,7 +211,7 @@ public final class HiddenTest {
             for (long id : new long[]{GROUP, ARCHIVED}) mc.dialogs_dict.get(id).folder_id = 1;
             final ArrayList<Object> book = new ArrayList<>();
             for (long id : new long[]{FRIEND, PERSON}) {
-                final TLRPC.TL_contact one = new TLRPC.TL_contact();
+                final TLGen_Contact one = new TLGen_Contact();
                 one.user_id = id;
                 people.contacts.add(one);
                 people.contactsDict.put(id, one);
@@ -261,7 +262,7 @@ public final class HiddenTest {
         });
         final TreeSet<Long> listed = new TreeSet<>();
         in(UI, () -> {
-            for (TLRPC.Dialog d : work.dialogs) listed.add(d.id);
+            for (TLGen_Dialog d : work.dialogs) listed.add(d.id);
         });
         is("The page of a folder link lists none of them", shown, listed);
         in(UI, () -> {
@@ -313,7 +314,7 @@ public final class HiddenTest {
     /** From below to the top. */
     private static void pin(MessagesController mc, long... dialogs) {
         for (int i = 0; i < dialogs.length; i++) {
-            final TLRPC.Dialog d = mc.dialogs_dict.get(dialogs[i]);
+            final TLGen_Dialog d = mc.dialogs_dict.get(dialogs[i]);
             d.pinned = true;
             d.pinnedNum = i + 1;
         }
@@ -324,7 +325,7 @@ public final class HiddenTest {
         asked(ORDER);
         in(UI, () -> MessagesController.getInstance(account).reorderPinnedDialogs(0, null, 0));
         final List<Long> ids = new ArrayList<>();
-        for (TLRPC.InputDialogPeer one : held(next(ORDER), ORDER).order) ids.add(DialogObject.getPeerDialogId(((TLRPC.TL_inputDialogPeer) one).peer));
+        for (TLGen_InputDialogPeer one : held(next(ORDER), ORDER).order) ids.add(DialogObject.getPeerDialogId(((TLGen_InputDialogPeer_inputDialogPeer) one).peer));
         return ids.toString();
     }
 
@@ -340,10 +341,10 @@ public final class HiddenTest {
             show(page);
             call(page, "onClickCreateLink", page.getFragmentView());
         });
-        final Object saved = next(TLRPC.TL_messages_updateDialogFilter.class);
-        is("The saved folder keeps the hidden channel", ids(CHANNEL, OWN), peers(held(saved, TLRPC.TL_messages_updateDialogFilter.class).filter.include_peers));
-        answer(saved, new TLRPC.TL_boolTrue());
-        final Class<TL_chatlists.TL_chatlists_exportChatlistInvite> made = TL_chatlists.TL_chatlists_exportChatlistInvite.class;
+        final Object saved = next(TLMethod_messages_updateDialogFilter.class);
+        is("The saved folder keeps the hidden channel", ids(CHANNEL, OWN), peers(held(saved, TLMethod_messages_updateDialogFilter.class).filter.include_peers));
+        answer(saved, new TLEnumObject<>(TLGen_Bool.boolTrue));
+        final Class<TLMethod_chatlists_exportChatlistInvite> made = TLMethod_chatlists_exportChatlistInvite.class;
         is("Its link does not tell it", ids(CHANNEL), peers(held(next(made), made).peers));
         in(UI, () -> page.finishFragment(false));
 
@@ -357,7 +358,7 @@ public final class HiddenTest {
             set(old, "peersChanged", true);
             call(old, "save");
         });
-        final Class<TL_chatlists.TL_chatlists_editExportedInvite> edited = TL_chatlists.TL_chatlists_editExportedInvite.class;
+        final Class<TLMethod_chatlists_editExportedInvite> edited = TLMethod_chatlists_editExportedInvite.class;
         is("A link that had it keeps it when it is saved", ids(CHANNEL, OWN), peers(held(next(edited), edited).peers));
         in(UI, () -> old.finishFragment(false));
 
@@ -379,9 +380,9 @@ public final class HiddenTest {
         in(UI, () -> work.alwaysShow = before);
     }
 
-    private static String peers(Collection<TLRPC.InputPeer> peers) {
+    private static String peers(Collection<TLGen_InputPeer> peers) {
         final List<Long> ids = new ArrayList<>();
-        for (TLRPC.InputPeer peer : peers) ids.add(DialogObject.getPeerDialogId(peer));
+        for (TLGen_InputPeer peer : peers) ids.add(DialogObject.getPeerDialogId(peer));
         return ids.toString();
     }
 
@@ -412,13 +413,13 @@ public final class HiddenTest {
         });
     }
 
-    private static TLRPC.Chat upgraded(long group, long supergroup) {
-        final TLRPC.TL_chat chat = new TLRPC.TL_chat();
+    private static TLGen_Chat upgraded(long group, long supergroup) {
+        final TLGen_Chat_chat chat = new TLGen_Chat_chat();
         chat.id = -group;
         chat.title = "Old group";
         chat.photo = new TLRPC.TL_chatPhotoEmpty();
         chat.deactivated = true;
-        chat.migrated_to = new TLRPC.TL_inputChannel();
+        chat.migrated_to = new TLGen_InputChannel_inputChannel();
         chat.migrated_to.channel_id = -supergroup;
         return chat;
     }
@@ -430,7 +431,7 @@ public final class HiddenTest {
         Arrays.fill(first, PERSON);
         answer(next(SEARCH), found(account, 41, first));
         final Object next = next(SEARCH);
-        final TLRPC.TL_messages_searchGlobal more = held(next, SEARCH);
+        final TLMethod_messages_searchGlobal more = held(next, SEARCH);
         is("After an answer with hidden messages only the search goes on behind them", "77 21 " + PERSON, more.offset_rate + " " + more.offset_id + " " + DialogObject.getPeerDialogId(more.offset_peer));
         answer(next, found(account, 20, PERSON, FRIEND));
         final List<Long> ids = new ArrayList<>();
@@ -442,8 +443,8 @@ public final class HiddenTest {
     }
 
     /** One message of each of these people, the first one with this id, the others below it. */
-    static TLRPC.TL_messages_messagesSlice found(int account, int id, long... people) {
-        final TLRPC.TL_messages_messagesSlice found = new TLRPC.TL_messages_messagesSlice();
+    static TLGen_messages_Messages_messagesSlice found(int account, int id, long... people) {
+        final TLGen_messages_Messages_messagesSlice found = new TLGen_messages_Messages_messagesSlice();
         found.next_rate = 77;
         found.count = 50;
         for (long one : people) {
@@ -465,14 +466,14 @@ public final class HiddenTest {
     private static void outside(int account) throws Exception {
         final MessagesController mc = MessagesController.getInstance(account);
         final BirthdayController days = BirthdayController.getInstance(account);
-        final BirthdayController.BirthdayState today = BirthdayController.BirthdayState.from(new TL_account.contactBirthdays());
+        final BirthdayController.BirthdayState today = BirthdayController.BirthdayState.from(new TLGen_contacts_ContactBirthdays());
         in(UI, () -> {
             for (long id : new long[]{FRIEND, PERSON}) today.today.add(mc.getUser(id));
             set(days, "state", today);
         });
         both(account, "Birthdays", ids(FRIEND), ids(FRIEND, PERSON), () -> {
             final List<Long> ids = new ArrayList<>();
-            for (TLRPC.User one : days.getState().today) ids.add(one.id);
+            for (TLGen_User one : days.getState().today) ids.add(one.id);
             return ids;
         });
         in(UI, () -> set(days, "state", null));
@@ -524,10 +525,10 @@ public final class HiddenTest {
     private static String common(int account) throws Exception {
         final MessagesController mc = MessagesController.getInstance(account);
         final MessagesController.CommonChatsList list = of(UI, () -> mc.getCommonChats(FRIEND));
-        answer(next(TLRPC.TL_messages_getCommonChats.class), chats(account, OTHER, GROUP));
+        answer(next(TLMethod_messages_getCommonChats.class), chats(account, OTHER, GROUP));
         final List<Long> ids = new ArrayList<>();
         in(UI, () -> {
-            for (TLRPC.Chat chat : list.chats) ids.add(-chat.id);
+            for (TLGen_Chat chat : list.chats) ids.add(-chat.id);
         });
         return ids.toString();
     }
@@ -540,7 +541,7 @@ public final class HiddenTest {
         });
         final Callable<String> circles = () -> {
             final TreeSet<Long> ids = new TreeSet<>();
-            for (TL_stories.PeerStories one : stories.getDialogListStories()) ids.add(DialogObject.getPeerDialogId(one.peer));
+            for (TLGen_PeerStories one : stories.getDialogListStories()) ids.add(DialogObject.getPeerDialogId(one.peer));
             return ids + " of " + stories.getTotalStoriesCount(false);
         };
         both(account, "Story circles, and all of them in the section", new TreeSet<>(Arrays.asList(FRIEND, CHANNEL)) + " of 2", new TreeSet<>(Arrays.asList(FRIEND, PERSON, OWN, CHANNEL)) + " of 4", circles);
@@ -566,15 +567,15 @@ public final class HiddenTest {
     private static String foundStories(int account) throws Exception {
         final StoriesController.SearchStoriesList list = of(UI, () -> new StoriesController.SearchStoriesList(account, null, "#neko"));
         in(UI, () -> list.load(true, 10, null));
-        final TL_stories.TL_foundStories found = new TL_stories.TL_foundStories();
+        final TLGen_stories_FoundStories found = new TLGen_stories_FoundStories();
         for (long id : new long[]{FRIEND, PERSON}) {
-            final TL_stories.TL_foundStory one = new TL_stories.TL_foundStory();
+            final TLGen_FoundStory one = new TLGen_FoundStory();
             one.peer = MessagesController.getInstance(account).getPeer(id);
             one.storyItem = story(account, id).story;
             found.stories.add(one);
         }
         found.count = found.stories.size();
-        answer(next(TL_stories.TL_stories_searchPosts.class), found);
+        answer(next(TLMethod_stories_searchPosts.class), found);
         return of(UI, () -> {
             final List<Long> ids = new ArrayList<>();
             for (MessageObject m : list.messageObjects) ids.add(m.storyItem.dialogId);
@@ -609,14 +610,14 @@ public final class HiddenTest {
         news.processIgnoreStories();
     }
 
-    public static TL_stories.TL_updateStory story(int account, long dialog) {
+    public static TLGen_Update_updateStory story(int account, long dialog) {
         final TL_stories.TL_storyItem story = new TL_stories.TL_storyItem();
         story.id = 5;
         story.dialogId = dialog;
         story.date = ConnectionsManager.getInstance(account).getCurrentTime() - 600;
         story.expire_date = story.date + 86400;
         story.media = ProtectedTest.photo(790000 + Math.abs(dialog % 1000));
-        final TL_stories.TL_updateStory update = new TL_stories.TL_updateStory();
+        final TLGen_Update_updateStory update = new TLGen_Update_updateStory();
         update.peer = MessagesController.getInstance(account).getPeer(dialog);
         update.story = story;
         return update;
@@ -703,7 +704,7 @@ public final class HiddenTest {
     public static String listed(int account, long dialog) throws Exception {
         final MessagesController mc = MessagesController.getInstance(account);
         final boolean there = mc.getDialogs(0).stream().anyMatch(d -> d.id == dialog) || mc.getDialogs(1).stream().anyMatch(d -> d.id == dialog);
-        final ArrayList<TLRPC.Dialog> all = new ArrayList<>(mc.getAllDialogs());
+        final ArrayList<TLGen_Dialog> all = new ArrayList<>(mc.getAllDialogs());
         return (there ? "in one" : "in none") + ", " + Locks.dialogs(account, all).stream().anyMatch(d -> d.id == dialog);
     }
 
@@ -718,10 +719,10 @@ public final class HiddenTest {
     }
 
     /** Those of the three that are in the list, and whether it has others; the row of the archive is no chat. */
-    static String hidden(List<TLRPC.Dialog> list) {
+    static String hidden(List<TLGen_Dialog> list) {
         final List<Long> ids = new ArrayList<>();
         for (long id : new long[]{PERSON, OWN, GROUP}) if (list.stream().anyMatch(d -> d.id == id)) ids.add(id);
-        return ids + (list.stream().filter(d -> !(d instanceof TLRPC.TL_dialogFolder)).count() > ids.size() ? " and others" : "");
+        return ids + (list.stream().filter(d -> !(d instanceof TLGen_Dialog_dialogFolder)).count() > ids.size() ? " and others" : "");
     }
 
     /** The requests of this kind that were sent since the last question, oldest first. */
@@ -763,8 +764,8 @@ public final class HiddenTest {
         return null;
     }
 
-    static TLRPC.TL_messages_chats chats(int account, long... dialogs) {
-        final TLRPC.TL_messages_chats some = new TLRPC.TL_messages_chats();
+    static TLGen_messages_Chats_chats chats(int account, long... dialogs) {
+        final TLGen_messages_Chats_chats some = new TLGen_messages_Chats_chats();
         for (long id : dialogs) some.chats.add(MessagesController.getInstance(account).getChat(-id));
         return some;
     }

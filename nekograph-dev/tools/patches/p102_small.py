@@ -29,7 +29,7 @@ x.before(C, '    private void processSelectedOption(int option) {\n', """    /**
 
 """)
 V = J + 'ui/Components/voip/VoIPHelper.java'
-x.after(V, '	public static void startCall(TLRPC.User user, boolean videoCall, boolean canVideoCall, final Activity activity, TLRPC.UserFull userFull, AccountInstance accountInstance) {\n',
+x.after(V, '	public static void startCall(TLGen_User user, boolean videoCall, boolean canVideoCall, final Activity activity, TLGen_UserFull userFull, AccountInstance accountInstance) {\n',
         f'		if ({F}send.SendConfirm.call(user, videoCall, () -> startCall(user, videoCall, canVideoCall, activity, userFull, accountInstance))) return; // NEKO:XS4\n')
 S = J + 'messenger/SendMessagesHelper.java'
 x.sub(S, '        boolean notify = sendMessageParams.notify;\n        int scheduleDate = sendMessageParams.scheduleDate;\n', f'        boolean notify = sendMessageParams.notify && !{F}send.SendConfirm.silent.on(); // NEKO:XS5\n        int scheduleDate = sendMessageParams.scheduleDate;\n')

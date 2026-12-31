@@ -11,6 +11,7 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.BulletinFactory;
 
@@ -26,30 +27,30 @@ public final class RemoveMembers {
     private static final int PAUSE = 300, MOST_ERRORS = 3;
 
     private final BaseFragment page;
-    private final TLRPC.Chat chat;
+    private final TLGen_Chat chat;
     private final int kind;
     private final Set<Long> found = new LinkedHashSet<>();
     private final Progress progress;
     private int removed, errors;
 
-    private RemoveMembers(BaseFragment page, TLRPC.Chat chat, int kind) {
+    private RemoveMembers(BaseFragment page, TLGen_Chat chat, int kind) {
         this.page = page;
         this.chat = chat;
         this.kind = kind;
         progress = new Progress(page);
     }
 
-    public static boolean allowed(TLRPC.Chat chat) {
+    public static boolean allowed(TLGen_Chat chat) {
         return chat != null && !ChatObject.isChannelAndNotMegaGroup(chat) && ChatObject.canBlockUsers(chat);
     }
 
     public static void ask(BaseFragment page, long chatId) {
-        final TLRPC.Chat chat = page.getMessagesController().getChat(chatId);
+        final TLGen_Chat chat = page.getMessagesController().getChat(chatId);
         if (allowed(chat)) PeopleFilter.pick(page, getString(R.string.NekoRemoveMembers), KINDS, -1, kind -> new RemoveMembers(page, chat, kind).start());
     }
 
     private void start() {
-        final TLRPC.ChatFull full = page.getMessagesController().getChatFull(chat.id);
+        final TLGen_ChatFull full = page.getMessagesController().getChatFull(chat.id);
         final List<TLRPC.ChatParticipant> loaded = full == null || full.participants == null ? new ArrayList<>() : full.participants.participants;
         if (ChatObject.isChannel(chat) && (full == null || loaded.size() < full.participants_count)) {
             Ask.pick(page, PeopleFilter.name(kind), new CharSequence[]{getString(R.string.NekoRemoveLoadAll), getString(R.string.NekoRemoveLoaded)}, -1, which -> {
@@ -80,7 +81,7 @@ public final class RemoveMembers {
 
     private void load(int offset, int all) {
         progress.say(formatString(R.string.NekoRemoveLoading, offset, Math.max(offset, all)));
-        Members.load(page, chat.id, new TLRPC.TL_channelParticipantsRecent(), offset, (part, error) -> {
+        Members.load(page, chat.id, new TLGen_ChannelParticipantsFilter_channelParticipantsRecent(), offset, (part, error) -> {
             if (progress.stopped) return;
             if (part == null) {
                 end(error, true);

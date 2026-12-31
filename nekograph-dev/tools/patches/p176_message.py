@@ -67,7 +67,7 @@ x.sub(CELL, """                if (imageW >= imageH) {
 VIEWER, SET, EMOJI = J + 'ui/ContentPreviewViewer.java', J + 'ui/Components/StickersAlert.java', J + 'ui/Components/EmojiPacksAlert.java'
 SAVE = 'org.nekograph.feature.download.StickerSave.'
 x.before(VIEWER, """                if (delegate != null) {
-                    if (currentStickerSet != null && !(currentStickerSet instanceof TLRPC.TL_inputStickerSetEmpty) && delegate.needOpen()) {
+                    if (currentStickerSet != null && !(currentStickerSet instanceof TLGen_InputStickerSet_inputStickerSetEmpty) && delegate.needOpen()) {
 """, """                if (currentDocument != null) { items.add(LocaleController.getString(R.string.SaveToDownloads)); icons.add(R.drawable.msg_download); actions.add(9); } // NEKO:RE11
 """)
 x.after(VIEWER, """                            delegate.deleteSticker(currentDocument);
@@ -205,12 +205,11 @@ CHATS = J + 'messenger/TranslateController.java'
 x.sub(CHATS, """        return isChatTranslateEnabled() && UserConfig.getInstance(currentAccount).isPremium();
 """, """        return isChatTranslateEnabled() && %s; // NEKO:RE35
 """ % WHOLE)
-x.sub(CHATS, """        return (
-            UserConfig.getInstance(currentAccount).isPremium() ||
-            chat != null && chat.autotranslation
-""", """        return (
-            %s || // NEKO:RE36
-            chat != null && chat.autotranslation
+# since Telegram 13.5.0 the chat page and the bar ask hasDialogAccess, which took the places of RE40, RE41, RE42 and RE44
+x.sub(CHATS, """        if (getUserConfig().isPremium()) return true;
+        final TLGen_Chat chat = getMessagesController().getChat(-dialogId);
+""", """        if (%s) return true; // NEKO:RE36
+        final TLGen_Chat chat = getMessagesController().getChat(-dialogId);
 """ % WHOLE)
 x.before(CHATS, """                    } else if (err != null && "TRANSLATIONS_DISABLED_ALT".equalsIgnoreCase(err.text)) {
 """, """                    } else if (org.nekograph.feature.input.Translator.refused(currentAccount, dialogId, err)) { // NEKO:RE37
@@ -223,21 +222,9 @@ x.after(CHATS, """                            callbacks.get(i).run(ids.get(i), t
                         }
 """, """                    } else if (org.nekograph.feature.input.Translator.refused(currentAccount, dialogId, err)) { // NEKO:RE39
 """)
-x.sub(CHAT, """                if (getUserConfig().isPremium() || currentChat != null && currentChat.autotranslation) {
-                    getMessagesController().getTranslateController().toggle""", """                if (%s || currentChat != null && currentChat.autotranslation) { // NEKO:RE40
-                    getMessagesController().getTranslateController().toggle""" % WHOLE)
-x.sub(CHAT, """            getUserConfig().isPremium() || currentChat != null && currentChat.autotranslation ?
-""", """            %s || currentChat != null && currentChat.autotranslation ? // NEKO:RE41
-""" % WHOLE)
 BAR = J + 'ui/Components/TranslateButton.java'
-x.sub(BAR, """            if (UserConfig.getInstance(currentAccount).isPremium() || chat != null && chat.autotranslation) {
-""", """            if (%s || chat != null && chat.autotranslation) { // NEKO:RE42
-""" % WHOLE)
 x.sub(BAR, """        if (UserConfig.getInstance(currentAccount).isPremium() && detectedLanguageNameAccusative != null) {
 """, """        if (%s && detectedLanguageNameAccusative != null) { // NEKO:RE43
-""" % WHOLE)
-x.sub(BAR, """        menuView.setImageResource(UserConfig.getInstance(currentAccount).isPremium() || chat != null && chat.autotranslation ? R.drawable.msg_mini_customize : R.drawable.msg_close);
-""", """        menuView.setImageResource(%s || chat != null && chat.autotranslation ? R.drawable.msg_mini_customize : R.drawable.msg_close); // NEKO:RE44
 """ % WHOLE)
 LANG = J + 'ui/LanguageSelectActivity.java'
 x.sub(LANG, """                        if (value && !getUserConfig().isPremium()) {

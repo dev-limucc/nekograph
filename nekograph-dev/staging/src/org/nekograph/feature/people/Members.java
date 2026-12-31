@@ -4,6 +4,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.MessageObject;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 
 import java.util.function.BiConsumer;
@@ -17,14 +18,14 @@ public final class Members {
     }
 
     /** done gets the part, or null and what the server said. */
-    public static void load(BaseFragment page, long chat, TLRPC.ChannelParticipantsFilter filter, int offset, BiConsumer<TLRPC.TL_channels_channelParticipants, String> done) {
-        final TLRPC.TL_channels_getParticipants req = new TLRPC.TL_channels_getParticipants();
+    public static void load(BaseFragment page, long chat, TLGen_ChannelParticipantsFilter filter, int offset, BiConsumer<TLGen_channels_ChannelParticipants_channelParticipants, String> done) {
+        final TLMethod_channels_getParticipants req = new TLMethod_channels_getParticipants();
         req.channel = page.getMessagesController().getInputChannel(chat);
         req.filter = filter;
         req.offset = offset;
         req.limit = PART;
         page.getConnectionsManager().sendRequest(req, (answer, error) -> AndroidUtilities.runOnUIThread(() -> {
-            final TLRPC.TL_channels_channelParticipants part = answer instanceof TLRPC.TL_channels_channelParticipants ? (TLRPC.TL_channels_channelParticipants) answer : null;
+            final TLGen_channels_ChannelParticipants_channelParticipants part = answer instanceof TLGen_channels_ChannelParticipants_channelParticipants ? (TLGen_channels_ChannelParticipants_channelParticipants) answer : null;
             if (part != null) {
                 page.getMessagesController().putUsers(part.users, false);
                 page.getMessagesController().putChats(part.chats, false);
@@ -34,13 +35,13 @@ public final class Members {
     }
 
     /** Some kinds the server can pick out itself; the others are sorted out here. */
-    public static TLRPC.ChannelParticipantsFilter filter(int kind) {
+    public static TLGen_ChannelParticipantsFilter filter(int kind) {
         switch (kind) {
-            case PeopleFilter.ADMINS: return new TLRPC.TL_channelParticipantsAdmins();
-            case PeopleFilter.BOTS: return new TLRPC.TL_channelParticipantsBots();
+            case PeopleFilter.ADMINS: return new TLGen_ChannelParticipantsFilter_channelParticipantsAdmins();
+            case PeopleFilter.BOTS: return new TLGen_ChannelParticipantsFilter_channelParticipantsBots();
             case PeopleFilter.CONTACTS:
-            case PeopleFilter.MUTUAL: return new TLRPC.TL_channelParticipantsContacts();
-            default: return new TLRPC.TL_channelParticipantsRecent();
+            case PeopleFilter.MUTUAL: return new TLGen_ChannelParticipantsFilter_channelParticipantsContacts();
+            default: return new TLGen_ChannelParticipantsFilter_channelParticipantsRecent();
         }
     }
 

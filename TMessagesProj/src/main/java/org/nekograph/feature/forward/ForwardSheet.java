@@ -46,6 +46,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -125,7 +126,7 @@ public class ForwardSheet extends ShareAlert {
     private int waiting;
     private boolean anySent;
     private Runnable sentNote;
-    private ArrayList<TLRPC.Dialog> shown;
+    private ArrayList<TLGen_Dialog> shown;
 
     /** In place of the official sheet for messages; with {@link #many} off it is the official one. A copy has no place for the moment a video starts at. */
     public ForwardSheet(Context context, ChatActivity chat, ArrayList<MessageObject> messages, String text, String text2, boolean channel, String link, String link2, boolean full, boolean viewer, boolean story, Integer time, Theme.ResourcesProvider colors) {
@@ -454,7 +455,7 @@ public class ForwardSheet extends ShareAlert {
     }
 
     /** Leaves the chats of the tab and of the category. */
-    public void filter(ArrayList<TLRPC.Dialog> chats) {
+    public void filter(ArrayList<TLGen_Dialog> chats) {
         shown = chats;
         if (confirming) {
             chats.clear();
@@ -469,11 +470,11 @@ public class ForwardSheet extends ShareAlert {
     }
 
     /** A chosen chat that the search has found need not be among the loaded ones. It stands where the official sheet puts it. */
-    private void keepFound(ArrayList<TLRPC.Dialog> chats) {
+    private void keepFound(ArrayList<TLGen_Dialog> chats) {
         final Set<Long> there = new HashSet<>();
-        for (TLRPC.Dialog d : chats) there.add(d.id);
+        for (TLGen_Dialog d : chats) there.add(d.id);
         for (int i = 0; i < selectedDialogs.size(); i++) {
-            final TLRPC.Dialog chosen = selectedDialogs.valueAt(i);
+            final TLGen_Dialog chosen = selectedDialogs.valueAt(i);
             if (!there.contains(chosen.id) && (isList() || !DialogObject.isEncryptedDialog(chosen.id))) chats.add(Math.min(1, chats.size()), chosen);
         }
     }
@@ -481,14 +482,14 @@ public class ForwardSheet extends ShareAlert {
     private boolean isInCategory(MessagesController controller, long chat) {
         if (category == null || category == Categories.ALL) return true;
         if (category != CREATOR && category != ADMIN) return Categories.chats(currentAccount, category).contains(chat);
-        final TLRPC.Chat group = controller.getChat(-chat);
+        final TLGen_Chat group = controller.getChat(-chat);
         return group != null && (category == CREATOR ? group.creator : !group.creator && ChatObject.hasAdminRights(group));
     }
 
     /** The official sheet leaves them out, because its round cells cannot show them. */
-    private void addSecret(MessagesController controller, ArrayList<TLRPC.Dialog> chats) {
+    private void addSecret(MessagesController controller, ArrayList<TLGen_Dialog> chats) {
         final long self = AccountInstance.getInstance(currentAccount).getUserConfig().getClientUserId();
-        for (TLRPC.Dialog d : Locks.shareDialogs(currentAccount)) {
+        for (TLGen_Dialog d : Locks.shareDialogs(currentAccount)) {
             if (!DialogObject.isEncryptedDialog(d.id) || !(controller.getEncryptedChat(DialogObject.getEncryptedChatId(d.id)) instanceof TLRPC.TL_encryptedChat)) continue;
             // behind the story, the saved messages and everything that is pinned or newer
             int at = 0;
@@ -581,10 +582,10 @@ public class ForwardSheet extends ShareAlert {
         showSwitches(true);
     }
 
-    private boolean isFree(TLRPC.Dialog d) {
+    private boolean isFree(TLGen_Dialog d) {
         if (d.id == STORY) return false;
         final MessagesController controller = MessagesController.getInstance(currentAccount);
-        final TLRPC.Chat chat = controller.getChat(-d.id);
+        final TLGen_Chat chat = controller.getChat(-d.id);
         if (DialogObject.isEncryptedDialog(d.id) && (hasPoll != 0 || hasInvoice) || hasPoll > 1 && ChatObject.isChannelAndNotMegaGroup(chat)) return false;
         if (ChatObject.isMonoForum(chat) && ChatObject.canManageMonoForum(currentAccount, chat)) return false;
         return controller.getSendPaidMessagesStars(d.id) <= 0 && !DialogObject.isPremiumBlocked(controller.isUserContactBlocked(d.id));
@@ -592,7 +593,7 @@ public class ForwardSheet extends ShareAlert {
 
     private boolean allSelected() {
         boolean any = false;
-        for (TLRPC.Dialog d : shown) {
+        for (TLGen_Dialog d : shown) {
             if (!isFree(d)) continue;
             if (selectedDialogs.indexOfKey(d.id) < 0) return false;
             any = true;
@@ -603,7 +604,7 @@ public class ForwardSheet extends ShareAlert {
     /** Never the chats where a message costs something or that take none from this account, and none that a tap refuses. A group with topics gets it in "General". */
     private void selectAll() {
         final boolean off = allSelected();
-        for (TLRPC.Dialog d : shown) {
+        for (TLGen_Dialog d : shown) {
             if (off) {
                 selectedDialogs.remove(d.id);
                 selectedDialogTopics.remove(d);
@@ -649,7 +650,7 @@ public class ForwardSheet extends ShareAlert {
         final boolean one = selectedDialogs.size() == 1;
         final List<String> names = new ArrayList<>();
         for (int i = selectedDialogs.size() - 1; i >= 0; i--) {
-            final TLRPC.Dialog d = selectedDialogs.valueAt(i);
+            final TLGen_Dialog d = selectedDialogs.valueAt(i);
             final int why = MessageCopies.denied(currentAccount, messages, d.id);
             if (why == 0) continue;
             if (one) {
@@ -744,7 +745,7 @@ public class ForwardSheet extends ShareAlert {
 
     /** While chats wait for their files it is told when the last of them has got its messages, on the page that is open by then. */
     public void sent(int count, boolean showToast) {
-        final LongSparseArray<TLRPC.Dialog> chats = named();
+        final LongSparseArray<TLGen_Dialog> chats = named();
         final TLRPC.TL_forumTopic topic = chats.size() == 1 ? selectedDialogTopics.get(chats.valueAt(0)) : null;
         if (waiting == 0) onSend(chats, count, topic, showToast);
         else if (showToast) sentNote = () -> {
@@ -755,19 +756,19 @@ public class ForwardSheet extends ShareAlert {
     }
 
     /** The chosen chats; a secret one alone goes by its person. */
-    private LongSparseArray<TLRPC.Dialog> named() {
+    private LongSparseArray<TLGen_Dialog> named() {
         final long chat = selectedDialogs.keyAt(0);
         final TLRPC.EncryptedChat secret = selectedDialogs.size() == 1 && DialogObject.isEncryptedDialog(chat) ? MessagesController.getInstance(currentAccount).getEncryptedChat(DialogObject.getEncryptedChatId(chat)) : null;
         if (secret == null) return selectedDialogs;
-        final TLRPC.Dialog person = new TLRPC.TL_dialog();
+        final TLGen_Dialog person = new TLGen_Dialog_dialog();
         person.id = secret.user_id;
-        final LongSparseArray<TLRPC.Dialog> one = new LongSparseArray<>();
+        final LongSparseArray<TLGen_Dialog> one = new LongSparseArray<>();
         one.put(person.id, person);
         return one;
     }
 
     @Override
-    protected void onSend(LongSparseArray<TLRPC.Dialog> chats, int count, TLRPC.TL_forumTopic topic, boolean showToast) {
+    protected void onSend(LongSparseArray<TLGen_Dialog> chats, int count, TLRPC.TL_forumTopic topic, boolean showToast) {
         if (showToast) tell(toastPage, chats.size(), chats.keyAt(0), count);
     }
 
@@ -777,14 +778,14 @@ public class ForwardSheet extends ShareAlert {
         BulletinFactory.createForwardedBulletin(page.getParentActivity(), page, page.getLayoutContainer(), chats, first, messages, page.getThemedColor(Theme.key_undo_background), page.getThemedColor(Theme.key_undo_infoColor), Bulletin.DURATION_SHORT).show();
     }
 
-    private void showContacts(AccountInstance account, ArrayList<TLRPC.Dialog> chats) {
+    private void showContacts(AccountInstance account, ArrayList<TLGen_Dialog> chats) {
         chats.clear();
         final MessagesController controller = account.getMessagesController();
-        for (TLRPC.TL_contact c : account.getContactsController().contacts) {
+        for (TLGen_Contact c : account.getContactsController().contacts) {
             if (c.user_id == account.getUserConfig().getClientUserId() || !Locks.canForward(account.getCurrentAccount(), c.user_id) || controller.getUser(c.user_id) == null) continue;
-            TLRPC.Dialog d = controller.dialogs_dict.get(c.user_id);
+            TLGen_Dialog d = controller.dialogs_dict.get(c.user_id);
             if (d == null) {
-                d = new TLRPC.TL_dialog();
+                d = new TLGen_Dialog_dialog();
                 d.id = c.user_id;
             }
             chats.add(d);
@@ -844,7 +845,7 @@ public class ForwardSheet extends ShareAlert {
         return cell;
     }
 
-    public boolean bindRow(View row, TLRPC.Dialog dialog) {
+    public boolean bindRow(View row, TLGen_Dialog dialog) {
         if (!(row instanceof DialogCell)) return false;
         if (dialog != null) {
             ((DialogCell) row).setDialog(dialog, DialogsActivity.DIALOGS_TYPE_FORWARD, 0);

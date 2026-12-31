@@ -5,7 +5,7 @@ import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 /** The kinds of chats an option can be limited to. */
 public final class ChatKind {
@@ -23,10 +23,10 @@ public final class ChatKind {
         final MessagesController mc = MessagesController.getInstance(account);
         if (DialogObject.isEncryptedDialog(dialogId)) return USER;
         if (DialogObject.isUserDialog(dialogId)) {
-            final TLRPC.User user = mc.getUser(dialogId);
+            final TLGen_User user = mc.getUser(dialogId);
             return user == null ? 0 : UserObject.isBot(user) ? BOT : USER;
         }
-        final TLRPC.Chat chat = mc.getChat(-dialogId);
+        final TLGen_Chat chat = mc.getChat(-dialogId);
         if (chat == null) return 0;
         return !ChatObject.isChannel(chat) ? GROUP : chat.megagroup ? SUPERGROUP : CHANNEL;
     }

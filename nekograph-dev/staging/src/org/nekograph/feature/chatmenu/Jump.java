@@ -20,6 +20,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
@@ -61,7 +62,7 @@ final class Jump {
     /** A supergroup that was a group before begins in that one, whose messages do not count from 1. */
     private static void firstBefore(ChatActivity chat, long before) {
         final int account = chat.getCurrentAccount();
-        final TLRPC.TL_messages_getHistory history = ServerMessages.all(account, before, 1, 1);
+        final TLMethod_messages_getHistory history = ServerMessages.all(account, before, 1, 1);
         history.add_offset = -1;
         final AlertDialog progress = new AlertDialog(chat.getParentActivity(), AlertDialog.ALERT_TYPE_SPINNER, chat.getResourceProvider());
         final Consumer<List<TLRPC.Message>> go = got -> {

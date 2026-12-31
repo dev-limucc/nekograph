@@ -22,6 +22,7 @@ import org.telegram.messenger.R;
 import org.telegram.tgnet.SerializedData;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.FilterTabsView;
 import org.telegram.ui.Components.ItemOptions;
@@ -126,7 +127,7 @@ public final class TabsTest {
     private static void archive(int account, int folder) {
         final MessagesController mc = MessagesController.getInstance(account);
         for (long id : new long[]{ONE, SIX, GROUP, CHANNEL}) {
-            final TLRPC.Dialog d = mc.dialogs_dict.get(id);
+            final TLGen_Dialog d = mc.dialogs_dict.get(id);
             d.folder_id = folder;
             d.pinned = false;
             d.pinnedNum = 0;
@@ -168,21 +169,21 @@ public final class TabsTest {
         return tab(mc, "f" + WORK);
     }
 
-    private static String ids(List<TLRPC.Dialog> chats) {
+    private static String ids(List<TLGen_Dialog> chats) {
         final List<Long> ids = new ArrayList<>();
-        for (TLRPC.Dialog d : chats) ids.add(d.id);
+        for (TLGen_Dialog d : chats) ids.add(d.id);
         return ids.toString();
     }
 
     /** Two pinned chats of the archive change places in one of its tabs. */
     private static void pins(int account) {
         final MessagesController mc = MessagesController.getInstance(account);
-        final TLRPC.Dialog one = mc.dialogs_dict.get(ONE), six = mc.dialogs_dict.get(SIX);
+        final TLGen_Dialog one = mc.dialogs_dict.get(ONE), six = mc.dialogs_dict.get(SIX);
         one.pinned = six.pinned = true;
         one.pinnedNum = 2;
         six.pinnedNum = 1;
         mc.sortDialogs(null);
-        final ArrayList<TLRPC.Dialog> shown = Tabs.chats(account, tab(mc, "user"), true);
+        final ArrayList<TLGen_Dialog> shown = Tabs.chats(account, tab(mc, "user"), true);
         final String before = ids(mc.getDialogs(1));
         Tabs.pinMoved(account, shown, DialogsActivity.DIALOGS_TYPE_FOLDER1, 1, one, six);
         Check.same("a pinned chat that is moved in a tab of the archive moves in the archive", "[880000001, 880000006, -990003, -990012] [880000006, 880000001, -990003, -990012]", before + " " + ids(mc.getDialogs(1)));
@@ -209,7 +210,7 @@ public final class TabsTest {
         Check.same("an emoji with a sign for its colour is the same", FolderIcons.indexOf("✈"), FolderIcons.indexOf("✈\uFE0F"));
 
         final DialogFilter work = folder(MessagesController.getInstance(account));
-        final TLRPC.TL_dialogFilter server = new TLRPC.TL_dialogFilter();
+        final TLGen_DialogFilter_dialogFilter server = new TLGen_DialogFilter_dialogFilter();
         server.id = WORK;
         server.title = new TLRPC.TL_textWithEntities();
         server.title.text = "Work";
@@ -220,15 +221,15 @@ public final class TabsTest {
         FolderIcons.loaded(account, Collections.singletonList(server));
         Check.same("the icon that a folder has on the server stands on its tab, an unknown one does not", "true false", (TabTitle.icons(account, work)[0] == R.drawable.neko_folder_game) + " " + (plain == R.drawable.neko_folder_game));
 
-        final TLRPC.TL_dialogFilter sent = new TLRPC.TL_dialogFilter();
+        final TLGen_DialogFilter_dialogFilter sent = new TLGen_DialogFilter_dialogFilter();
         sent.id = WORK;
         sent.title = server.title;
         FolderIcons.send(account, sent, false);
         final SerializedData out = new SerializedData();
         sent.serializeToStream(out);
         final SerializedData in = new SerializedData(out.toByteArray());
-        final TLRPC.DialogFilter arrived = TLRPC.DialogFilter.TLdeserialize(in, in.readInt32(true), true);
-        Check.same("a changed folder is sent with its icon", "🎮 true", arrived.emoticon + " " + ((arrived.flags & TLObject.FLAG_25) != 0));
+        final TLGen_DialogFilter arrived = TLGen_DialogFilter.TLdeserialize(in, in.readInt32(true), true);
+        Check.same("a changed folder is sent with its icon", "🎮 true", ((TLGen_DialogFilter_dialogFilter) arrived).emoticon + " " + ((arrived.flags & TLObject.FLAG_25) != 0));
         NekoDb.queue.postRunnable(() -> {
             try (android.database.Cursor c = NekoDb.db().rawQuery("SELECT emoji FROM folder_icon WHERE folder_id=" + WORK, null)) {
                 Check.same("the icon is there after a restart", "🎮", c.moveToNext() ? c.getString(0) : "");

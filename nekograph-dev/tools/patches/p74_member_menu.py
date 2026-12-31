@@ -34,8 +34,8 @@ x.sub(C, a, a.replace('menuItems)', 'nekoItems)').replace('                    d
 ''', 1)
 b = '''                    menuItems[a++] = AvatarPreviewer.MenuItem.SEARCH_MESSAGES;
                 }
-                final TLRPC.UserFull userFull = getMessagesController().getUserFull(user.id);
+                final TLGen_UserFull userFull = getMessagesController().getUserFull(user.id);
 '''
-x.sub(C, b, b.replace('                final TLRPC.UserFull', '                final AvatarPreviewer.MenuItem[] nekoItems = org.nekograph.Hook.memberItems(menuItems, user, currentChat); // NEKO:MM8\n                final TLRPC.UserFull'), 1)
+x.sub(C, b, b.replace('                final TLGen_UserFull', '                final AvatarPreviewer.MenuItem[] nekoItems = org.nekograph.Hook.memberItems(menuItems, user, currentChat); // NEKO:MM8\n                final TLGen_UserFull'), 1)
 x.sub(U + 'AvatarPreviewer.java', '        STORIES("NekoShowStories"', '        MESSAGES("NekoShowMessages", R.string.NekoShowMessages, R.drawable.msg_message),\n        MEDIA("NekoShowMedia", R.string.NekoShowMedia, R.drawable.msg_media), // NEKO:MM10\n        STORIES("NekoShowStories"', 1)
 x.finish()

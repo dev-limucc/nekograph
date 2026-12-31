@@ -15,7 +15,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.NotificationsSettingsActivity.NotificationException;
 
@@ -82,8 +82,8 @@ public final class ExceptionSelection extends RowSelection<NotificationException
         for (NotificationException exception : exceptions) {
             editor.remove("notify2_" + exception.did).remove("custom_" + exception.did);
             MessagesStorage.getInstance(account).setDialogFlags(exception.did, 0);
-            final TLRPC.Dialog dialog = controller.dialogs_dict.get(exception.did);
-            if (dialog != null) dialog.notify_settings = new TLRPC.TL_peerNotifySettings();
+            final TLGen_Dialog dialog = controller.dialogs_dict.get(exception.did);
+            if (dialog != null) dialog.notify_settings = new TLGen_PeerNotifySettings_peerNotifySettings();
         }
         editor.apply();
         for (NotificationException exception : exceptions) NotificationsController.getInstance(account).updateServerNotificationsSettings(exception.did, topic, false);

@@ -2,7 +2,6 @@ package org.nekograph.feature.stats;
 
 import org.nekograph.core.ServerMessages;
 import org.nekograph.core.StoredMessages;
-import org.telegram.tgnet.TLObject;
 
 /** One chat or one topic of it: where this phone has its messages, and how Telegram is asked for them. */
 final class Source {
@@ -29,7 +28,7 @@ final class Source {
     }
 
     /** What was written before a message; 0 starts at the newest. */
-    TLObject before(int message) {
+    org.telegram.tgnet.TLMethod<?> before(int message) {
         return topic == 0 ? ServerMessages.all(account, dialog, message, PAGE) : ServerMessages.ofTopic(account, dialog, topic, message, PAGE);
     }
 }

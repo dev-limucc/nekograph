@@ -17,7 +17,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
@@ -82,7 +82,7 @@ public final class AccountsTest {
                     final String chats = Proof.screen();
                     Proof.that(chats.contains(strip), "above the chats stands that the account is turned off", chats);
                     Proof.that(chats.contains(off) && !chats.contains(getString(R.string.WaitingForNetwork)), "and the title says so instead of waiting for a network", chats);
-                    final TLRPC.TL_user guest = new TLRPC.TL_user();
+                    final TLGen_User_user guest = new TLGen_User_user();
                     guest.id = guest.access_hash = GUEST;
                     guest.first_name = "Guest 51";
                     guest.flags = 1 | 2;

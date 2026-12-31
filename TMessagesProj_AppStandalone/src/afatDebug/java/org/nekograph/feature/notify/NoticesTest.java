@@ -19,7 +19,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_update;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Cells.EditEmojiTextCell;
 import org.telegram.ui.Components.ChatActivityEnterView;
 import org.telegram.ui.LaunchActivity;
@@ -146,7 +146,7 @@ public final class NoticesTest {
 
     /** This person has read what was written to them. */
     private static void read(int account, long person) {
-        final TL_update.TL_updateReadHistoryOutbox update = new TL_update.TL_updateReadHistoryOutbox();
+        final TLGen_Update_updateReadHistoryOutbox update = new TLGen_Update_updateReadHistoryOutbox();
         update.peer = MessagesController.getInstance(account).getPeer(person);
         update.max_id = 1;
         ToastNotice.update(account, update);

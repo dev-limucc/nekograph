@@ -19,7 +19,7 @@ import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.voip.VoIPService;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Components.BulletinFactory;
@@ -179,7 +179,7 @@ public final class LockSettings {
             final long other = LockLists.namesake(account, id);
             if (Locks.isHidden(account, other)) all.add(other);
         }
-        final LongSparseArray<TLRPC.Dialog> loaded = MessagesController.getInstance(account).dialogs_dict;
+        final LongSparseArray<TLGen_Dialog> loaded = MessagesController.getInstance(account).dialogs_dict;
         for (int i = 0; i < loaded.size(); i++) {
             if (all.contains(LockLists.namesake(account, loaded.keyAt(i)))) all.add(loaded.keyAt(i));
         }

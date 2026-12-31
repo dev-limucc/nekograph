@@ -19,8 +19,8 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.Vector;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 
 import java.util.ArrayList;
@@ -139,28 +139,28 @@ final class BotLists {
         }
     }
 
-    private static void ask(int account, Progress progress, List<Long> people, int from, List<TLRPC.User> found) {
+    private static void ask(int account, Progress progress, List<Long> people, int from, List<TLGen_User> found) {
         if (progress.stopped) return;
         if (from >= people.size()) {
             store(account, progress, found);
             return;
         }
         progress.say(getString(R.string.Loading), from, people.size());
-        final TLRPC.TL_users_getUsers request = new TLRPC.TL_users_getUsers();
+        final TLMethod_users_getUsers request = new TLMethod_users_getUsers();
         for (long id : people.subList(from, Math.min(people.size(), from + PACK))) {
-            final TLRPC.TL_inputUser person = new TLRPC.TL_inputUser();
+            final TLGen_InputUser_inputUser person = new TLGen_InputUser_inputUser();
             person.user_id = id;
             request.id.add(person);
         }
         ConnectionsManager.getInstance(account).sendRequest(request, (answer, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (answer instanceof Vector) {
-                for (Object person : ((Vector<?>) answer).objects) if (person instanceof TLRPC.User && !(person instanceof TLRPC.TL_userEmpty)) found.add((TLRPC.User) person);
+                for (Object person : ((Vector<?>) answer).objects) if (person instanceof TLGen_User && !(person instanceof TLGen_User_userEmpty)) found.add((TLGen_User) person);
             }
             ask(account, progress, people, from + PACK, found);
         }));
     }
 
-    private static void store(int account, Progress progress, List<TLRPC.User> people) {
+    private static void store(int account, Progress progress, List<TLGen_User> people) {
         final MessagesStorage storage = MessagesStorage.getInstance(account);
         final int now = ConnectionsManager.getInstance(account).getCurrentTime();
         storage.getStorageQueue().postRunnable(() -> {
@@ -176,13 +176,13 @@ final class BotLists {
         });
     }
 
-    private static int addChats(MessagesStorage storage, List<TLRPC.User> people, int now) {
+    private static int addChats(MessagesStorage storage, List<TLGen_User> people, int now) {
         final SQLiteDatabase database = storage.getDatabase();
         if (database == null) return 0;
         int added = 0;
         try {
             database.beginTransaction();
-            for (TLRPC.User person : people) {
+            for (TLGen_User person : people) {
                 database.executeFast("INSERT OR IGNORE INTO dialogs(did, date, unread_count, last_mid, inbox_max, outbox_max, last_mid_i, unread_count_i, pts, date_i, pinned, flags, folder_id, unread_reactions, ttl_period, unread_poll_votes) "
                         + "VALUES(" + person.id + ", " + now + ", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)").stepThis().dispose();
                 added += database.executeInt("SELECT changes()");

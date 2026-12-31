@@ -16,6 +16,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Components.FilterTabsView;
 
 import java.util.ArrayList;
@@ -37,8 +38,8 @@ public final class TabCounters implements NotificationCenter.NotificationCenterD
         long id;
         int folder, unread, mentions;
         boolean mark, muted;
-        TLRPC.User user;
-        TLRPC.Chat chat;
+        TLGen_User user;
+        TLGen_Chat chat;
     }
 
     private static final TabCounters[] accounts = new TabCounters[UserConfig.MAX_ACCOUNT_COUNT];
@@ -184,18 +185,18 @@ public final class TabCounters implements NotificationCenter.NotificationCenterD
             for (TLRPC.EncryptedChat e : list) secretUsers.put(DialogObject.makeEncryptedDialogId(e.id), e.user_id);
             for (long id : more) if (!users.contains(id)) users.add(id);
         }
-        final Map<Long, TLRPC.User> userById = new HashMap<>();
+        final Map<Long, TLGen_User> userById = new HashMap<>();
         if (!users.isEmpty()) {
-            final ArrayList<TLRPC.User> list = new ArrayList<>();
+            final ArrayList<TLGen_User> list = new ArrayList<>();
             storage.getUsersInternal(new ArrayList<>(users), list);
-            for (TLRPC.User u : list) userById.put(u.id, u);
+            for (TLGen_User u : list) userById.put(u.id, u);
         }
         final Map<Long, Integer> topics = new HashMap<>();
         if (!chats.isEmpty()) {
-            final ArrayList<TLRPC.Chat> list = new ArrayList<>();
+            final ArrayList<TLGen_Chat> list = new ArrayList<>();
             storage.getChatsInternal(TextUtils.join(",", chats), list);
             boolean forums = false;
-            for (TLRPC.Chat chat : list) {
+            for (TLGen_Chat chat : list) {
                 rows.get(-chat.id).chat = chat;
                 forums |= ChatObject.isForum(chat);
             }

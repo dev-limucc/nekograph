@@ -23,7 +23,7 @@ import org.telegram.messenger.MessagesController.DialogFilter;
 import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
@@ -194,14 +194,14 @@ public final class ListRestTest {
 
     /** The switch goes through the accounts that are logged in, so this one gets an owner, in memory only. The list lies below the settings then. */
     private static void cleared(int account) {
-        final TLRPC.User me = new TLRPC.TL_user();
+        final TLGen_User me = new TLGen_User_user();
         me.id = 880_000_199L;
         me.first_name = "Me";
         me.self = true;
         UserConfig.getInstance(account).setCurrentUser(me);
         final MessageObject last = MessagesController.getInstance(account).dialogMessage.get(PERSON).get(0);
         MessagesController.getInstance(account).dialogMessage.put(CHANNEL, null); // a chat without a message
-        last.messageOwner.action = new TLRPC.TL_messageActionHistoryClear();
+        last.messageOwner.action = new TLGen_MessageAction_messageActionHistoryClear();
         final BaseFragment list = page();
         Proof.show(new NekoSettingsActivity());
         final boolean shown = list.getFragmentView() != null;
@@ -216,7 +216,7 @@ public final class ListRestTest {
     private static void rows(Proof proof, int account) {
         final MessagesController mc = MessagesController.getInstance(account);
         final int size = ListLook.avatarSize.get(), most = mc.config.maxPinnedDialogsCountDefault.get();
-        final TLRPC.Dialog[] pinned = new TLRPC.Dialog[most];
+        final TLGen_Dialog[] pinned = new TLGen_Dialog[most];
         proof.then(0, () -> {
                     final StringBuilder touched = new StringBuilder();
                     for (int now : new int[]{72, 52, 20, 0}) {
@@ -230,7 +230,7 @@ public final class ListRestTest {
                 .then(1000, () -> {
                     int n = 0;
                     for (int i = mc.getAllDialogs().size() - 1; n < most; i--) {
-                        final TLRPC.Dialog d = mc.getAllDialogs().get(i);
+                        final TLGen_Dialog d = mc.getAllDialogs().get(i);
                         if (d.id == PERSON) continue;
                         d.pinned = true;
                         d.pinnedNum = most - n;
@@ -245,7 +245,7 @@ public final class ListRestTest {
                     Check.same("a hidden chat counts among the pinned ones: the server would refuse one more", "true false", (page().getVisibleDialog() instanceof LimitReachedBottomSheet) + " " + mc.dialogs_dict.get(PERSON).pinned);
                     if (page().getVisibleDialog() != null) page().getVisibleDialog().dismiss();
                     ManyLocksTest.guard(account, pinned[0].id, true, false);
-                    for (TLRPC.Dialog d : pinned) {
+                    for (TLGen_Dialog d : pinned) {
                         d.pinned = false;
                         d.pinnedNum = 0;
                     }

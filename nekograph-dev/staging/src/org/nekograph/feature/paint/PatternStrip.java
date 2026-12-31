@@ -19,8 +19,7 @@ import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.PatternCell;
 import org.telegram.ui.Components.RecyclerListView;
@@ -40,9 +39,9 @@ final class PatternStrip extends RecyclerListView implements NotificationCenter.
 
     private final int account;
     private final Gradient gradient;
-    private final List<TLRPC.TL_wallPaper> patterns = new ArrayList<>();
+    private final List<TLGen_WallPaper_wallPaper> patterns = new ArrayList<>();
     /** The tapped one; it is the gradient's as soon as its picture is there. */
-    private TLRPC.TL_wallPaper wanted;
+    private TLGen_WallPaper_wallPaper wanted;
 
     PatternStrip(Context context, Theme.ResourcesProvider colors, int account, Gradient gradient, Runnable changed) {
         super(context, colors);
@@ -65,7 +64,7 @@ final class PatternStrip extends RecyclerListView implements NotificationCenter.
         setOnItemClickListener((view, position) -> choose(patterns.get(position), changed));
     }
 
-    private void choose(TLRPC.TL_wallPaper pattern, Runnable changed) {
+    private void choose(TLGen_WallPaper_wallPaper pattern, Runnable changed) {
         wanted = pattern;
         showChosen();
         WallpaperMaskLoader.load(account, pattern, holder -> {
@@ -112,31 +111,31 @@ final class PatternStrip extends RecyclerListView implements NotificationCenter.
     @Override
     @SuppressWarnings("unchecked")
     public void didReceivedNotification(int id, int unused, Object... args) {
-        final ArrayList<TLRPC.WallPaper> kept = (ArrayList<TLRPC.WallPaper>) args[0];
+        final ArrayList<TLGen_WallPaper> kept = (ArrayList<TLGen_WallPaper>) args[0];
         show(kept);
-        final TL_account.getWallPapers request = new TL_account.getWallPapers();
-        for (TLRPC.WallPaper paper : kept) {
-            if (paper instanceof TLRPC.TL_wallPaper) request.hash = MediaDataController.calcHash(request.hash, paper.id);
+        final TLMethod_account_getWallPapers request = new TLMethod_account_getWallPapers();
+        for (TLGen_WallPaper paper : kept) {
+            if (paper instanceof TLGen_WallPaper_wallPaper) request.hash = MediaDataController.calcHash(request.hash, paper.id);
         }
         ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (!(response instanceof TL_account.TL_wallPapers)) return;
-            final ArrayList<TLRPC.WallPaper> fresh = ((TL_account.TL_wallPapers) response).wallpapers;
+            if (!(response instanceof TLGen_account_WallPapers_wallPapers)) return;
+            final ArrayList<TLGen_WallPaper> fresh = ((TLGen_account_WallPapers_wallPapers) response).wallpapers;
             MessagesStorage.getInstance(account).putWallpapers(fresh, 1);
             show(fresh);
         }));
     }
 
-    private void show(List<TLRPC.WallPaper> papers) {
+    private void show(List<TLGen_WallPaper> papers) {
         final Set<Long> pictures = new HashSet<>();
         patterns.clear();
-        for (TLRPC.WallPaper paper : papers) {
-            if (paper instanceof TLRPC.TL_wallPaper && paper.pattern && paper.document != null && pictures.add(paper.document.id)) patterns.add((TLRPC.TL_wallPaper) paper);
+        for (TLGen_WallPaper paper : papers) {
+            if (paper instanceof TLGen_WallPaper_wallPaper && paper.pattern && paper.document != null && pictures.add(paper.document.id)) patterns.add((TLGen_WallPaper_wallPaper) paper);
         }
         getAdapter().notifyDataSetChanged();
     }
 
     @Override
-    public TLRPC.TL_wallPaper getSelectedPattern() {
+    public TLGen_WallPaper_wallPaper getSelectedPattern() {
         return wanted;
     }
 

@@ -1,7 +1,7 @@
 package org.nekograph.feature.lock;
 
 import org.telegram.messenger.ContactsController;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -46,7 +46,7 @@ public final class PhoneBook {
 
     /** 0 for a number that is no user. */
     public static long id(Object contact) {
-        final TLRPC.User user = contact instanceof ContactsController.Contact ? ((ContactsController.Contact) contact).user : (TLRPC.User) contact;
+        final TLGen_User user = contact instanceof ContactsController.Contact ? ((ContactsController.Contact) contact).user : (TLGen_User) contact;
         return user == null ? 0 : user.id;
     }
 }

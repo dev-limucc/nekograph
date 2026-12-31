@@ -10,6 +10,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 /**
  * Logs an account in by QR code: asks Telegram for a short-lived token, shows it as tg://login?token=..., and waits until
@@ -19,7 +20,7 @@ public class QrLoginSession {
 
     public interface Listener {
         void onLink(String link);
-        void onAuthorized(TLRPC.TL_auth_authorization authorization);
+        void onAuthorized(TLGen_auth_Authorization_authorization authorization);
         void onPasswordNeeded();
         void onError(String text);
     }
@@ -74,7 +75,7 @@ public class QrLoginSession {
         if (finished) {
             return;
         }
-        final TLRPC.TL_auth_exportLoginToken req = new TLRPC.TL_auth_exportLoginToken();
+        final TLMethod_auth_exportLoginToken req = new TLMethod_auth_exportLoginToken();
         req.api_id = BuildVars.APP_ID;
         req.api_hash = BuildVars.APP_HASH;
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -86,7 +87,7 @@ public class QrLoginSession {
         send(req);
     }
 
-    private void send(TLObject req) {
+    private void send(org.telegram.tgnet.TLMethod<?> req) {
         AndroidUtilities.cancelRunOnUIThread(refresh);
         cancelRequest();
         final int[] id = new int[1];
@@ -100,23 +101,23 @@ public class QrLoginSession {
     }
 
     private void handle(TLObject response, TLRPC.TL_error error) {
-        if (response instanceof TLRPC.TL_auth_loginToken) {
-            final TLRPC.TL_auth_loginToken token = (TLRPC.TL_auth_loginToken) response;
+        if (response instanceof TLGen_auth_LoginToken_loginToken) {
+            final TLGen_auth_LoginToken_loginToken token = (TLGen_auth_LoginToken_loginToken) response;
             listener.onLink("tg://login?token=" + Base64.encodeToString(token.token, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING));
             final long left = token.expires - ConnectionsManager.getInstance(account).getCurrentTime();
             AndroidUtilities.runOnUIThread(refresh, Math.max(3, Math.min(left, 60)) * 1000L);
-        } else if (response instanceof TLRPC.TL_auth_loginTokenMigrateTo) {
+        } else if (response instanceof TLGen_auth_LoginToken_loginTokenMigrateTo) {
             // the account lives in another data centre: move there, then exchange the token
-            final TLRPC.TL_auth_loginTokenMigrateTo migrate = (TLRPC.TL_auth_loginTokenMigrateTo) response;
+            final TLGen_auth_LoginToken_loginTokenMigrateTo migrate = (TLGen_auth_LoginToken_loginTokenMigrateTo) response;
             ConnectionsManager.getInstance(account).setDefaultDatacenterId(migrate.dc_id);
-            final TLRPC.TL_auth_importLoginToken req = new TLRPC.TL_auth_importLoginToken();
+            final TLMethod_auth_importLoginToken req = new TLMethod_auth_importLoginToken();
             req.token = migrate.token;
             send(req);
-        } else if (response instanceof TLRPC.TL_auth_loginTokenSuccess) {
-            final TLRPC.auth_Authorization authorization = ((TLRPC.TL_auth_loginTokenSuccess) response).authorization;
+        } else if (response instanceof TLGen_auth_LoginToken_loginTokenSuccess) {
+            final TLGen_auth_Authorization authorization = ((TLGen_auth_LoginToken_loginTokenSuccess) response).authorization;
             stop();
-            if (authorization instanceof TLRPC.TL_auth_authorization) {
-                listener.onAuthorized((TLRPC.TL_auth_authorization) authorization);
+            if (authorization instanceof TLGen_auth_Authorization_authorization) {
+                listener.onAuthorized((TLGen_auth_Authorization_authorization) authorization);
             } else {
                 listener.onError("SIGN_UP_REQUIRED");
             }

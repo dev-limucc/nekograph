@@ -9,6 +9,7 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.BulletinFactory;
@@ -35,7 +36,7 @@ final class DeleteMine {
     }
 
     static boolean fits(ChatActivity chat) {
-        final TLRPC.Chat group = chat.getCurrentChat();
+        final TLGen_Chat group = chat.getCurrentChat();
         return group != null && !ChatObject.isChannelAndNotMegaGroup(group);
     }
 
@@ -44,7 +45,7 @@ final class DeleteMine {
     }
 
     private void start() {
-        final TLRPC.Chat group = chat.getCurrentChat();
+        final TLGen_Chat group = chat.getCurrentChat();
         final long before = chat.getMergeDialogId();
         if (before == 0 && ChatObject.isChannel(group) && ChatObject.canUserDoAdminAction(group, ChatObject.ACTION_DELETE_MESSAGES)) {
             account.getMessagesController().deleteUserChannelHistory(group, account.getUserConfig().getCurrentUser(), null, 0);
@@ -61,19 +62,19 @@ final class DeleteMine {
     /** Asks for the page of my messages older than the given one. */
     private void next(int before) {
         final long dialog = parts.element();
-        final TLRPC.TL_messages_search search = new TLRPC.TL_messages_search();
+        final TLMethod_messages_search search = new TLMethod_messages_search();
         search.peer = account.getMessagesController().getInputPeer(dialog);
-        search.from_id = new TLRPC.TL_inputPeerSelf();
+        search.from_id = new TLGen_InputPeer_inputPeerSelf();
         search.q = "";
-        search.filter = new TLRPC.TL_inputMessagesFilterEmpty();
+        search.filter = new TLGen_MessagesFilter_inputMessagesFilterEmpty();
         search.offset_id = before;
         search.limit = PAGE;
         account.getConnectionsManager().sendRequest(search, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (stopped) return;
             final ArrayList<Integer> ids = new ArrayList<>();
             int oldest = 0;
-            if (response instanceof TLRPC.messages_Messages) {
-                for (TLRPC.Message m : ((TLRPC.messages_Messages) response).messages) {
+            if (response instanceof TLGen_messages_Messages) {
+                for (TLRPC.Message m : ((TLGen_messages_Messages) response).messages) {
                     oldest = m.id;
                     // the note that I joined may not be deleted: with it among them the server refuses them all
                     if (m.out && !(m instanceof TLRPC.TL_messageService)) ids.add(m.id);

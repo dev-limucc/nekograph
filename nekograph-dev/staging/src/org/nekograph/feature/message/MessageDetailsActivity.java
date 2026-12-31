@@ -24,6 +24,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_keyboard;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Cells.TextDetailSettingsCell;
@@ -134,7 +135,7 @@ public final class MessageDetailsActivity extends ListPage {
         file();
         if (!m.restriction_reason.isEmpty()) {
             final List<String> reasons = new ArrayList<>();
-            for (TLRPC.RestrictionReason r : m.restriction_reason) reasons.add(r.reason + " - " + r.platform);
+            for (TLGen_RestrictionReason r : m.restriction_reason) reasons.add(r.reason + " - " + r.platform);
             add(R.string.NekoDetailRestriction, TextUtils.join("\n", reasons));
         }
         if (m.forwards > 0) add(R.string.NekoDetailForwards, String.valueOf(m.forwards));
@@ -149,7 +150,7 @@ public final class MessageDetailsActivity extends ListPage {
     private void language(CharSequence text) {
         final Row last = last();
         if (!TextUtils.isEmpty(text)) LanguageDetector.detectLanguage(text.toString(), code -> {
-            final String name = TranslateAlert2.appLanguageNameCapital(code);
+            final String name = TranslateAlert2.languageNameCapital(code);
             if (name != null) insert(last, R.string.Language, name);
         }, null);
     }

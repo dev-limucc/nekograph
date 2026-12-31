@@ -16,6 +16,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ChatActivity;
@@ -101,7 +102,7 @@ public final class ChatMenu {
     }
 
     private static boolean fits(ChatActivity chat, String key) {
-        final TLRPC.Chat group = chat.getCurrentChat();
+        final TLGen_Chat group = chat.getCurrentChat();
         final boolean secret = chat.getCurrentEncryptedChat() != null;
         switch (key) {
             case "proxy":
@@ -127,7 +128,7 @@ public final class ChatMenu {
 
     /** Whether {@link #OTHERS} are meant and this message is one of theirs; with the one that opened a topic the topic would go. */
     public static boolean clears(TLRPC.Message message, long from) {
-        return from == OTHERS && !message.out && !(message.action instanceof TLRPC.TL_messageActionTopicCreate);
+        return from == OTHERS && !message.out && !(message.action instanceof TLGen_MessageAction_messageActionTopicCreate);
     }
 
     static boolean isOurs(int id) {

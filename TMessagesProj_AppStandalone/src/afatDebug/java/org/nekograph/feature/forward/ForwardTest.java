@@ -45,6 +45,7 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.NativeByteBuffer;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -159,7 +160,7 @@ public final class ForwardTest {
         copies.send(account, Collections.singletonList(photo), LIVE);
 
         final TLRPC.TL_message card = message(account, FIRST, 78, new TLRPC.TL_messageMediaWebPage());
-        card.media.webpage = new TLRPC.TL_webPageEmpty();
+        card.media.webpage = new TLGen_WebPage_webPageEmpty();
         card.message = "Read this";
         final TLRPC.TL_messageEntityTextUrl under = new TLRPC.TL_messageEntityTextUrl();
         under.offset = 5;
@@ -209,7 +210,7 @@ public final class ForwardTest {
         for (long chat : new long[]{GROUP, CHANNEL, ROBOT, FIRST, DialogObject.makeEncryptedDialogId(5)}) can.append(PollCopy.can(account, open, chat)).append(' ');
         Check.same("a poll is made anew in groups, channels and with bots; not for a person, in a secret chat or with pictures, and no list without Premium", "true true true false false false false",
                 can + "" + PollCopy.can(account, pictures, GROUP) + " " + PollCopy.can(account, new TLRPC.TL_messageMediaToDo(), GROUP));
-        final TLRPC.TL_pollAnswerVoters votes = new TLRPC.TL_pollAnswerVoters();
+        final TLGen_PollAnswerVoters_pollAnswerVoters votes = new TLGen_PollAnswerVoters_pollAnswerVoters();
         votes.correct = true;
         votes.option = known.poll.answers.get(1).option;
         known.results.results.add(votes);
@@ -219,7 +220,7 @@ public final class ForwardTest {
         final TLRPC.TL_messageMediaDice dice = new TLRPC.TL_messageMediaDice();
         dice.emoticon = DICE;
         dice.value = 4;
-        final TLRPC.Chat closed = MessagesController.getInstance(account).getChat(-CLOSED), group = MessagesController.getInstance(account).getChat(-GROUP);
+        final TLGen_Chat closed = MessagesController.getInstance(account).getChat(-CLOSED), group = MessagesController.getInstance(account).getChat(-GROUP);
         closed.noforwards = group.creator = true;
         MessageCopies.of(true, false, true, 0, 0, null, 0, 0).send(account, Arrays.asList(new MessageObject(account, message(account, CLOSED, 72, open), false, false), new MessageObject(account, message(account, CLOSED, 73, dice), false, false)), GROUP);
         return new Proof("polls")
@@ -235,8 +236,8 @@ public final class ForwardTest {
 
     private static TLRPC.TL_messageMediaPoll poll(boolean quiz) {
         final TLRPC.TL_messageMediaPoll media = new TLRPC.TL_messageMediaPoll();
-        media.results = new TLRPC.TL_pollResults();
-        media.poll = new TLRPC.TL_poll();
+        media.results = new TLGen_PollResults_pollResults();
+        media.poll = new TLGen_Poll_poll();
         media.poll.id = 5;
         media.poll.quiz = quiz;
         media.poll.public_voters = true;
@@ -353,7 +354,7 @@ public final class ForwardTest {
     /** A person with one message whom only the storage knows. */
     private static void store(int account, long person) {
         final MessagesStorage storage = MessagesStorage.getInstance(account);
-        final TLRPC.TL_messages_messages last = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages last = new TLGen_messages_Messages_messages();
         final TLRPC.TL_message m = message(account, person, 1, new TLRPC.TL_messageMediaEmpty());
         m.date = 1766000000;
         m.message = "Long ago";
@@ -370,8 +371,8 @@ public final class ForwardTest {
         });
     }
 
-    private static TLRPC.User person(long id) {
-        final TLRPC.TL_user user = new TLRPC.TL_user();
+    private static TLGen_User person(long id) {
+        final TLGen_User_user user = new TLGen_User_user();
         user.id = user.access_hash = id;
         user.first_name = "Late";
         user.flags = 1 | 2;
@@ -381,7 +382,7 @@ public final class ForwardTest {
     /** The chats that are chosen in the sheet. */
     @SuppressWarnings("unchecked")
     private static TreeSet<Long> chosen() throws Exception {
-        final LongSparseArray<TLRPC.Dialog> all = (LongSparseArray<TLRPC.Dialog>) SaveTest.field(sheet(), "selectedDialogs");
+        final LongSparseArray<TLGen_Dialog> all = (LongSparseArray<TLGen_Dialog>) SaveTest.field(sheet(), "selectedDialogs");
         final TreeSet<Long> ids = new TreeSet<>();
         for (int i = 0; i < all.size(); i++) ids.add(all.keyAt(i));
         return ids;
@@ -390,11 +391,11 @@ public final class ForwardTest {
     /** Chooses a chat that is not in the list, as the search does. */
     @SuppressWarnings("unchecked")
     private static void tick(long person) throws Exception {
-        final TLRPC.TL_dialog d = new TLRPC.TL_dialog();
+        final TLGen_Dialog_dialog d = new TLGen_Dialog_dialog();
         d.id = person;
-        d.peer = new TLRPC.TL_peerUser();
+        d.peer = new TLGen_Peer_peerUser();
         d.peer.user_id = person;
-        ((LongSparseArray<TLRPC.Dialog>) SaveTest.field(sheet(), "selectedDialogs")).put(person, d);
+        ((LongSparseArray<TLGen_Dialog>) SaveTest.field(sheet(), "selectedDialogs")).put(person, d);
     }
 
     /** Planned for tomorrow and then every week, with a comment. */
@@ -405,7 +406,7 @@ public final class ForwardTest {
                 .then(900, () -> {
                     final List<?> dialogs = (List<?>) SaveTest.field(sheet(), "shown");
                     int at = 0;
-                    while (((TLRPC.Dialog) dialogs.get(at)).id != OTHER) at++;
+                    while (((TLGen_Dialog) dialogs.get(at)).id != OTHER) at++;
                     // the first row is the place under the title
                     ((RecyclerListView) SaveTest.field(sheet(), "gridView")).getOnItemClickListener().onItemClick(null, at + 1);
                     ((EditTextEmoji) SaveTest.field(sheet(), "commentTextView")).setText("Every week");
@@ -430,16 +431,16 @@ public final class ForwardTest {
     @SuppressWarnings("unchecked")
     private static void intoSecret() throws Exception {
         final ForwardSheet sheet = sheet();
-        final LongSparseArray<TLRPC.Dialog> chosen = (LongSparseArray<TLRPC.Dialog>) SaveTest.field(sheet, "selectedDialogs");
+        final LongSparseArray<TLGen_Dialog> chosen = (LongSparseArray<TLGen_Dialog>) SaveTest.field(sheet, "selectedDialogs");
         final ActionBarPopupWindow.ActionBarPopupWindowLayout menu = new ActionBarPopupWindow.ActionBarPopupWindowLayout(LaunchActivity.instance);
         final ArrayList<MessageObject> messages = new ArrayList<>(Collections.singletonList(cell().getMessageObject()));
         Proof.put(sheet, "captioned", false);
         Proof.put(sheet, "grouped", false);
         Proof.put(sheet, "noPreview", false);
-        chosen.put(OTHER, new TLRPC.TL_dialog());
+        chosen.put(OTHER, new TLGen_Dialog_dialog());
         sheet.addSchedule(menu, () -> {});
         final String usual = menu.getItemsCount() + " " + sheet.canSendCopies(messages);
-        chosen.put(DialogObject.makeEncryptedDialogId(5), new TLRPC.TL_dialog());
+        chosen.put(DialogObject.makeEncryptedDialogId(5), new TLGen_Dialog_dialog());
         sheet.addSchedule(menu, () -> {});
         Check.same("nothing is planned when a secret chat is among the chosen ones, and without captions it gets copies", "1 false, 1 true", usual + ", " + menu.getItemsCount() + " " + sheet.canSendCopies(messages));
         chosen.clear();
@@ -477,10 +478,10 @@ public final class ForwardTest {
 
     /** What Telegram is asked to forward, and how. */
     private static void asked(int account, String claim, boolean silent, int date, int repeat) throws Exception {
-        final Map.Entry<Integer, TLRPC.TL_messages_forwardMessages> waits = Proof.asked(account, TLRPC.TL_messages_forwardMessages.class);
-        final TLRPC.TL_messages_forwardMessages now = waits == null ? new TLRPC.TL_messages_forwardMessages() : waits.getValue();
+        final Map.Entry<Integer, TLMethod_messages_forwardMessages> waits = Proof.asked(account, TLMethod_messages_forwardMessages.class);
+        final TLMethod_messages_forwardMessages now = waits == null ? new TLMethod_messages_forwardMessages() : waits.getValue();
         Check.same(claim, "silent " + silent + ", " + date + ", " + repeat, "silent " + now.silent + ", " + now.schedule_date + ", " + now.schedule_repeat_period);
-        Proof.forget(account, TLRPC.TL_messages_forwardMessages.class);
+        Proof.forget(account, TLMethod_messages_forwardMessages.class);
     }
 
     /** What the special forward and "Repeat" ask of a chat, and what is written while a chat is chosen for a contact. */
@@ -491,7 +492,7 @@ public final class ForwardTest {
         Proof.that(Protection.all(new SpecialForwardPage(Collections.singletonList(refused)).pageMessages()), "what the server does not forward is still known as such in the special forward, so that its file is sent anew", "it would go as the server has it");
         final List<MessageObject> one = Collections.singletonList(cell().getMessageObject());
         final int before = waiting(account, FIRST).size();
-        final TLRPC.Chat group = MessagesController.getInstance(account).getChat(-GROUP);
+        final TLGen_Chat group = MessagesController.getInstance(account).getChat(-GROUP);
         final ChatActivity direct = new ChatActivity(new Bundle()) {
             @Override
             public long getDialogId() {
@@ -520,7 +521,7 @@ public final class ForwardTest {
                     chat.getChatActivityEnterView().setSlowModeTimer(0);
                     final List<TLRPC.Message> sent = waiting(account, GROUP);
                     Check.same("among the messages to a channel Repeat names the person whose talk is open", OTHER, sent.isEmpty() ? "nothing is sent" : DialogObject.getPeerDialogId(sent.get(0).saved_peer_id));
-                    final TLRPC.User other = MessagesController.getInstance(account).getUser(OTHER);
+                    final TLGen_User other = MessagesController.getInstance(account).getUser(OTHER);
                     // Telegram sends nobody without a number
                     other.phone = "12025550123";
                     PeopleActions.share(chat, new ArrayList<>(Collections.singletonList(other)), () -> {});
@@ -611,7 +612,7 @@ public final class ForwardTest {
     /** Two people belong to a community whose chats share one row, or no longer. */
     private static void town(int account, boolean together) {
         final MessagesController controller = MessagesController.getInstance(account);
-        final TLRPC.TL_community town = new TLRPC.TL_community();
+        final TLGen_Chat_community town = new TLGen_Chat_community();
         town.id = TOWN;
         town.title = "Town";
         town.photo = new TLRPC.TL_chatPhotoEmpty();
@@ -666,7 +667,7 @@ public final class ForwardTest {
     public static String sheet(int account) {
         final MessagesController controller = MessagesController.getInstance(account);
         final MessagesController.DialogFilter work = controller.dialogFiltersById.get(WORK);
-        final TLRPC.Chat helped = controller.getChat(-GROUP);
+        final TLGen_Chat helped = controller.getChat(-GROUP);
         final TabLook look = TabLook.FORWARD;
         final String all = getString(R.string.FilterAllChats) + ", ", people = getString(R.string.Contacts), creator = getString(R.string.NekoFwdCreator), admin = getString(R.string.NekoFwdAdmin);
         final int[] width = new int[1];
@@ -780,7 +781,7 @@ public final class ForwardTest {
 
     private static TreeSet<Long> of(List<?> dialogs) {
         final TreeSet<Long> ids = new TreeSet<>();
-        for (Object d : dialogs) ids.add(((TLRPC.Dialog) d).id);
+        for (Object d : dialogs) ids.add(((TLGen_Dialog) d).id);
         return ids;
     }
 
@@ -788,10 +789,10 @@ public final class ForwardTest {
         return new TreeSet<>(chats);
     }
 
-    private static TreeSet<Long> chats(int account, Predicate<TLRPC.Chat> which) {
+    private static TreeSet<Long> chats(int account, Predicate<TLGen_Chat> which) {
         final TreeSet<Long> ids = new TreeSet<>();
-        for (TLRPC.Dialog d : MessagesController.getInstance(account).getAllDialogs()) {
-            final TLRPC.Chat chat = MessagesController.getInstance(account).getChat(-d.id);
+        for (TLGen_Dialog d : MessagesController.getInstance(account).getAllDialogs()) {
+            final TLGen_Chat chat = MessagesController.getInstance(account).getChat(-d.id);
             if (chat != null && which.test(chat)) ids.add(d.id);
         }
         return ids;
@@ -930,12 +931,12 @@ public final class ForwardTest {
                     ((View) SaveTest.field(chat.chatAttachAlert, "writeButton")).performClick();
                 })
                 .then(900, () -> {
-                    final Map.Entry<Integer, TLRPC.TL_messages_uploadMedia> asked = Proof.asked(account, TLRPC.TL_messages_uploadMedia.class);
+                    final Map.Entry<Integer, TLMethod_messages_uploadMedia> asked = Proof.asked(account, TLMethod_messages_uploadMedia.class);
                     final TLRPC.InputMedia media = asked == null ? null : asked.getValue().media;
                     Check.same("Telegram is asked to fetch it as a photo, and the sheet waits for that", "https://example.com/made_up.jpg, open true",
                             (media instanceof TLRPC.TL_inputMediaPhotoExternal ? ((TLRPC.TL_inputMediaPhotoExternal) media).url : media) + ", open " + chat.chatAttachAlert.isShowing());
                     Proof.tap(getString(R.string.Cancel));
-                    Proof.forget(account, TLRPC.TL_messages_uploadMedia.class);
+                    Proof.forget(account, TLMethod_messages_uploadMedia.class);
                     chat.chatAttachAlert.dismiss(true);
                     SharedConfig.inappCamera = camera;
                 })

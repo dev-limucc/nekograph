@@ -11,6 +11,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.LaunchActivity;
 
 import java.lang.reflect.Constructor;
@@ -78,7 +79,7 @@ public final class TimelineTest {
                     int last = Integer.MAX_VALUE;
                     boolean ordered = true;
                     for (MessageObject m : Proof.chat().messages) {
-                        if (m.contentType != 0) continue;
+                        if (m.contentType != ChatItemType.MESSAGE) continue;
                         ordered &= m.messageOwner.date <= last;
                         last = m.messageOwner.date;
                     }
@@ -97,7 +98,7 @@ public final class TimelineTest {
 
     private static List<String> posts() {
         final List<String> all = new ArrayList<>();
-        for (MessageObject m : Proof.chat().messages) if (m.contentType == 0) all.add(m.getDialogId() + "/" + m.messageOwner.date);
+        for (MessageObject m : Proof.chat().messages) if (m.contentType == ChatItemType.MESSAGE) all.add(m.getDialogId() + "/" + m.messageOwner.date);
         return all;
     }
 
@@ -117,7 +118,7 @@ public final class TimelineTest {
 
     private static Set<Long> channels() {
         final Set<Long> all = new TreeSet<>();
-        for (MessageObject m : Proof.chat().messages) if (m.contentType == 0) all.add(m.getDialogId());
+        for (MessageObject m : Proof.chat().messages) if (m.contentType == ChatItemType.MESSAGE) all.add(m.getDialogId());
         return all;
     }
 }

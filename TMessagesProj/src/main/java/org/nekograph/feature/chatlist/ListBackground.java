@@ -12,7 +12,7 @@ import org.nekograph.feature.chatmenu.OwnWallpaper;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.WallpapersListActivity;
@@ -25,14 +25,14 @@ public final class ListBackground {
 
     private static final ArrayList<View> pages = new ArrayList<>();
     private static Theme.ThemeInfo theme;
-    private static TLRPC.WallPaper wallpaper;
+    private static TLGen_WallPaper wallpaper;
     private static int mean, accent;
 
     private ListBackground() {
     }
 
     /** That of the theme that is shown; the same object until it changes. */
-    static TLRPC.WallPaper wallpaper() {
+    static TLGen_WallPaper wallpaper() {
         final Theme.ThemeInfo now = Theme.getActiveTheme();
         if (theme == now && accent == now.currentAccentId) return wallpaper;
         theme = now;
@@ -89,7 +89,7 @@ public final class ListBackground {
     /** What a page of wallpapers marks as chosen: in the gallery of the list its picture. */
     public static Theme.OverrideWallpaperInfo marked(BaseFragment page, Theme.OverrideWallpaperInfo ofChats) {
         if (!isGallery(page)) return ofChats;
-        final TLRPC.WallPaper now = wallpaper();
+        final TLGen_WallPaper now = wallpaper();
         if (now == null) return null;
         final Theme.OverrideWallpaperInfo info = new Theme.OverrideWallpaperInfo();
         info.slug = now.slug;

@@ -23,6 +23,7 @@ import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.NativeByteBuffer;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.Vector;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -132,7 +133,7 @@ public final class BotChatsTest {
                 .then(700, () -> {
                     Proof.that(Proof.note().contains(formatString(R.string.NekoBotDeleted, 2)), "then it says how many are gone", Proof.note());
                     Proof.that(stored("dialogs WHERE did", START, LINK) == 0 && stored("messages_v2 WHERE uid", START, LINK) == 0 && stored("dialogs WHERE did", LEFT, TALK, OLD, LOCKED) == 4, "these two are gone from the phone and no others", stored("dialogs WHERE did", START, LINK));
-                    Proof.that(Proof.asked(BOT, TLRPC.TL_messages_deleteHistory.class) == null, "Telegram is not asked to delete them", "asked");
+                    Proof.that(Proof.asked(BOT, TLMethod_messages_deleteHistory.class) == null, "Telegram is not asked to delete them", "asked");
                     BotBackup.restore(page, Uri.fromFile(file));
                 })
                 .until(8000, () -> Proof.note().contains(formatString(R.string.NekoBotRestored, 2, 3)))
@@ -165,15 +166,15 @@ public final class BotChatsTest {
                     Proof.that(BotLists.addFolders(BOT, folders[0]) == 0, "it is not added a second time", "added");
                     MessagesController.getInstance(BOT).removeFilter(work);
                     Proof.that(BotLists.addFolders(BOT, folders[0]) == 1 && String.join("\n", BotLists.folders(BOT)).endsWith(",Work, or not,," + START + "," + OLD), "deleted, it comes back from its line", BotLists.folders(BOT));
-                    Proof.forget(BOT, TLRPC.TL_users_getUsers.class);
+                    Proof.forget(BOT, TLMethod_users_getUsers.class);
                     BotLists.addPeople(page, START + ", " + NEW + "\n" + NOBODY + ";");
                 })
-                .until(4000, () -> Proof.asked(BOT, TLRPC.TL_users_getUsers.class) != null)
+                .until(4000, () -> Proof.asked(BOT, TLMethod_users_getUsers.class) != null)
                 .then(0, () -> {
                     final List<Long> asked = new ArrayList<>();
-                    for (TLRPC.InputUser one : Proof.asked(BOT, TLRPC.TL_users_getUsers.class).getValue().id) asked.add(one.user_id);
+                    for (TLGen_InputUser one : Proof.asked(BOT, TLMethod_users_getUsers.class).getValue().id) asked.add(one.user_id);
                     Proof.that(asked.equals(Arrays.asList(NEW, NOBODY)), "of a list of IDs only people without a chat are asked for", asked);
-                    answer(user(NEW), new TLRPC.TL_userEmpty());
+                    answer(user(NEW), new TLGen_User_userEmpty());
                 })
                 .until(4000, () -> isThere(NEW))
                 .then(300, () -> Proof.that(isThere(NEW) && !isThere(NOBODY) && Proof.note().contains(formatString(R.string.NekoBotChatsAdded, 1)), "who exists gets a chat", Proof.note()))
@@ -200,9 +201,9 @@ public final class BotChatsTest {
 
     /** From the oldest message on; those of the bot begin with ">". */
     private static void chat(long person, int date, String... texts) {
-        final TLRPC.User user = user(person);
+        final TLGen_User user = user(person);
         MessagesController.getInstance(BOT).putUser(user, false);
-        final TLRPC.TL_messages_messages all = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages all = new TLGen_messages_Messages_messages();
         for (int i = 0; i < texts.length; i++) all.messages.add(message(person, i + 1, date - (texts.length - 1 - i) * 60, texts[i]));
         final MessagesStorage storage = MessagesStorage.getInstance(BOT);
         storage.putUsersAndChats(new ArrayList<>(Collections.singletonList(user)), new ArrayList<>(), true, true);
@@ -211,8 +212,8 @@ public final class BotChatsTest {
                 + person + "," + date + ",0," + texts.length + ",0,0,0,0,0,0,0,0,0,NULL,0,NULL,0,0)"));
     }
 
-    private static TLRPC.User user(long id) {
-        final TLRPC.TL_user user = new TLRPC.TL_user();
+    private static TLGen_User user(long id) {
+        final TLGen_User_user user = new TLGen_User_user();
         user.id = id;
         user.first_name = "Guest " + id % 100;
         user.access_hash = id;
@@ -227,7 +228,7 @@ public final class BotChatsTest {
         m.dialog_id = person;
         m.peer_id = MessagesController.getInstance(BOT).getPeer(person);
         m.out = text.startsWith(">");
-        m.from_id = new TLRPC.TL_peerUser();
+        m.from_id = new TLGen_Peer_peerUser();
         m.from_id.user_id = m.out ? UserConfig.getInstance(BOT).getClientUserId() : person;
         m.flags = m.out ? 256 | 2 : 256;
         m.message = m.out ? text.substring(1) : text;
@@ -315,11 +316,11 @@ public final class BotChatsTest {
     }
 
     /** What the server knows about the people of the list. */
-    private static void answer(TLRPC.User... people) throws Exception {
-        final Vector<TLRPC.User> all = new Vector<>(TLRPC.User::TLdeserialize);
+    private static void answer(TLGen_User... people) throws Exception {
+        final Vector<TLGen_User> all = new Vector<>(TLGen_User::TLdeserialize);
         all.objects.addAll(Arrays.asList(people));
         final NativeByteBuffer answer = new NativeByteBuffer(all.getObjectSize());
         all.serializeToStream(answer);
-        ConnectionsManager.onRequestComplete(BOT, Proof.asked(BOT, TLRPC.TL_users_getUsers.class).getKey(), (long) SaveTest.field(answer, "address"), 0, null, 0, 0, 0, 0);
+        ConnectionsManager.onRequestComplete(BOT, Proof.asked(BOT, TLMethod_users_getUsers.class).getKey(), (long) SaveTest.field(answer, "address"), 0, null, 0, 0, 0, 0);
     }
 }

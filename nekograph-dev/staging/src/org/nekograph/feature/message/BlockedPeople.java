@@ -11,6 +11,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.ChatActionCell;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatActivity;
 
 /** Messages of blocked people in groups take no room. Their rows stay, so the group still counts them as read. */
@@ -18,14 +19,14 @@ public final class BlockedPeople {
 
     public static final Setting ignore = Setting.toggle("ignore_blocked", R.string.NekoIgnoreBlocked, false).info(R.string.NekoIgnoreBlockedInfo).keywords("hide block group user");
 
-    /** Not one of the row types of the chat. */
-    private static final int ROW = 90;
+    /** A row type that the chat itself makes no row for. */
+    private static final int ROW = ChatItemType.HIDDEN.viewType();
 
     private BlockedPeople() {
     }
 
     public static boolean hides(ChatActivity chat, MessageObject message) {
-        if (!ignore.on() || message.contentType != 0 || message.isOut() || !ChatObject.isMegagroup(chat.getCurrentChat()) && !isSmallGroup(chat)) return false;
+        if (!ignore.on() || message.contentType != ChatItemType.MESSAGE || message.isOut() || !ChatObject.isMegagroup(chat.getCurrentChat()) && !isSmallGroup(chat)) return false;
         Blocked.load(chat.getCurrentAccount());
         return chat.getMessagesController().blockePeers.indexOfKey(message.getFromChatId()) >= 0;
     }
@@ -35,7 +36,7 @@ public final class BlockedPeople {
     }
 
     public static int type(ChatActivity chat, MessageObject message) {
-        return hides(chat, message) ? ROW : message.contentType;
+        return hides(chat, message) ? ROW : ChatItemType.of(message).viewType();
     }
 
     /** @return the row for this type, or the one that is there already */

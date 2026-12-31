@@ -1,7 +1,7 @@
 """LG8, SC93, GC93, GC94: the clock on the first page, a code page that lies under another page, the edge under a title of two lines. usage: p171_start.py <app> [--check]"""
 import re, sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from patchlib import Patch
-BUILD = 16  # of ours: the one number that each new release changes. 13.4.6-15, for Android 7421015
+BUILD = 17  # of ours: the one number that each new release changes. 13.5.0-17, for Android 7494017
 p = Patch(sys.argv[1])
 p.after('TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java', '        AndroidUtilities.enableEdgeToEdge(this);\n',
         '        checkSystemBarColors(true); // NEKO:LG8 the flags set above have wiped out the dark clock\n')
@@ -21,6 +21,7 @@ if (p.root / G).exists():
     p.once(G, "    implementation files('../TMessagesProj/libs/libgsaverification-client.aar')\n", "    compileOnly 'org.maplibre.gl:android-sdk-opengl:13.8.1' // NEKO:B13\n")
     # libraries of others come for every processor: a phone takes the first folder it knows, and ours is only in one
     p.once(G, '                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"\n', "                abiFilters.retainAll((project.findProperty('android.injected.build.abi') ?: 'arm64-v8a').split(',').toList()) // NEKO:B15\n")
+    p.once(G, '''            if (project.hasProperty('nekoLean')) applicationIdSuffix ".beta"\n''', "            if (project.hasProperty('nekoLean')) proguardFile rootProject.file('../logs/lean.pro') // NEKO:B9c\n")
     # after Telegram's plugin has made its own number, whichever of Android's two ways it takes
     NUMBER = '// Version code digit by flavor and the variant filter are in TelegramBuildAppPlugin.\n'
     p.files[G] = re.sub(r'def nekoBuild = \d+ // NEKO:B16\r?\n', '', p.load(G))

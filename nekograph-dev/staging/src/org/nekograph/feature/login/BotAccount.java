@@ -6,7 +6,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 /** Keeps an account that is a bot alive: what only bots receive cannot be read by this app, and some requests are forbidden to them. */
 public final class BotAccount {
@@ -15,7 +15,7 @@ public final class BotAccount {
     }
 
     public static boolean isBot(int account) {
-        final TLRPC.User self = UserConfig.getInstance(account).getCurrentUser();
+        final TLGen_User self = UserConfig.getInstance(account).getCurrentUser();
         return self != null && self.bot;
     }
 
@@ -32,7 +32,7 @@ public final class BotAccount {
 
     /** An answer that cannot be read is never given to who asked for it. */
     public static void unreadable(int account, TLObject request) {
-        if (request instanceof TLRPC.TL_updates_getDifference) goOn(account);
+        if (request instanceof TLMethod_updates_getDifference) goOn(account);
     }
 
     /** Chats of a bot are deleted on this phone only: the server would refuse. task: what is left of such a question from an earlier start, or 0. */

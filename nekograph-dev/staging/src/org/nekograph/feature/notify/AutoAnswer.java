@@ -23,6 +23,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,9 +83,9 @@ public final class AutoAnswer {
         if (ConnectionsManager.getInstance(account).getCurrentTime() - m.messageOwner.date > FRESH) return false;
         if (!DialogObject.isUserDialog(person) || UserObject.isService(person) || UserObject.isReplyUser(person) || person == UserObject.VERIFY || person == UserObject.OAUTH) return false;
         final MessagesController mc = MessagesController.getInstance(account);
-        final TLRPC.User user = mc.getUser(person);
+        final TLGen_User user = mc.getUser(person);
         if (user == null || user.bot || user.self || user.support || UserObject.isDeleted(user) || MessagesController.isSupportUser(user)) return false;
-        final TLRPC.Dialog dialog = mc.dialogs_dict.get(person);
+        final TLGen_Dialog dialog = mc.dialogs_dict.get(person);
         return (dialog == null || dialog.folder_id == 0) && !mc.isDialogMuted(person, 0) && mc.blockePeers.indexOfKey(person) < 0 && mc.getSendPaidMessagesStars(person) <= 0 && !ChatSettings.isReadOnly(account, person);
     }
 

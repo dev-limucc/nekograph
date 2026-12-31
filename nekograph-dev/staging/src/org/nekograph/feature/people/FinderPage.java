@@ -16,8 +16,7 @@ import org.nekograph.feature.select.PeopleActions;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
-import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
@@ -133,12 +132,12 @@ public final class FinderPage extends ScrollPage {
     }
 
     private void check() {
-        final TL_account.checkUsername req = new TL_account.checkUsername();
+        final TLMethod_account_checkUsername req = new TLMethod_account_checkUsername();
         req.username = text();
         request = getConnectionsManager().sendRequest(req, (answer, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (!req.username.equals(text())) return;
             // a name for sale belongs to nobody
-            final boolean free = answer instanceof TLRPC.TL_boolTrue || error != null && "USERNAME_PURCHASE_AVAILABLE".equals(error.text);
+            final boolean free = TLGen_Bool.boolTrue.is(answer) || error != null && "USERNAME_PURCHASE_AVAILABLE".equals(error.text);
             say(free ? R.string.NekoFinderNothing : R.string.NekoFinderFound, free);
         }));
     }
@@ -164,9 +163,9 @@ public final class FinderPage extends ScrollPage {
         });
     }
 
-    private void findUser(Consumer<TLRPC.User> found) {
+    private void findUser(Consumer<TLGen_User> found) {
         find(id -> {
-            final TLRPC.User user = getMessagesController().getUser(id);
+            final TLGen_User user = getMessagesController().getUser(id);
             if (user == null) say(R.string.NekoFinderNothing, true);
             else found.accept(user);
         });

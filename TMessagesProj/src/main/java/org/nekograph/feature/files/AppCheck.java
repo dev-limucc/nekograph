@@ -34,6 +34,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
@@ -176,14 +177,14 @@ public final class AppCheck {
     private static void readSender(Report report, MessageObject message) {
         if (message == null || message.messageOwner == null || message.isOutOwner()) return;
         final MessagesController controller = MessagesController.getInstance(message.currentAccount);
-        final TLRPC.User user = controller.getUser(message.getSenderId());
-        final TLRPC.Chat chat = controller.getChat(-message.getDialogId());
+        final TLGen_User user = controller.getUser(message.getSenderId());
+        final TLGen_Chat chat = controller.getChat(-message.getDialogId());
         if (message.isForwarded() && message.getDialogId() != UserConfig.getInstance(message.currentAccount).getClientUserId()) report.sender.add(getString(R.string.NekoAppSenderForwarded));
         if (user != null && user.bot) report.sender.add(getString(R.string.NekoAppSenderBot));
         else if (user != null && !user.self && !user.contact && !user.verified) report.sender.add(getString(R.string.NekoAppSenderStranger));
         if (chat != null && !ChatObject.isChannelAndNotMegaGroup(chat)) report.sender.add(getString(R.string.NekoAppSenderGroup));
         report.doubts = report.sender.size();
-        final TLRPC.PeerSettings settings = user == null ? null : controller.getPeerSettings(user.id);
+        final TLGen_PeerSettings settings = user == null ? null : controller.getPeerSettings(user.id);
         if (settings != null && settings.registration_month != null) readAge(report, settings.registration_month);
     }
 

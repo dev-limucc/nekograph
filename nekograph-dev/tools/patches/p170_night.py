@@ -9,7 +9,7 @@ p.sub('TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java',
 SOURCE = '            final GlassSource source = wallpaperBitmapProvider.updateSourceFromBackgroundViewDrawable(drawable);\n'
 for page, indent, width in (('ChatActivity', '', 'getMeasuredWidth() - insetSystemLeft - insetSystemRight'), ('ChannelAdminLogActivity', '    ', 'getMeasuredWidth()')):
     p.after('TMessagesProj/src/main/java/org/telegram/ui/%s.java' % page, indent + SOURCE,
-            indent + '            if (source instanceof GlassSourceBitmap && getMeasuredHeight() > 0) ((GlassSourceBitmap) source).setParentSize(%s, getMeasuredHeight(), 0); // NEKO:AV13 a picture that comes later is as large as the page too\n' % width)
+            indent + '            if (source instanceof GlassSourceBitmap && getMeasuredHeight() > 0) ((GlassSourceBitmap) source).setParentSize(%s, getMeasuredHeight()); // NEKO:AV13 a picture that comes later is as large as the page too\n' % width)
 # the keys of these two are not the ones the page is painted with
 p.sub('TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java',
       '            themeDescriptions.add(new ThemeDescription(fragmentView, ThemeDescription.FLAG_BACKGROUND, null, null, null, null, Theme.key_windowBackgroundWhite));\n',

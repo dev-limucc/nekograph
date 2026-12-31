@@ -15,6 +15,7 @@ import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.SendMessagesHelper.SendMessageParams;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.ChatActivityEnterView;
@@ -128,7 +129,7 @@ public final class LinkFile {
 
     /** last gets the message before it goes out. */
     private static void fetch(ChatActivity chat, String link, boolean photo, Notes notes, Consumer<SendMessageParams> last) {
-        final TLRPC.TL_messages_uploadMedia request = new TLRPC.TL_messages_uploadMedia();
+        final TLMethod_messages_uploadMedia request = new TLMethod_messages_uploadMedia();
         request.peer = chat.getMessagesController().getInputPeer(chat.getDialogId());
         request.media = media(link, photo);
         final Progress progress = new Progress(chat);

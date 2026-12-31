@@ -23,8 +23,9 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_update;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatUsersActivity;
 import org.telegram.ui.ContactsActivity;
 import org.telegram.ui.DialogsActivity;
@@ -359,7 +360,7 @@ public final class TestReceiver extends BroadcastReceiver {
             case "edit": {
                 final org.telegram.ui.ChatActivity chat = (org.telegram.ui.ChatActivity) org.telegram.ui.LaunchActivity.getLastFragment();
                 for (org.telegram.messenger.MessageObject m : chat.messages) {
-                    if (m.contentType != 0 || !m.isOut() || !m.isMediaEmpty()) continue;
+                    if (m.contentType != ChatItemType.MESSAGE || !m.isOut() || !m.isMediaEmpty()) continue;
                     chat.startEditingMessageObject(m);
                     return "edit " + m.getId();
                 }
@@ -369,7 +370,7 @@ public final class TestReceiver extends BroadcastReceiver {
             case "stars": {
                 final org.telegram.ui.ChatActivity chat = (org.telegram.ui.ChatActivity) org.telegram.ui.LaunchActivity.getLastFragment();
                 final java.util.List<org.telegram.messenger.MessageObject> marked = new java.util.ArrayList<>();
-                for (org.telegram.messenger.MessageObject m : chat.messages) if (m.contentType == 0 && marked.size() < n) marked.add(m);
+                for (org.telegram.messenger.MessageObject m : chat.messages) if (m.contentType == ChatItemType.MESSAGE && marked.size() < n) marked.add(m);
                 org.nekograph.feature.favorite.FavoriteMessages.set(account, marked, true);
                 return "stars " + marked.size();
             }
@@ -394,12 +395,12 @@ public final class TestReceiver extends BroadcastReceiver {
 
     private static final long PEOPLE = 880_000_000L, CHATS = 990_000L, OWN_CHANNEL = -CHATS - 8;
 
-    private static TLRPC.User person(int account, int i, boolean contact) {
+    private static TLGen_User person(int account, int i, boolean contact) {
         return person(account, i, contact, false);
     }
 
-    private static TLRPC.User person(int account, int i, boolean contact, boolean mutual) {
-        final TLRPC.TL_user u = new TLRPC.TL_user();
+    private static TLGen_User person(int account, int i, boolean contact, boolean mutual) {
+        final TLGen_User_user u = new TLGen_User_user();
         u.id = PEOPLE + i;
         u.first_name = i % 10 == 9 ? "Robot " + i : "Person " + i;
         u.access_hash = i;
@@ -408,7 +409,7 @@ public final class TestReceiver extends BroadcastReceiver {
         u.bot = i % 10 == 9;
         u.contact = contact;
         u.mutual_contact = mutual;
-        u.status = i % 4 == 0 ? null : i % 4 == 1 ? new TLRPC.TL_userStatusRecently() : i % 4 == 2 ? new TLRPC.TL_userStatusLastMonth() : new TLRPC.TL_userStatusOnline();
+        u.status = i % 4 == 0 ? null : i % 4 == 1 ? new TLGen_UserStatus_userStatusRecently() : i % 4 == 2 ? new TLGen_UserStatus_userStatusLastMonth() : new TLGen_UserStatus_userStatusOnline();
         if (i % 4 == 3) u.status.expires = (int) (System.currentTimeMillis() / 1000) + 3600;
         if (u.status != null) u.flags |= 64;
         MessagesController.getInstance(account).putUser(u, false);
@@ -416,39 +417,39 @@ public final class TestReceiver extends BroadcastReceiver {
     }
 
     private static String events(int account) {
-        final TLRPC.User one = person(account, 1, true), two = person(account, 2, true);
+        final TLGen_User one = person(account, 1, true), two = person(account, 2, true);
         person(account, 5, true);
-        for (TLRPC.User u : new TLRPC.User[]{one, two}) {
+        for (TLGen_User u : new TLGen_User[]{one, two}) {
             Watch.setSpecial(account, u.id, 3711);
             Watch.setTracked(account, u.id, true);
         }
         final int now = (int) (System.currentTimeMillis() / 1000);
-        final ArrayList<TLRPC.Update> all = new ArrayList<>();
-        final TL_update.TL_updateUserName name = new TL_update.TL_updateUserName();
+        final ArrayList<TLGen_Update> all = new ArrayList<>();
+        final TLGen_Update_updateUserName name = new TLGen_Update_updateUserName();
         name.user_id = one.id;
         name.first_name = "Renamed";
         name.last_name = "Person";
-        final TLRPC.TL_username login = new TLRPC.TL_username();
+        final TLGen_Username login = new TLGen_Username();
         login.active = true;
         login.username = "new_name_1";
         name.usernames.add(login);
         all.add(name);
-        final TL_update.TL_updateUserPhone phone = new TL_update.TL_updateUserPhone();
+        final TLGen_Update_updateUserPhone phone = new TLGen_Update_updateUserPhone();
         phone.user_id = two.id;
         phone.phone = "12025550123";
         all.add(phone);
-        final TL_update.TL_updatePeerBlocked blocked = new TL_update.TL_updatePeerBlocked();
-        blocked.peer_id = new TLRPC.TL_peerUser();
+        final TLGen_Update_updatePeerBlocked blocked = new TLGen_Update_updatePeerBlocked();
+        blocked.peer_id = new TLGen_Peer_peerUser();
         blocked.peer_id.user_id = two.id;
         blocked.blocked = true;
         all.add(blocked);
         for (int i = 0; i < 3; i++) {
-            all.add(status(one.id, new TLRPC.TL_userStatusOnline(), now + 300));
-            all.add(status(one.id, new TLRPC.TL_userStatusOffline(), now + 60 * (i + 1)));
+            all.add(status(one.id, new TLGen_UserStatus_userStatusOnline(), now + 300));
+            all.add(status(one.id, new TLGen_UserStatus_userStatusOffline(), now + 60 * (i + 1)));
         }
-        all.add(status(two.id, new TLRPC.TL_userStatusOnline(), now + 300));
-        final TL_update.TL_updateReadHistoryOutbox read = new TL_update.TL_updateReadHistoryOutbox();
-        read.peer = new TLRPC.TL_peerUser();
+        all.add(status(two.id, new TLGen_UserStatus_userStatusOnline(), now + 300));
+        final TLGen_Update_updateReadHistoryOutbox read = new TLGen_Update_updateReadHistoryOutbox();
+        read.peer = new TLGen_Peer_peerUser();
         read.peer.user_id = one.id;
         read.max_id = 5;
         all.add(read);
@@ -457,8 +458,8 @@ public final class TestReceiver extends BroadcastReceiver {
         return "events " + all.size();
     }
 
-    private static TLRPC.Update status(long id, TLRPC.UserStatus status, int expires) {
-        final TL_update.TL_updateUserStatus u = new TL_update.TL_updateUserStatus();
+    private static TLGen_Update status(long id, TLGen_UserStatus status, int expires) {
+        final TLGen_Update_updateUserStatus u = new TLGen_Update_updateUserStatus();
         u.user_id = id;
         u.status = status;
         u.status.expires = expires;
@@ -466,8 +467,8 @@ public final class TestReceiver extends BroadcastReceiver {
     }
 
     /** kind 0 group, 1 channel */
-    private static TLRPC.Chat chat(int account, int i, int kind, boolean admin) {
-        final TLRPC.TL_channel c = new TLRPC.TL_channel();
+    private static TLGen_Chat chat(int account, int i, int kind, boolean admin) {
+        final TLGen_Chat_channel c = new TLGen_Chat_channel();
         c.id = CHATS + i;
         c.title = (kind == 0 ? "Test group " : "Test channel ") + i;
         c.megagroup = kind == 0;
@@ -492,9 +493,9 @@ public final class TestReceiver extends BroadcastReceiver {
             cc.contactsDict.clear();
             cc.usersSectionsDict.clear();
             cc.sortedUsersSectionsArray.clear();
-            final ArrayList<TLRPC.TL_contact> section = new ArrayList<>();
+            final ArrayList<TLGen_Contact> section = new ArrayList<>();
             for (int i = 1; i <= n; i++) {
-                final TLRPC.TL_contact c = new TLRPC.TL_contact();
+                final TLGen_Contact c = new TLGen_Contact();
                 c.user_id = person(account, i % 10 == 9 ? i + 101 : i, true).id;
                 section.add(c);
                 cc.contacts.add(c);
@@ -504,7 +505,7 @@ public final class TestReceiver extends BroadcastReceiver {
             cc.sortedUsersSectionsArray.add("P");
             return "contacts " + top.presentFragment(new ContactsActivity(null));
         }
-        final TLRPC.TL_chat group = new TLRPC.TL_chat();
+        final TLGen_Chat_chat group = new TLGen_Chat_chat();
         group.id = 990001;
         group.title = "Test group";
         group.photo = new TLRPC.TL_chatPhotoEmpty();
@@ -512,9 +513,9 @@ public final class TestReceiver extends BroadcastReceiver {
         group.creator = true;
         group.flags |= 1;
         MessagesController.getInstance(account).putChat(group, false);
-        final TLRPC.TL_chatFull full = new TLRPC.TL_chatFull();
+        final TLGen_ChatFull_chatFull full = new TLGen_ChatFull_chatFull();
         full.id = group.id;
-        full.participants = new TLRPC.TL_chatParticipants();
+        full.participants = new TLGen_ChatParticipants_chatParticipants();
         full.participants.chat_id = group.id;
         for (int i = 1; i <= n; i++) {
             final TLRPC.ChatParticipant p = i == 1 ? new TLRPC.TL_chatParticipantCreator() : i == 2 ? new TLRPC.TL_chatParticipantAdmin() : new TLRPC.TL_chatParticipant();
@@ -557,28 +558,28 @@ public final class TestReceiver extends BroadcastReceiver {
     /** A chat list of made-up people, bots, groups and channels, in memory and in the database (the counters read it there). */
     private static String home(int account, int n, boolean tabs) {
         final MessagesController mc = MessagesController.getInstance(account);
-        final ArrayList<TLRPC.User> users = new ArrayList<>();
-        final ArrayList<TLRPC.Chat> chats = new ArrayList<>();
-        final ArrayList<TLRPC.Dialog> dialogs = new ArrayList<>();
+        final ArrayList<TLGen_User> users = new ArrayList<>();
+        final ArrayList<TLGen_Chat> chats = new ArrayList<>();
+        final ArrayList<TLGen_Dialog> dialogs = new ArrayList<>();
         for (int i = 1; i <= n; i++) {
-            final TLRPC.TL_dialog d = new TLRPC.TL_dialog();
+            final TLGen_Dialog_dialog d = new TLGen_Dialog_dialog();
             if (i % 4 == 1 || i % 4 == 2 || i % 10 == 9) {
-                final TLRPC.User u = person(account, i, i % 3 != 0);
+                final TLGen_User u = person(account, i, i % 3 != 0);
                 users.add(u);
                 d.id = u.id;
-                d.peer = new TLRPC.TL_peerUser();
+                d.peer = new TLGen_Peer_peerUser();
                 d.peer.user_id = u.id;
             } else {
-                final TLRPC.Chat c = chat(account, i, i % 4 == 3 ? 0 : 1, i % 8 == 0);
+                final TLGen_Chat c = chat(account, i, i % 4 == 3 ? 0 : 1, i % 8 == 0);
                 chats.add(c);
                 d.id = -c.id;
-                d.peer = new TLRPC.TL_peerChannel();
+                d.peer = new TLGen_Peer_peerChannel();
                 d.peer.channel_id = c.id;
             }
             d.unread_count = i % 3 == 0 ? i : 0;
             d.top_message = 1;
             d.last_message_date = 1766600000 - i * 4000;
-            d.notify_settings = new TLRPC.TL_peerNotifySettings();
+            d.notify_settings = new TLGen_PeerNotifySettings_peerNotifySettings();
             final TLRPC.TL_message m = new TLRPC.TL_message();
             m.id = 1;
             m.date = d.last_message_date;
@@ -591,7 +592,7 @@ public final class TestReceiver extends BroadcastReceiver {
             messages.add(new MessageObject(account, m, false, false));
             mc.dialogMessage.put(d.id, messages);
             // the first load of the list reads the last messages from the database
-            final TLRPC.TL_messages_messages last = new TLRPC.TL_messages_messages();
+            final TLGen_messages_Messages_messages last = new TLGen_messages_Messages_messages();
             last.messages.add(m);
             MessagesStorage.getInstance(account).putMessages(last, d.id, -1, 0, false, 0, 0);
             if (mc.dialogs_dict.get(d.id) != null) mc.getAllDialogs().remove(mc.dialogs_dict.get(d.id));
@@ -623,7 +624,7 @@ public final class TestReceiver extends BroadcastReceiver {
         storage.putUsersAndChats(users, chats, true, true);
         storage.getStorageQueue().postRunnable(() -> {
             try {
-                for (TLRPC.Dialog d : dialogs) {
+                for (TLGen_Dialog d : dialogs) {
                     storage.getDatabase().executeFast("REPLACE INTO dialogs(did, date, unread_count, last_mid, inbox_max, outbox_max, last_mid_i, unread_count_i, pts, date_i, pinned, flags, folder_id, data, unread_reactions, last_mid_group, ttl_period, unread_poll_votes) VALUES("
                             + d.id + "," + d.last_message_date + "," + d.unread_count + ",1,0,0,0,0,0,0,0,0,0,NULL,0,NULL,0,0)").stepThis().dispose();
                 }
@@ -640,7 +641,7 @@ public final class TestReceiver extends BroadcastReceiver {
 
     /** Texts, links and files for a chat of the made-up list. */
     public static void fill(int account, long dialog, int n) {
-        final TLRPC.TL_messages_messages list = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages list = new TLGen_messages_Messages_messages();
         final boolean post = dialog < 0 && ChatObject.isChannelAndNotMegaGroup(MessagesController.getInstance(account).getChat(-dialog));
         for (int i = n; i >= 1; i--) {
             final TLRPC.Message m = i % 4 == 0 ? message(account, i).messageOwner : new TLRPC.TL_message();
@@ -648,7 +649,7 @@ public final class TestReceiver extends BroadcastReceiver {
             m.date = 1766600000 - (n - i) * 60;
             m.dialog_id = dialog;
             m.peer_id = MessagesController.getInstance(account).getPeer(dialog);
-            m.from_id = new TLRPC.TL_peerUser();
+            m.from_id = new TLGen_Peer_peerUser();
             m.out = i % 6 == 2;
             m.from_id.user_id = m.out ? UserConfig.getInstance(account).getClientUserId() : dialog > 0 ? dialog : PEOPLE + 1 + i % 3;
             if (m.out) m.flags |= 2;
@@ -673,7 +674,7 @@ public final class TestReceiver extends BroadcastReceiver {
         final MessagesStorage storage = MessagesStorage.getInstance(account);
         storage.putMessages(list, dialog, -1, 0, false, 0, 0);
         final MessagesController mc = MessagesController.getInstance(account);
-        final TLRPC.Dialog d = mc.dialogs_dict.get(dialog);
+        final TLGen_Dialog d = mc.dialogs_dict.get(dialog);
         if (d != null) {
             d.unread_count = 0;
             d.top_message = d.read_inbox_max_id = d.read_outbox_max_id = n;
@@ -691,14 +692,14 @@ public final class TestReceiver extends BroadcastReceiver {
 
     private static void clips(int account, long dialog, int n, boolean gif) {
         fill(account, dialog, n);
-        final TLRPC.TL_messages_messages list = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages list = new TLGen_messages_Messages_messages();
         for (int i = 0; i < 2; i++) {
             final TLRPC.Message m = message(account, 60 + i).messageOwner;
             m.id = n - i;
             m.date = 1766600000 - i * 60;
             m.dialog_id = dialog;
             m.peer_id = MessagesController.getInstance(account).getPeer(dialog);
-            m.from_id = new TLRPC.TL_peerUser();
+            m.from_id = new TLGen_Peer_peerUser();
             m.from_id.user_id = PEOPLE + 1;
             final TLRPC.Document doc = m.media.document;
             doc.mime_type = "video/mp4";
@@ -784,13 +785,13 @@ public final class TestReceiver extends BroadcastReceiver {
     }
 
     private static void media(int account, long dialog, int n) {
-        final TLRPC.TL_messages_messages list = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages list = new TLGen_messages_Messages_messages();
         for (int i = 1; i <= n * 8; i++) {
             final TLRPC.Message m = message(account, i).messageOwner;
             m.date = 1766600000 - i * 40_000;
             m.dialog_id = dialog;
             m.peer_id = MessagesController.getInstance(account).getPeer(dialog);
-            m.from_id = new TLRPC.TL_peerUser();
+            m.from_id = new TLGen_Peer_peerUser();
             m.from_id.user_id = PEOPLE + 1 + i % 3;
             final TLRPC.Document doc = m.media.document;
             doc.id = 700000 - dialog * 1000 + i;
@@ -852,7 +853,7 @@ public final class TestReceiver extends BroadcastReceiver {
 
     /** Photos and videos are also kept as lists of their own, and every list has its count, as after an answer of the server. */
     private static String profile(int account, long dialog) {
-        final TLRPC.Chat own = MessagesController.getInstance(account).getChat(-dialog);
+        final TLGen_Chat own = MessagesController.getInstance(account).getChat(-dialog);
         if (own != null) own.creator = true;
         final MessagesStorage storage = MessagesStorage.getInstance(account);
         storage.getStorageQueue().postRunnable(() -> {
@@ -896,7 +897,7 @@ public final class TestReceiver extends BroadcastReceiver {
         final TLRPC.TL_message m = new TLRPC.TL_message();
         m.id = i;
         m.date = 1766600000 + i;
-        m.peer_id = new TLRPC.TL_peerUser();
+        m.peer_id = new TLGen_Peer_peerUser();
         m.peer_id.user_id = 777000;
         m.from_id = m.peer_id;
         m.dialog_id = 777000;

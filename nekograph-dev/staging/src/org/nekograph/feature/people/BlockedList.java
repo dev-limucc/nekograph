@@ -12,7 +12,7 @@ import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLObject;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.Components.EmptyTextProgressView;
@@ -103,7 +103,7 @@ public final class BlockedList {
     }
 
     private static String contact(TLObject peer) {
-        final String name = DialogObject.getPublicUsername(peer), phone = peer instanceof TLRPC.User ? ((TLRPC.User) peer).phone : null;
+        final String name = DialogObject.getPublicUsername(peer), phone = peer instanceof TLGen_User ? ((TLGen_User) peer).phone : null;
         return (name == null ? "" : "\n@" + name) + (phone == null ? "" : "\n+" + phone + "\n" + PhoneFormat.getInstance().format("+" + phone));
     }
 }

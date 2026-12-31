@@ -32,7 +32,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarLayout;
 import org.telegram.ui.ActionBar.BackDrawable;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -188,10 +188,10 @@ public final class ChatPreviewSheet extends BottomSheet implements INavigationLa
     /** The order is Telegraph's. */
     private void fill(boolean unread, Runnable read, IntConsumer act) {
         final MessagesController mc = MessagesController.getInstance(currentAccount);
-        final TLRPC.Dialog dialog = mc.dialogs_dict.get(dialogId);
+        final TLGen_Dialog dialog = mc.dialogs_dict.get(dialogId);
         add(R.drawable.msg_openin, R.string.Open, this::openChat);
         if (dialog == null) return;
-        final TLRPC.Chat group = DialogObject.isChatDialog(dialogId) ? mc.getChat(-dialogId) : null;
+        final TLGen_Chat group = DialogObject.isChatDialog(dialogId) ? mc.getChat(-dialogId) : null;
         final boolean channel = ChatObject.isChannel(group), muted = mc.isDialogMuted(dialogId, 0), favorite = ChatFlags.has(currentAccount, dialogId, ChatFlags.FAVORITE);
         final boolean self = dialogId == UserConfig.getInstance(currentAccount).getClientUserId();
         final List<Long> one = Collections.singletonList(dialogId);
@@ -239,11 +239,11 @@ public final class ChatPreviewSheet extends BottomSheet implements INavigationLa
         page.presentFragment(new ChatActivity(args));
     }
 
-    private void pin(MessagesController mc, TLRPC.Dialog dialog) {
+    private void pin(MessagesController mc, TLGen_Dialog dialog) {
         if (!dialog.pinned) {
             int pinned = 0;
-            for (TLRPC.Dialog d : LockPins.complete(currentAccount, dialog.folder_id, mc.getDialogs(dialog.folder_id))) {
-                if (!(d instanceof TLRPC.TL_dialogFolder) && d.pinned && DialogObject.isEncryptedDialog(d.id) == DialogObject.isEncryptedDialog(dialogId)) pinned++;
+            for (TLGen_Dialog d : LockPins.complete(currentAccount, dialog.folder_id, mc.getDialogs(dialog.folder_id))) {
+                if (!(d instanceof TLGen_Dialog_dialogFolder) && d.pinned && DialogObject.isEncryptedDialog(d.id) == DialogObject.isEncryptedDialog(dialogId)) pinned++;
             }
             final boolean premium = UserConfig.getInstance(currentAccount).isPremium();
             final int max = dialog.folder_id != 0 ? premium ? mc.maxFolderPinnedDialogsCountPremium : mc.maxFolderPinnedDialogsCountDefault

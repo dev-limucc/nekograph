@@ -18,9 +18,10 @@ import org.nekograph.settings.NekoSettingsActivity;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleTextView;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.LaunchActivity;
 
@@ -72,7 +73,7 @@ public final class Uzbek2Test {
     private static String edit(int account) {
         final ChatActivity chat = Proof.chat();
         final List<MessageObject> texts = new ArrayList<>(), files = new ArrayList<>();
-        for (MessageObject m : chat.messages) if (m.contentType == 0 && m.getId() > 0) (m.getDocument() == null ? texts : files).add(m);
+        for (MessageObject m : chat.messages) if (m.contentType == ChatItemType.MESSAGE && m.getId() > 0) (m.getDocument() == null ? texts : files).add(m);
         final MessagesController limits = MessagesController.getInstance(account);
         final String message = repeated("шаҳарча, ", limits.getMaxMessageLength() - 1) + "!", caption = repeated("шаҳарча, ", limits.getCaptionMaxLengthLimit() - 1) + "!";
         final Proof proof = new Proof("edit").then(0, () -> UzbekText.typed.set(UzbekText.LATIN));
@@ -86,13 +87,13 @@ public final class Uzbek2Test {
     /** The old text comes into the field a moment after the start. */
     private static void edit(Proof proof, int account, MessageObject message, String typed, String wanted, String claim) {
         proof.then(400, () -> {
-            Proof.forget(account, TLRPC.TL_messages_editMessage.class);
+            Proof.forget(account, TLMethod_messages_editMessage.class);
             Proof.chat().startEditingMessageObject(message);
         }).then(800, () -> {
             Proof.chat().getChatActivityEnterView().setFieldText(typed);
             Proof.chat().getChatActivityEnterView().doneEditingMessage();
-        }).until(3000, () -> Proof.asked(account, TLRPC.TL_messages_editMessage.class) != null).then(0, () -> {
-            final Map.Entry<Integer, TLRPC.TL_messages_editMessage> asked = Proof.asked(account, TLRPC.TL_messages_editMessage.class);
+        }).until(3000, () -> Proof.asked(account, TLMethod_messages_editMessage.class) != null).then(0, () -> {
+            final Map.Entry<Integer, TLMethod_messages_editMessage> asked = Proof.asked(account, TLMethod_messages_editMessage.class);
             final String sent = asked == null ? "" : asked.getValue().message;
             Proof.that(wanted.equals(sent), claim, sent.length() + " letters, " + sent.substring(0, Math.min(40, sent.length())));
         });

@@ -19,7 +19,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.UserObject;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ChatRightsEditActivity;
@@ -40,11 +40,11 @@ public final class PeopleActions {
     }
 
     /** "Ann" or "5 members". */
-    private static String names(List<TLRPC.User> users) {
+    private static String names(List<TLGen_User> users) {
         return users.size() == 1 ? UserObject.getUserName(users.get(0)) : formatPluralString("Members", users.size());
     }
 
-    public static void addToChat(BaseFragment page, ArrayList<TLRPC.User> users, Runnable done) {
+    public static void addToChat(BaseFragment page, ArrayList<TLGen_User> users, Runnable done) {
         if (users.isEmpty()) return;
         pickChat(page, (dialogs, chat) -> Ask.confirm(dialogs, getString(R.string.NekoAddToChat), formatString(R.string.NekoAddToChatAsk, names(users), chat.title), getString(R.string.Add), false, () -> {
             dialogs.finishFragment();
@@ -54,7 +54,7 @@ public final class PeopleActions {
     }
 
     /** Telegram's page with the rights opens for the picked chat. */
-    public static void addToEditors(BaseFragment page, TLRPC.User user) {
+    public static void addToEditors(BaseFragment page, TLGen_User user) {
         pickChat(page, (dialogs, chat) -> {
             if (!ChatObject.canAddAdmins(chat)) {
                 BulletinFactory.of(dialogs).createErrorBulletin(getString(R.string.NekoNoEditorRight)).show();
@@ -65,7 +65,7 @@ public final class PeopleActions {
         });
     }
 
-    public static void pickContact(BaseFragment page, Consumer<TLRPC.User> picked) {
+    public static void pickContact(BaseFragment page, Consumer<TLGen_User> picked) {
         final Bundle args = new Bundle();
         for (String yes : new String[]{"onlyUsers", "destroyAfterSelect", "returnAsResult", "disableSections"}) args.putBoolean(yes, true);
         for (String no : new String[]{"allowUsernameSearch", "allowBots", "allowSelf"}) args.putBoolean(no, false);
@@ -74,7 +74,7 @@ public final class PeopleActions {
         page.presentFragment(contacts);
     }
 
-    private static void pickChat(BaseFragment page, BiConsumer<DialogsActivity, TLRPC.Chat> picked) {
+    private static void pickChat(BaseFragment page, BiConsumer<DialogsActivity, TLGen_Chat> picked) {
         final Bundle args = new Bundle();
         args.putBoolean("onlySelect", true);
         args.putBoolean("checkCanWrite", false);
@@ -83,30 +83,30 @@ public final class PeopleActions {
         args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_ADD_USERS_TO);
         final DialogsActivity chooser = new DialogsActivity(args);
         chooser.setDelegate((dialogs, ids, message, param, notify, date, repeat, topics) -> {
-            final TLRPC.Chat chat = ids.isEmpty() ? null : page.getMessagesController().getChat(-ids.get(0).dialogId);
+            final TLGen_Chat chat = ids.isEmpty() ? null : page.getMessagesController().getChat(-ids.get(0).dialogId);
             if (chat != null) picked.accept(dialogs, chat);
             return true;
         });
         page.presentFragment(chooser);
     }
 
-    public static void share(BaseFragment page, ArrayList<TLRPC.User> users, Runnable done) {
+    public static void share(BaseFragment page, ArrayList<TLGen_User> users, Runnable done) {
         if (users.isEmpty()) return;
         final Bundle args = new Bundle();
         args.putString("selectAlertString", getString(R.string.SendContactToText));
         args.putString("selectAlertStringGroup", getString(R.string.SendContactToGroupText));
         send(page, args, done, (dialog, notify, date, repeat) -> {
-            for (TLRPC.User user : users) page.getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of(user, dialog, null, null, null, null, notify, date, repeat));
+            for (TLGen_User user : users) page.getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of(user, dialog, null, null, null, null, notify, date, repeat));
         });
     }
 
     /** Works only for the account it was made with. */
-    public static String mentionId(TLRPC.User user) {
+    public static String mentionId(TLGen_User user) {
         return Long.toHexString(user.id) + "_" + Long.toHexString(user.access_hash);
     }
 
     /** Asks for the name to show and sends it as a mention. */
-    public static void shareMention(BaseFragment page, TLRPC.User user) {
+    public static void shareMention(BaseFragment page, TLGen_User user) {
         TextPrompt.show(page, getString(R.string.NekoMentionName), UserObject.getUserName(user), R.string.OK, TextPrompt.NAME, name -> {
             if (name.isEmpty()) return false;
             final SpannableString text = new SpannableString(name);
@@ -145,22 +145,22 @@ public final class PeopleActions {
     }
 
     /** Blocks them; when all are blocked already it lets them go. */
-    public static void block(BaseFragment page, ArrayList<TLRPC.User> users, Runnable done) {
+    public static void block(BaseFragment page, ArrayList<TLGen_User> users, Runnable done) {
         if (users.isEmpty()) return;
         final MessagesController controller = page.getMessagesController();
         final boolean unblock = allBlocked(page, users);
         final String button = getString(unblock ? R.string.Unblock : R.string.BlockContact);
         Ask.confirm(page, button, formatString(unblock ? R.string.NekoUnblockPeopleAsk : R.string.AreYouSureBlockContact2, names(users)), button, !unblock, () -> {
             done.run();
-            for (TLRPC.User user : users) {
+            for (TLGen_User user : users) {
                 if (unblock) controller.unblockPeer(user.id);
                 else if (controller.blockePeers.indexOfKey(user.id) < 0) controller.blockPeer(user.id);
             }
         });
     }
 
-    static boolean allBlocked(BaseFragment page, List<TLRPC.User> users) {
-        for (TLRPC.User user : users) if (page.getMessagesController().blockePeers.indexOfKey(user.id) < 0) return false;
+    static boolean allBlocked(BaseFragment page, List<TLGen_User> users) {
+        for (TLGen_User user : users) if (page.getMessagesController().blockePeers.indexOfKey(user.id) < 0) return false;
         return !users.isEmpty();
     }
 }

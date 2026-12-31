@@ -11,7 +11,7 @@ import org.nekograph.feature.download.SaveTest;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Cells.ChatMessageCell;
 
 import java.util.List;
@@ -80,8 +80,8 @@ public final class GhostMarksTest {
     }
 
     private static long chat(int account, boolean channel) {
-        for (TLRPC.Dialog d : MessagesController.getInstance(account).getAllDialogs()) {
-            final TLRPC.Chat chat = d.id < 0 ? MessagesController.getInstance(account).getChat(-d.id) : null;
+        for (TLGen_Dialog d : MessagesController.getInstance(account).getAllDialogs()) {
+            final TLGen_Chat chat = d.id < 0 ? MessagesController.getInstance(account).getChat(-d.id) : null;
             if (chat != null && !chat.forum && ChatObject.isChannel(chat) && ChatObject.isChannelAndNotMegaGroup(chat) == channel && !ChatObject.isNotInChat(chat)) return d.id;
         }
         return 0;

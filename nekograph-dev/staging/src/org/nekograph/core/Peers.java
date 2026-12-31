@@ -8,6 +8,7 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -22,7 +23,7 @@ public final class Peers {
 
     /** The chat that a group was before it became a supergroup: its messages stand on the same page. 0 when it was none. */
     public static long older(int account, long dialog) {
-        final TLRPC.ChatFull info = dialog < 0 ? MessagesController.getInstance(account).getChatFull(-dialog) : null;
+        final TLGen_ChatFull info = dialog < 0 ? MessagesController.getInstance(account).getChatFull(-dialog) : null;
         return info == null ? 0 : -info.migrated_from_chat_id;
     }
 
@@ -40,8 +41,8 @@ public final class Peers {
                 if (DialogObject.isEncryptedDialog(m.dialog_id)) secretIds.add(DialogObject.getEncryptedChatId(m.dialog_id));
                 MessagesStorage.addUsersAndChatsFromMessage(m, userIds, chatIds, emoji);
             }
-            final ArrayList<TLRPC.User> users = new ArrayList<>();
-            final ArrayList<TLRPC.Chat> chats = new ArrayList<>();
+            final ArrayList<TLGen_User> users = new ArrayList<>();
+            final ArrayList<TLGen_Chat> chats = new ArrayList<>();
             final ArrayList<TLRPC.EncryptedChat> secrets = new ArrayList<>();
             try {
                 if (!secretIds.isEmpty()) storage.getEncryptedChatsInternal(TextUtils.join(",", secretIds), secrets, userIds);

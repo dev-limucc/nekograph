@@ -6,7 +6,7 @@ import android.util.SparseIntArray;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
 
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeColors;
 
@@ -67,7 +67,7 @@ final class ThemeTint {
         if (hsv[1] < 0.05f) return now;
         for (int key : NUMBERS) now.delete(key);
         final SparseIntArray old = now.clone();
-        final TLRPC.TL_themeSettings own = new TLRPC.TL_themeSettings();
+        final TLGen_ThemeSettings_themeSettings own = new TLGen_ThemeSettings_themeSettings();
         own.accent_color = color;
         final Theme.ThemeInfo parent = new Theme.ThemeInfo(theme);
         parent.accentBaseColor = main;

@@ -6,7 +6,7 @@ import org.nekograph.design.Choices;
 import org.nekograph.feature.general.StatusDot;
 import org.nekograph.feature.select.ChatPickActivity;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 
 import java.util.ArrayList;
@@ -33,7 +33,7 @@ public final class RulePeople {
 
     private static List<Long> others(BaseFragment page, List<Long> taken) {
         final List<Long> people = new ArrayList<>();
-        for (TLRPC.Dialog chat : page.getMessagesController().getAllDialogs()) {
+        for (TLGen_Dialog chat : page.getMessagesController().getAllDialogs()) {
             if (!taken.contains(chat.id) && StatusDot.isPerson(page.getMessagesController().getUser(chat.id))) people.add(chat.id);
         }
         return people;

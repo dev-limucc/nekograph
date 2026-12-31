@@ -14,7 +14,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.BulletinFactory;
 
@@ -27,22 +27,22 @@ public final class LeaveGroup {
     private LeaveGroup() {
     }
 
-    static boolean isBasic(TLRPC.Chat group) {
-        return group instanceof TLRPC.TL_chat && !group.deactivated && !group.kicked && group.migrated_to == null;
+    static boolean isBasic(TLGen_Chat group) {
+        return group instanceof TLGen_Chat_chat && !group.deactivated && !group.kicked && group.migrated_to == null;
     }
 
-    static boolean canLeave(TLRPC.Chat group) {
+    static boolean canLeave(TLGen_Chat group) {
         return isBasic(group) && !group.left;
     }
 
     /** The group has been left, nobody was removed from it. */
     public static boolean canReturn(ChatActivity page) {
-        final TLRPC.Chat group = page.getCurrentChat();
+        final TLGen_Chat group = page.getCurrentChat();
         return isBasic(group) && group.left && page.getChatMode() == ChatActivity.MODE_DEFAULT && !page.isReport() && !page.isThreadChat();
     }
 
     /** Whether the list drops this group because the user is not in it. Any thread. */
-    public static boolean isGone(int account, TLRPC.Chat group) {
+    public static boolean isGone(int account, TLGen_Chat group) {
         final boolean out = ChatObject.isNotInChat(group);
         if (!isBasic(group)) return out;
         final boolean marked = marks().getBoolean(key(account, group.id), false);
@@ -64,7 +64,7 @@ public final class LeaveGroup {
     }
 
     static void ask(ChatActivity page) {
-        final TLRPC.Chat group = page.getCurrentChat();
+        final TLGen_Chat group = page.getCurrentChat();
         if (!canLeave(group)) return;
         Ask.confirm(page, getString(R.string.NekoLeaveReturn), getString(R.string.NekoLeaveReturnInfo), getString(R.string.LeaveMegaMenu), true, () -> leave(page, group.id));
     }
@@ -72,15 +72,15 @@ public final class LeaveGroup {
     /** Only the leaving itself: neither the chat nor what was written there is deleted. */
     private static void leave(ChatActivity page, long id) {
         final MessagesController controller = page.getMessagesController();
-        final TLRPC.TL_messages_deleteChatUser request = new TLRPC.TL_messages_deleteChatUser();
+        final TLMethod_messages_deleteChatUser request = new TLMethod_messages_deleteChatUser();
         request.chat_id = id;
-        request.user_id = new TLRPC.TL_inputUserSelf();
+        request.user_id = new TLGen_InputUser_inputUserSelf();
         page.getConnectionsManager().sendRequest(request, (answer, error) -> {
-            if (!(answer instanceof TLRPC.Updates)) {
+            if (!(answer instanceof TLGen_Updates)) {
                 AndroidUtilities.runOnUIThread(() -> BulletinFactory.of(page).showForError(error));
                 return;
             }
-            final TLRPC.Updates updates = (TLRPC.Updates) answer;
+            final TLGen_Updates updates = (TLGen_Updates) answer;
             mark(page.getCurrentAccount(), id, true);
             controller.processUpdates(updates, false);
             AndroidUtilities.runOnUIThread(() -> {

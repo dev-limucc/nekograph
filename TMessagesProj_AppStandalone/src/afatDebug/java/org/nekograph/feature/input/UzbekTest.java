@@ -23,6 +23,7 @@ import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.SendMessagesHelper.SendMessageParams;
 import org.telegram.tgnet.NativeByteBuffer;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.utils.localization.Localization;
 
 import java.io.File;
@@ -235,7 +236,7 @@ public final class UzbekTest {
         check("caption of another photo", show(edited.editingMessage.toString(), edited.editingMessageEntities), wanted);
         check("the first list is not touched", show(text, styles), before);
 
-        final TLRPC.TL_webPage page = new TLRPC.TL_webPage();
+        final TLGen_WebPage_webPage page = new TLGen_WebPage_webPage();
         page.url = "https://youtu.be/a?si=b";
         check("preview", Outgoing.preview(page).url, "https://youtu.be/a");
         UzbekText.typed.set(0);
@@ -249,7 +250,7 @@ public final class UzbekTest {
     private static TLRPC.MessageEntity style(TLRPC.MessageEntity style, String text, String part) {
         style.offset = text.indexOf(part);
         style.length = part.length();
-        if (style instanceof TLRPC.TL_inputMessageEntityMentionName) ((TLRPC.TL_inputMessageEntityMentionName) style).user_id = new TLRPC.TL_inputUserSelf();
+        if (style instanceof TLRPC.TL_inputMessageEntityMentionName) ((TLRPC.TL_inputMessageEntityMentionName) style).user_id = new TLGen_InputUser_inputUserSelf();
         return style;
     }
 
@@ -269,7 +270,7 @@ public final class UzbekTest {
             message.id = 71 + theirs.size();
             message.date = 1766600000;
             message.dialog_id = PERSON;
-            message.peer_id = new TLRPC.TL_peerUser();
+            message.peer_id = new TLGen_Peer_peerUser();
             message.peer_id.user_id = PERSON;
             message.from_id = message.peer_id;
             message.message = "salom https://x.uz/?utm_source=a";
@@ -333,11 +334,11 @@ public final class UzbekTest {
         final LocaleController texts = LocaleController.getInstance();
         final long day = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).parse("2025-12-25 14:05").getTime();
         final TLRPC.TL_messageService added = new TLRPC.TL_messageService();
-        added.action = new TLRPC.TL_messageActionChatAddUser();
+        added.action = new TLGen_MessageAction_messageActionChatAddUser();
         added.action.users.add(PERSON + 1);
-        added.peer_id = new TLRPC.TL_peerChannel();
+        added.peer_id = new TLGen_Peer_peerChannel();
         added.peer_id.channel_id = 990_003;
-        added.from_id = new TLRPC.TL_peerUser();
+        added.from_id = new TLGen_Peer_peerUser();
         added.from_id.user_id = PERSON;
         final String[] now = {getString(R.string.Delete), new MessageObject(account, added, false, false).messageText.toString(), formatPluralString("Members", 5), texts.getFormatterScheduleSend(0).format(day),
                 texts.getChatFullDate().format(day), texts.getFormatterWeekLong().format(day).toLowerCase(Locale.ROOT), getString(R.string.NekoGhostStories), Locale.getDefault().toLanguageTag(), new Locale("", "UZ").getDisplayCountry()};

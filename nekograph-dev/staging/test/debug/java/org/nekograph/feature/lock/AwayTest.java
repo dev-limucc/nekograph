@@ -41,8 +41,7 @@ import org.telegram.messenger.voip.VoIPService;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_iv;
-import org.telegram.tgnet.tl.TL_phone;
-import org.telegram.tgnet.tl.TL_update;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ArticleViewer;
@@ -243,15 +242,15 @@ public final class AwayTest {
     }
 
     /** With a file it is an article of this phone, so the server is not asked for it. */
-    private static TLRPC.WebPage article() {
+    private static TLGen_WebPage article() {
         final TL_iv.textPlain text = new TL_iv.textPlain();
         text.text = "An article of the locked chat";
         final TL_iv.pageBlockParagraph line = new TL_iv.pageBlockParagraph();
         line.text = text;
-        final TLRPC.TL_webPage article = new TLRPC.TL_webPage();
+        final TLGen_WebPage_webPage article = new TLGen_WebPage_webPage();
         article.url = article.display_url = "https://example.com/article";
         article.title = "Article";
-        article.cached_page = new TL_iv.TL_page();
+        article.cached_page = new TLGen_Page_page();
         article.cached_page.url = article.url;
         article.cached_page.local = new File("article");
         article.cached_page.blocks.add(line);
@@ -269,9 +268,9 @@ public final class AwayTest {
 
     /** The hints of the launcher after this account made its own; it knows one person, its own user. */
     private static String hints(int account) throws Exception {
-        final TLRPC.User user = UserConfig.getInstance(account).getCurrentUser();
+        final TLGen_User user = UserConfig.getInstance(account).getCurrentUser();
         MessagesController.getInstance(account).putUser(user, false);
-        final TLRPC.TL_topPeer person = new TLRPC.TL_topPeer();
+        final TLGen_TopPeer person = new TLGen_TopPeer();
         person.peer = MessagesController.getInstance(account).getPeer(user.id);
         final MediaDataController media = MediaDataController.getInstance(account);
         media.hints = new ArrayList<>(Collections.singletonList(person));
@@ -352,14 +351,14 @@ public final class AwayTest {
 
     /** The update for a call of this person; gives back its number. */
     static long called(int account, long person) {
-        final TL_phone.phoneCallRequested call = new TL_phone.phoneCallRequested();
+        final TLGen_PhoneCall_phoneCallRequested call = new TLGen_PhoneCall_phoneCallRequested();
         call.id = SystemClock.elapsedRealtimeNanos();
         call.date = ConnectionsManager.getInstance(account).getCurrentTime();
         call.admin_id = person;
         call.participant_id = UserConfig.getInstance(account).getClientUserId();
         call.g_a_hash = new byte[32];
-        call.protocol = new TL_phone.TL_phoneCallProtocol();
-        final TL_update.TL_updatePhoneCall update = new TL_update.TL_updatePhoneCall();
+        call.protocol = new TLGen_PhoneCallProtocol_phoneCallProtocol();
+        final TLGen_Update_updatePhoneCall update = new TLGen_Update_updatePhoneCall();
         update.phone_call = call;
         Utilities.stageQueue.postRunnable(() -> MessagesController.getInstance(account).processUpdateArray(new ArrayList<>(Collections.singletonList(update)), null, null, false, 0));
         return call.id;

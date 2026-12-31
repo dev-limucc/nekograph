@@ -6,7 +6,7 @@ import org.nekograph.Proof;
 import org.nekograph.feature.download.SaveTest;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.FiltersListBottomSheet;
 
@@ -26,7 +26,7 @@ public final class FolderTest {
         ((FiltersListBottomSheet.FiltersListBottomSheetDelegate) SaveTest.field(sheet, "delegate")).didSelectFilter(folder, false);
         sheet.dismiss();
         MessagesStorage.getInstance(page.getCurrentAccount()).deleteDialogFilter(folder);
-        Proof.forget(page.getCurrentAccount(), TLRPC.TL_messages_updateDialogFilter.class);
+        Proof.forget(page.getCurrentAccount(), TLMethod_messages_updateDialogFilter.class);
         return folder.alwaysShow.toString();
     }
 }

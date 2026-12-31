@@ -22,11 +22,11 @@ import org.telegram.messenger.support.LongSparseIntArray;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.RequestDelegateTimestamp;
+import org.telegram.tgnet.TLEnumObject;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
 import org.telegram.tgnet.tl.TL_ephemeral;
-import org.telegram.tgnet.tl.TL_stories;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.BulletinFactory;
 
@@ -34,6 +34,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.StringJoiner;
@@ -47,17 +48,16 @@ public final class Ghost {
     public static final Setting what = Setting.flags("ghost_what", R.string.NekoGhostWhat, 15, R.string.NekoGhostOnline, R.string.NekoGhostTyping, R.string.NekoGhostRead, R.string.NekoGhostStories).when(on::on).onChange(Ghost::changed);
     public static final Setting answer = Setting.toggle("ghost_read_on_answer", R.string.NekoGhostAnswer, true).info(R.string.NekoGhostAnswerInfo).when(Ghost::hidesRead);
 
-    /** Exactly these classes: what {@link #markRead} sends is let through. */
+    /** What is held back, by its class. */
     private static final Map<Class<?>, Integer> SIGNS = new HashMap<>();
     /** Whoever does this appears online, as after a message. */
     private static final Set<Class<?>> SHOWS = new HashSet<>(Arrays.<Class<?>>asList(
-            TLRPC.TL_messages_sendReaction.class, TLRPC.TL_messages_sendPaidReaction.class, TL_stories.TL_stories_sendReaction.class, TLRPC.TL_messages_sendVote.class,
-            TLRPC.TL_messages_editMessage.class, TLRPC.TL_messages_forwardMessages.class, TLRPC.TL_messages_sendScheduledMessages.class, TLRPC.TL_messages_sendQuickReplyMessages.class,
-            TL_ephemeral.TL_sendMessage.class, TL_ephemeral.TL_editMessage.class,
-            TLRPC.TL_messages_sendEncrypted.class, TLRPC.TL_messages_sendEncryptedFile.class, TLRPC.TL_messages_sendEncryptedService.class,
-            TLRPC.TL_messages_readHistory.class, TLRPC.TL_channels_readHistory.class, TLRPC.TL_messages_readDiscussion.class, TLRPC.TL_messages_readSavedHistory.class,
-            TLRPC.TL_messages_readMentions.class, TLRPC.TL_messages_readReactions.class, TLRPC.TL_messages_readPollVotes.class,
-            Read.class, ReadChannel.class, ReadTopic.class, ReadPerson.class));
+            TLMethod_messages_sendReaction.class, TLMethod_messages_sendPaidReaction.class, TLMethod_stories_sendReaction.class, TLMethod_messages_sendVote.class,
+            TLMethod_messages_editMessage.class, TLMethod_messages_forwardMessages.class, TLMethod_messages_sendScheduledMessages.class, TLMethod_messages_sendQuickReplyMessages.class,
+            TLMethod_ephemeral_sendMessage.class, TL_ephemeral.TL_editMessage.class,
+            TLMethod_messages_sendEncrypted.class, TLMethod_messages_sendEncryptedFile.class, TLMethod_messages_sendEncryptedService.class,
+            TLMethod_messages_readHistory.class, TLMethod_channels_readHistory.class, TLMethod_messages_readDiscussion.class, TLMethod_messages_readSavedHistory.class,
+            TLMethod_messages_readMentions.class, TLMethod_messages_readReactions.class, TLMethod_messages_readPollVotes.class));
 
     /** Marks a message that the user has not written, and the random ids of those on their way. */
     private static final String BY_ITSELF = "neko_by_itself";
@@ -73,45 +73,34 @@ public final class Ghost {
     private static final boolean[] leaving = new boolean[UserConfig.MAX_ACCOUNT_COUNT];
 
     static {
-        SIGNS.put(TLRPC.TL_messages_setTyping.class, TYPING);
-        SIGNS.put(TLRPC.TL_messages_setEncryptedTyping.class, TYPING);
-        SIGNS.put(TLRPC.TL_messages_readHistory.class, READ);
-        SIGNS.put(TLRPC.TL_channels_readHistory.class, READ);
-        SIGNS.put(TLRPC.TL_messages_readDiscussion.class, READ);
-        SIGNS.put(TLRPC.TL_messages_readSavedHistory.class, READ);
-        SIGNS.put(TLRPC.TL_messages_readMessageContents.class, READ);
-        SIGNS.put(TLRPC.TL_channels_readMessageContents.class, READ);
-        SIGNS.put(TLRPC.TL_messages_readEncryptedHistory.class, READ);
-        SIGNS.put(TL_stories.TL_stories_readStories.class, STORIES);
-        SIGNS.put(TL_stories.TL_stories_incrementStoryViews.class, STORIES);
+        SIGNS.put(TLMethod_messages_setTyping.class, TYPING);
+        SIGNS.put(TLMethod_messages_setEncryptedTyping.class, TYPING);
+        SIGNS.put(TLMethod_messages_readHistory.class, READ);
+        SIGNS.put(TLMethod_channels_readHistory.class, READ);
+        SIGNS.put(TLMethod_messages_readDiscussion.class, READ);
+        SIGNS.put(TLMethod_messages_readSavedHistory.class, READ);
+        SIGNS.put(TLMethod_messages_readMessageContents.class, READ);
+        SIGNS.put(TLMethod_channels_readMessageContents.class, READ);
+        SIGNS.put(TLMethod_messages_readEncryptedHistory.class, READ);
+        SIGNS.put(TLMethod_stories_readStories.class, STORIES);
+        SIGNS.put(TLMethod_stories_incrementStoryViews.class, STORIES);
     }
 
-    /** The only status that is told in Ghost mode. */
-    private static final class Leave extends TL_account.updateStatus {
-        Leave() {
-            offline = true;
-        }
-    }
+    /** What Ghost sends itself, until the server has answered: the one status that is told, and what {@link #markRead} sends. */
+    private static final Set<TLObject> OWN = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
 
-    private static final class Read extends TLRPC.TL_messages_readHistory {
-    }
-
-    private static final class ReadChannel extends TLRPC.TL_channels_readHistory {
-    }
-
-    private static final class ReadTopic extends TLRPC.TL_messages_readDiscussion {
-    }
-
-    private static final class ReadPerson extends TLRPC.TL_messages_readSavedHistory {
+    private static <T extends TLObject> T own(T request) {
+        OWN.add(request);
+        return request;
     }
 
     /** A message for a chat: later is the time it was planned for, or 0. */
     private static final class Sent {
-        final TLRPC.InputPeer to;
-        final TLRPC.InputReplyTo reply;
+        final TLGen_InputPeer to;
+        final TLGen_InputReplyTo reply;
         final int later;
 
-        Sent(TLRPC.InputPeer to, TLRPC.InputReplyTo reply, int later) {
+        Sent(TLGen_InputPeer to, TLGen_InputReplyTo reply, int later) {
             this.to = to;
             this.reply = reply;
             this.later = later;
@@ -138,7 +127,7 @@ public final class Ghost {
     }
 
     /** The own row in a list of people: Telegram always calls it online. */
-    public static boolean hidesMe(int account, TLRPC.User user) {
+    public static boolean hidesMe(int account, TLGen_User user) {
         return hidesOnline() && user != null && user.id == UserConfig.getInstance(account).getClientUserId();
     }
 
@@ -157,10 +146,10 @@ public final class Ghost {
 
     /** @return whether the request is held back; its sender is told that it failed */
     public static boolean block(int account, TLObject request, RequestDelegate done, RequestDelegateTimestamp doneAt) {
-        if (request instanceof TL_account.updateStatus) return blockStatus(account, (TL_account.updateStatus) request, done, doneAt);
+        if (request instanceof TLMethod_account_updateStatus) return blockStatus(account, (TLMethod_account_updateStatus) request, done, doneAt);
         if (!on.on()) return false;
         final Integer sign = SIGNS.get(request.getClass());
-        if (sign == null || !hides(sign) || passes(account, request)) return false;
+        if (sign == null || !hides(sign) || OWN.contains(request) || passes(account, request)) return false;
         NoReports.refuse(done, doneAt);
         return true;
     }
@@ -169,17 +158,17 @@ public final class Ghost {
      * Telegram says every minute that the user is here, and that they have left when the app closes. In Ghost mode it is told once that they are gone:
      * each time more could make "last seen just now" of it. Then Telegram hears that all is well.
      */
-    private static boolean blockStatus(int account, TL_account.updateStatus status, RequestDelegate done, RequestDelegateTimestamp doneAt) {
+    private static boolean blockStatus(int account, TLMethod_account_updateStatus status, RequestDelegate done, RequestDelegateTimestamp doneAt) {
         if (!hidesOnline()) {
             status.offline &= !AlwaysOnline.on.on() || Accounts.isOff(account);
             if (!status.offline) setGone(account, false);
             return false;
         }
         status.offline = true;
-        if (status instanceof Leave || !isGone(account)) return false;
+        if (OWN.contains(status) || !isGone(account)) return false;
         Utilities.stageQueue.postRunnable(() -> {
-            if (done != null) done.run(new TLRPC.TL_boolTrue(), null);
-            else if (doneAt != null) doneAt.run(new TLRPC.TL_boolTrue(), null, 0);
+            if (done != null) done.run(new TLEnumObject<>(TLGen_Bool.boolTrue), null);
+            else if (doneAt != null) doneAt.run(new TLEnumObject<>(TLGen_Bool.boolTrue), null, 0);
         });
         return true;
     }
@@ -195,10 +184,10 @@ public final class Ghost {
 
     /** In a voice chat the others have to see who speaks; in a channel nobody sees who has read a post. */
     private static boolean passes(int account, TLObject request) {
-        if (request instanceof TLRPC.TL_messages_setTyping) return ((TLRPC.TL_messages_setTyping) request).action instanceof TLRPC.TL_speakingInGroupCallAction;
-        if (!(request instanceof TLRPC.TL_channels_readHistory)) return false;
-        final TLRPC.InputChannel channel = ((TLRPC.TL_channels_readHistory) request).channel;
-        final TLRPC.Chat chat = channel == null ? null : MessagesController.getInstance(account).getChat(channel.channel_id);
+        if (request instanceof TLMethod_messages_setTyping) return ((TLMethod_messages_setTyping) request).action instanceof TLGen_SendMessageAction_speakingInGroupCallAction;
+        if (!(request instanceof TLMethod_channels_readHistory)) return false;
+        final TLGen_InputChannel channel = ((TLMethod_channels_readHistory) request).channel;
+        final TLGen_Chat chat = channel == null ? null : MessagesController.getInstance(account).getChat(channel.channel_id);
         return chat != null && chat.broadcast && !chat.megagroup;
     }
 
@@ -216,9 +205,10 @@ public final class Ghost {
 
     /** The server has answered, on the stage queue. It shows whoever sends something as online. */
     public static void answered(int account, TLObject request, TLRPC.TL_error error) {
+        OWN.remove(request);
         final boolean byItself = request instanceof TLRPC.TL_messages_sendMessage && unasked.remove(((TLRPC.TL_messages_sendMessage) request).random_id);
-        if (request instanceof TL_account.updateStatus) {
-            if (error == null && ((TL_account.updateStatus) request).offline) setGone(account, true);
+        if (request instanceof TLMethod_account_updateStatus) {
+            if (error == null && ((TLMethod_account_updateStatus) request).offline) setGone(account, true);
             return;
         }
         if (!on.on()) return;
@@ -240,12 +230,12 @@ public final class Ghost {
             final TLRPC.TL_messages_sendMedia media = (TLRPC.TL_messages_sendMedia) request;
             return new Sent(media.peer, media.reply_to, media.schedule_date);
         }
-        if (request instanceof TLRPC.TL_messages_sendMultiMedia) {
-            final TLRPC.TL_messages_sendMultiMedia album = (TLRPC.TL_messages_sendMultiMedia) request;
+        if (request instanceof TLMethod_messages_sendMultiMedia) {
+            final TLMethod_messages_sendMultiMedia album = (TLMethod_messages_sendMultiMedia) request;
             return new Sent(album.peer, album.reply_to, album.schedule_date);
         }
-        if (request instanceof TLRPC.TL_messages_sendInlineBotResult) {
-            final TLRPC.TL_messages_sendInlineBotResult result = (TLRPC.TL_messages_sendInlineBotResult) request;
+        if (request instanceof TLMethod_messages_sendInlineBotResult) {
+            final TLMethod_messages_sendInlineBotResult result = (TLMethod_messages_sendInlineBotResult) request;
             return new Sent(result.peer, result.reply_to, result.schedule_date);
         }
         return null;
@@ -264,7 +254,9 @@ public final class Ghost {
             return;
         }
         left[account] = now;
-        ConnectionsManager.getInstance(account).sendRequest(new Leave(), null);
+        final TLMethod_account_updateStatus gone = own(new TLMethod_account_updateStatus());
+        gone.offline = true;
+        ConnectionsManager.getInstance(account).sendRequest(gone, null);
     }
 
     /** Only what was shown on this phone: Telegram counts it in Ghost mode too, for the chat and for each of its topics. */
@@ -272,17 +264,17 @@ public final class Ghost {
         final MessagesController messages = MessagesController.getInstance(account);
         final ConnectionsManager server = ConnectionsManager.getInstance(account);
         final long dialog = DialogObject.getPeerDialogId(sent.to);
-        final TLRPC.InputPeer peer = messages.getInputPeer(dialog);
+        final TLGen_InputPeer peer = messages.getInputPeer(dialog);
         final TLRPC.TL_forumTopic topic = topic(messages, dialog, sent.reply);
         if (topic != null && isShown(topic.read_inbox_max_id)) {
             if (messages.isForum(dialog)) {
-                final ReadTopic read = new ReadTopic();
+                final TLMethod_messages_readDiscussion read = own(new TLMethod_messages_readDiscussion());
                 read.peer = peer;
                 read.msg_id = topic.id;
                 read.read_max_id = topic.read_inbox_max_id;
                 server.sendRequest(read, null);
             } else {
-                final ReadPerson read = new ReadPerson();
+                final TLMethod_messages_readSavedHistory read = own(new TLMethod_messages_readSavedHistory());
                 read.parent_peer = peer;
                 read.peer = sent.reply.monoforum_peer_id;
                 read.max_id = topic.read_inbox_max_id;
@@ -291,18 +283,18 @@ public final class Ghost {
         }
         final Integer shown = messages.dialogs_read_inbox_max.get(dialog);
         if (shown == null || !isShown(shown)) return;
-        if (peer instanceof TLRPC.TL_inputPeerChannel) {
-            final ReadChannel read = new ReadChannel();
+        if (peer instanceof TLGen_InputPeer_inputPeerChannel) {
+            final TLMethod_channels_readHistory read = own(new TLMethod_channels_readHistory());
             read.channel = messages.getInputChannel(-dialog);
             read.max_id = shown;
             server.sendRequest(read, null);
         } else {
-            final Read read = new Read();
+            final TLMethod_messages_readHistory read = own(new TLMethod_messages_readHistory());
             read.peer = peer;
             read.max_id = shown;
             server.sendRequest(read, (answer, error) -> {
-                if (!(answer instanceof TLRPC.TL_messages_affectedMessages)) return;
-                final TLRPC.TL_messages_affectedMessages changed = (TLRPC.TL_messages_affectedMessages) answer;
+                if (!(answer instanceof TLGen_messages_AffectedMessages)) return;
+                final TLGen_messages_AffectedMessages changed = (TLGen_messages_AffectedMessages) answer;
                 messages.processNewDifferenceParams(-1, changed.pts, -1, changed.pts_count);
             });
         }
@@ -314,16 +306,17 @@ public final class Ghost {
     }
 
     /** Where in the chat it was sent to: a topic, or a person in the direct messages of a channel. Null when the chat has neither or it is not known here. */
-    private static TLRPC.TL_forumTopic topic(MessagesController messages, long dialog, TLRPC.InputReplyTo reply) {
+    private static TLRPC.TL_forumTopic topic(MessagesController messages, long dialog, TLGen_InputReplyTo reply) {
         final TopicsController topics = messages.getTopicsController();
         if (!messages.isForum(dialog)) return reply == null || reply.monoforum_peer_id == null ? null : topics.findTopic(-dialog, DialogObject.getPeerDialogId(reply.monoforum_peer_id));
-        if (reply != null && reply.top_msg_id != 0) return topics.findTopic(-dialog, reply.top_msg_id);
+        final int top = reply instanceof TLGen_InputReplyTo_inputReplyToMessage ? ((TLGen_InputReplyTo_inputReplyToMessage) reply).top_msg_id : 0;
+        if (top != 0) return topics.findTopic(-dialog, top);
         final TLRPC.TL_forumTopic topic = reply == null || reply.reply_to_peer_id != null ? null : topics.findTopic(-dialog, reply.reply_to_msg_id);
         return topic != null ? topic : topics.findTopic(-dialog, GENERAL);
     }
 
     /** The server sends a chat anew and does not know what was read in it: read is our number. */
-    public static void keepRead(TLRPC.Chat chat, TLRPC.Dialog dialog, Integer read) {
+    public static void keepRead(TLGen_Chat chat, TLGen_Dialog dialog, Integer read) {
         if (!hidesRead() || dialog == null || read == null || ChatObject.isForum(chat)) return;
         final int last = Math.min(read, dialog.top_message);
         if (last <= dialog.read_inbox_max_id) return;
@@ -332,7 +325,7 @@ public final class Ghost {
     }
 
     /** Nor does it know which stories were seen. */
-    public static void keepSeen(TL_stories.PeerStories stories, LongSparseIntArray seen) {
+    public static void keepSeen(TLGen_PeerStories stories, LongSparseIntArray seen) {
         if (stories != null) stories.max_read_id = Math.max(stories.max_read_id, seen.get(DialogObject.getPeerDialogId(stories.peer), 0));
     }
 

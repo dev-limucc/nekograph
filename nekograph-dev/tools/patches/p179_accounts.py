@@ -138,11 +138,11 @@ for page in ('ChatActivity.java', 'NewsLinks.java'):
     x.sub(U + page, '''                if (!UserObject.isUserSelf(user)) {
                     options.add(R.drawable.msg_calls, ''', f'''                if (!UserObject.isUserSelf(user) && {CALLS}) {{ // NEKO:RH14
                     options.add(R.drawable.msg_calls, ''')
-x.sub(U + 'ChatActivity.java', '''                    items.add((call.reason instanceof TLRPC.TL_phoneCallDiscardReasonMissed || call.reason instanceof TLRPC.TL_phoneCallDiscardReasonBusy) && !message.isOutOwner() ? LocaleController.getString(R.string.CallBack) : LocaleController.getString(R.string.CallAgain));
+x.sub(U + 'ChatActivity.java', '''                    items.add((call.reason instanceof TLGen_PhoneCallDiscardReason_phoneCallDiscardReasonMissed || call.reason instanceof TLGen_PhoneCallDiscardReason_phoneCallDiscardReasonBusy) && !message.isOutOwner() ? LocaleController.getString(R.string.CallBack) : LocaleController.getString(R.string.CallAgain));
                     options.add(OPTION_CALL_AGAIN);
                     icons.add(R.drawable.msg_callback);
 ''', f'''                    if ({CALLS}) {{ // NEKO:RH14
-                    items.add((call.reason instanceof TLRPC.TL_phoneCallDiscardReasonMissed || call.reason instanceof TLRPC.TL_phoneCallDiscardReasonBusy) && !message.isOutOwner() ? LocaleController.getString(R.string.CallBack) : LocaleController.getString(R.string.CallAgain));
+                    items.add((call.reason instanceof TLGen_PhoneCallDiscardReason_phoneCallDiscardReasonMissed || call.reason instanceof TLGen_PhoneCallDiscardReason_phoneCallDiscardReasonBusy) && !message.isOutOwner() ? LocaleController.getString(R.string.CallBack) : LocaleController.getString(R.string.CallAgain));
                     options.add(OPTION_CALL_AGAIN);
                     icons.add(R.drawable.msg_callback);
                     }}
@@ -218,7 +218,7 @@ x.after(U + 'ThemePreviewActivity.java', '                Theme.turnOffAutoNight
 
 # ---- the question before a logout says what this app forgets
 x.sub(U + 'LogoutActivity.java', 'builder.setMessage(LocaleController.getString(R.string.AreYouSureLogout));', f'builder.setMessage(LocaleController.getString(R.string.AreYouSureLogout) + {ACCOUNT}Accounts.losses(currentAccount)); // NEKO:RH22')
-x.sub(U + 'LogoutActivity.java', '.setMessage(AndroidUtilities.replaceTags(grams > 0 ? formatString(R.string.AreYouSureLogoutGrams, GramWallet.formatGramsWithUnit(grams)) : getString(R.string.AreYouSureLogout)))', f'.setMessage(AndroidUtilities.replaceTags((grams > 0 ? formatString(R.string.AreYouSureLogoutGrams, GramWallet.formatGramsWithUnit(grams)) : getString(R.string.AreYouSureLogout)) + {ACCOUNT}Accounts.losses(currentAccount))) // NEKO:RH22')
+x.sub(U + 'LogoutActivity.java', '.setMessage(AndroidUtilities.replaceTags(grams > 0 ? formatString(R.string.AreYouSureLogoutGrams, GramWallet.formatGramsBalanceWithUnit(grams, false)) : getString(R.string.AreYouSureLogout)))', f'.setMessage(AndroidUtilities.replaceTags((grams > 0 ? formatString(R.string.AreYouSureLogoutGrams, GramWallet.formatGramsBalanceWithUnit(grams, false)) : getString(R.string.AreYouSureLogout)) + {ACCOUNT}Accounts.losses(currentAccount))) // NEKO:RH22')
 
 # ---- an account that is a bot: its own page in the settings, and its chats are deleted on this phone only
 x.sub(U + 'SettingsActivity.java', 'items.add(SettingCell.Factory.of(1, ', 'items.add(/* NEKO:RH25 */ org.nekograph.feature.login.BotAccount.isBot(currentAccount) ? org.nekograph.Hook.botRow() : SettingCell.Factory.of(1, ')

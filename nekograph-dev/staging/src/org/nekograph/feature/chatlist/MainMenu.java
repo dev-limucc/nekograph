@@ -42,7 +42,7 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarLayout;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
@@ -396,11 +396,13 @@ public final class MainMenu {
     }
 
     /** Mini apps the user has allowed to be in the menu. */
-    public static List<TLRPC.TL_attachMenuBot> bots(int account) {
-        final TLRPC.TL_attachMenuBots all = MediaDataController.getInstance(account).getAttachMenuBots();
-        final List<TLRPC.TL_attachMenuBot> bots = new ArrayList<>();
+    public static List<TLGen_AttachMenuBot_attachMenuBot> bots(int account) {
+        final TLGen_AttachMenuBots_attachMenuBots all = MediaDataController.getInstance(account).getAttachMenuBots();
+        final List<TLGen_AttachMenuBot_attachMenuBot> bots = new ArrayList<>();
         if (all == null) return bots;
-        for (TLRPC.TL_attachMenuBot bot : all.bots) {
+        for (TLGen_AttachMenuBot one : all.bots) {
+            if (!(one instanceof TLGen_AttachMenuBot_attachMenuBot)) continue;
+            final TLGen_AttachMenuBot_attachMenuBot bot = (TLGen_AttachMenuBot_attachMenuBot) one;
             if (bot.show_in_side_menu && !bot.inactive && !bot.side_menu_disclaimer_needed && !Locks.sealed(account, bot.bot_id)) bots.add(bot);
         }
         return bots;
@@ -410,7 +412,7 @@ public final class MainMenu {
     public static void addBots(BaseFragment f, ItemOptions to) {
         final int account = f.getCurrentAccount();
         if (!(f.getParentActivity() instanceof LaunchActivity)) return;
-        for (TLRPC.TL_attachMenuBot bot : bots(account)) {
+        for (TLGen_AttachMenuBot_attachMenuBot bot : bots(account)) {
             to.addBot(bot, () -> LaunchActivity.showAttachMenuBot((LaunchActivity) f.getParentActivity(), account, bot, null, true), () -> BotWebViewSheet.deleteBot(account, bot.bot_id, null));
         }
     }

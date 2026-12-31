@@ -50,7 +50,7 @@ import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BulletinFactory;
@@ -303,7 +303,7 @@ public final class Accounts {
 
     private static void leave(int account) {
         changed(account);
-        final TL_account.updateStatus gone = new TL_account.updateStatus();
+        final TLMethod_account_updateStatus gone = new TLMethod_account_updateStatus();
         gone.offline = true;
         ConnectionsManager.getInstance(account).sendRequest(gone, (answer, error) -> AndroidUtilities.runOnUIThread(() -> connect(account)));
         AndroidUtilities.runOnUIThread(() -> connect(account), 3000);
@@ -474,13 +474,13 @@ public final class Accounts {
     }
 
     private static Bitmap photo(int account) {
-        final TLRPC.User user = UserConfig.getInstance(account).getCurrentUser();
+        final TLGen_User user = UserConfig.getInstance(account).getCurrentUser();
         return round(account, smallPhoto(user), new AvatarDrawable(user));
     }
 
     private static TLRPC.FileLocation smallPhoto(TLObject who) {
-        if (who instanceof TLRPC.Chat) return ((TLRPC.Chat) who).photo == null ? null : ((TLRPC.Chat) who).photo.photo_small;
-        return ((TLRPC.User) who).photo == null ? null : ((TLRPC.User) who).photo.photo_small;
+        if (who instanceof TLGen_Chat) return ((TLGen_Chat) who).photo == null ? null : ((TLGen_Chat) who).photo.photo_small;
+        return ((TLGen_User) who).photo == null ? null : ((TLGen_User) who).photo.photo_small;
     }
 
     /** The photo when it is on the phone, else the letters. */

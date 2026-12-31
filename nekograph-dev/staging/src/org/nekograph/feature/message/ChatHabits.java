@@ -13,7 +13,7 @@ import org.nekograph.design.Pages;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.URLSpanReplacement;
 
@@ -84,7 +84,7 @@ public final class ChatHabits {
 
     /** An admin who may not post has the bar too. */
     public static boolean hidesMuteBar(ChatActivity chat) {
-        final TLRPC.Chat c = chat.getCurrentChat();
+        final TLGen_Chat c = chat.getCurrentChat();
         return noMuteBar.on() && chat.getChatMode() == ChatActivity.MODE_DEFAULT && !chat.isReport() && ChatObject.isChannelAndNotMegaGroup(c) && !ChatObject.isNotInChat(c) && !ChatObject.canWriteToChat(c);
     }
 

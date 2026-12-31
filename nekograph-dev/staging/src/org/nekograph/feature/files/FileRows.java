@@ -21,6 +21,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Cells.ContextLinkCell;
 import org.telegram.ui.Cells.GraySectionCell;
@@ -244,7 +245,7 @@ final class FileRows {
     }
 
     private void openLink(SharedLinkCell cell, MessageObject m) {
-        final TLRPC.WebPage web = MessageObject.getMedia(m.messageOwner) == null ? null : MessageObject.getMedia(m.messageOwner).webpage;
+        final TLGen_WebPage web = MessageObject.getMedia(m.messageOwner) == null ? null : MessageObject.getMedia(m.messageOwner).webpage;
         if (web != null && web.cached_page != null) page.createArticleViewer(false).open(m);
         else if (web != null && web.url != null) Browser.openUrl(page.getParentActivity(), web.url);
         else if (cell.getLink(0) != null) Browser.openUrl(page.getParentActivity(), cell.getLink(0));
@@ -252,7 +253,7 @@ final class FileRows {
 
     private final SharedLinkCell.SharedLinkCellDelegate links = new SharedLinkCell.SharedLinkCellDelegate() {
         @Override
-        public void needOpenWebView(TLRPC.WebPage web, MessageObject m) {
+        public void needOpenWebView(TLGen_WebPage web, MessageObject m) {
             Browser.openUrl(page.getParentActivity(), web.url);
         }
 

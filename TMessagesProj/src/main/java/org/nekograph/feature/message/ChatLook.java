@@ -6,7 +6,7 @@ import org.nekograph.design.Pages;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 /** Small switches for the messages of a chat. */
 public final class ChatLook {
@@ -46,7 +46,7 @@ public final class ChatLook {
         return m.isAnyKindOfSticker() && !m.isDice() && !m.isAnimatedEmoji();
     }
 
-    public static String name(TLRPC.User user) {
+    public static String name(TLGen_User user) {
         final String name = UserObject.getUserName(user), at = username.on() ? UserObject.getPublicUsername(user) : null;
         return at == null ? name : name + " [@" + at + "]";
     }

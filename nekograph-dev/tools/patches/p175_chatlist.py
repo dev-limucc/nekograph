@@ -61,7 +61,7 @@ x.after(T, '        other.addSubItem(toggle_id, R.drawable.msg_discussion, getSt
 
 # ---- the icons of cloud folders
 FI, S = 'org.nekograph.feature.tabs.FolderIcons.', M + 'MessagesStorage.java'
-x.after(S, '    public void checkLoadedRemoteFilters(ArrayList<TLRPC.DialogFilter> vector, Runnable onDone) {\n', '        ' + FI + 'loaded(currentAccount, vector); // NEKO:RD5\n')
+x.after(S, '    public void checkLoadedRemoteFilters(ArrayList<TLGen_DialogFilter> vector, Runnable onDone) {\n', '        ' + FI + 'loaded(currentAccount, vector); // NEKO:RD5\n')
 x.after(C, '                        loadRemoteFilters(false);\n', '                        ' + FI + 'check(currentAccount); // NEKO:RD5\n')
 x.after(C, '        dialogFiltersById.remove(filter.id);\n', '        ' + FI + 'removed(currentAccount, filter.id); // NEKO:RD5\n')
 F = U + 'FilterCreateActivity.java'

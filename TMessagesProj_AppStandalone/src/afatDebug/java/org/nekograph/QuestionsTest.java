@@ -69,7 +69,13 @@ public final class QuestionsTest {
             final View no = question.findViewWithTag(DialogInterface.BUTTON_NEGATIVE);
             if (no != null) no.performClick();
         }
-        AndroidUtilities.runOnUIThread(() -> next(i + 1), 150);
+        gone(i, 30);
+    }
+
+    /** A cancelled question leaves with an animation. */
+    private void gone(int i, int times) {
+        if (times > 0 && !questions().isEmpty()) AndroidUtilities.runOnUIThread(() -> gone(i, times - 1), 100);
+        else AndroidUtilities.runOnUIThread(() -> next(i + 1), 150);
     }
 
     private static String fault(String[] says) {

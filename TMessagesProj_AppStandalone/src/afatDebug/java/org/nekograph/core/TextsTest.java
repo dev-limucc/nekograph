@@ -3,7 +3,7 @@ package org.nekograph.core;
 import org.nekograph.Check;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.MessagesController;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,24 +41,24 @@ public final class TextsTest {
     /** The list of contacts makes its sections with the same letter. */
     private static void sections(int account) {
         final ContactsController contacts = ContactsController.getInstance(account);
-        final ArrayList<TLRPC.TL_contact> before = new ArrayList<>(contacts.contacts);
+        final ArrayList<TLGen_Contact> before = new ArrayList<>(contacts.contacts);
         contacts.contacts.clear();
         final String[] names = {SMILE + " Ann", SMILE + " Bob", UZ + " Carl", "Dora"};
         for (int i = 0; i < names.length; i++) {
-            final TLRPC.User user = new TLRPC.TL_user();
+            final TLGen_User user = new TLGen_User_user();
             user.id = 880_000_190L + i;
             user.first_name = names[i];
             user.contact = true;
             user.flags = 2;
             MessagesController.getInstance(account).putUser(user, false);
-            final TLRPC.TL_contact row = new TLRPC.TL_contact();
+            final TLGen_Contact row = new TLGen_Contact();
             row.user_id = user.id;
             contacts.contacts.add(row);
         }
         contacts.nekoRebuildSections();
         final StringBuilder got = new StringBuilder();
         for (String letter : new String[]{SMILE, UZ, "D"}) {
-            final List<TLRPC.TL_contact> section = contacts.usersSectionsDict.get(letter);
+            final List<TLGen_Contact> section = contacts.usersSectionsDict.get(letter);
             got.append(section == null ? 0 : section.size()).append(' ');
         }
         Check.same("sections of the contacts", "2 1 1 of 3", got + "of " + contacts.sortedUsersSectionsArray.size());

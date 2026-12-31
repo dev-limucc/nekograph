@@ -39,6 +39,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.SimpleActionBar;
@@ -107,7 +108,7 @@ public final class FilesTest {
                     final int chosen = ((SparseArray<?>[]) SaveTest.field(media(profile[0]), "selectedFiles"))[0].size();
                     Proof.that(chosen == 4, "Select between in shared media takes the two between them", chosen);
                     media(profile[0]).closeActionMode();
-                    Proof.forget(account, TLRPC.TL_messages_search.class);
+                    Proof.forget(account, TLMethod_messages_search.class);
                     tab(profile[0]).performLongClick();
                 })
                 .until(6000, FilesTest::isReady)
@@ -192,8 +193,8 @@ public final class FilesTest {
     /** The oldest of the made-up files is number 47. */
     private static boolean asksForMore(int account) throws Exception {
         for (Object waits : ((Map<?, ?>) SaveTest.field(ConnectionsManager.getInstance(account), "requestCallbacks")).values()) {
-            final TLRPC.TL_messages_search search = SaveTest.caught(waits, TLRPC.TL_messages_search.class);
-            if (search != null && search.filter instanceof TLRPC.TL_inputMessagesFilterDocument && search.peer.channel_id == -CHAT && search.offset_id == 47) return true;
+            final TLMethod_messages_search search = SaveTest.caught(waits, TLMethod_messages_search.class);
+            if (search != null && search.filter instanceof TLGen_MessagesFilter_inputMessagesFilterDocument && search.peer.channel_id == -CHAT && search.offset_id == 47) return true;
         }
         return false;
     }
@@ -281,7 +282,7 @@ public final class FilesTest {
 
     /** The owner may delete nothing in this group. */
     private static Proof bin(int account) throws Exception {
-        final TLRPC.Chat group = MessagesController.getInstance(account).getChat(-CHAT);
+        final TLGen_Chat group = MessagesController.getInstance(account).getChat(-CHAT);
         final MessageObject[] file = {null};
         return new Proof("files2")
                 .until(6000, FilesTest::isReady)
@@ -299,7 +300,7 @@ public final class FilesTest {
                 .until(3000, FilesTest::hasBin)
                 .then(400, () -> {
                     Proof.that(hasBin(), "there is one as soon as it is", "there is none");
-                    Proof.forget(account, TLRPC.TL_channels_deleteMessages.class);
+                    Proof.forget(account, TLMethod_channels_deleteMessages.class);
                     call(page(), "onMenu", DELETE);
                 })
                 .then(600, () -> {
@@ -308,7 +309,7 @@ public final class FilesTest {
                 })
                 .until(3000, () -> !MediaFile.of(file[0]).place().exists())
                 .then(400, () -> {
-                    final boolean gone = !MediaFile.of(file[0]).place().exists(), asked = Proof.asked(account, TLRPC.TL_channels_deleteMessages.class) != null;
+                    final boolean gone = !MediaFile.of(file[0]).place().exists(), asked = Proof.asked(account, TLMethod_channels_deleteMessages.class) != null;
                     Proof.that(gone && chosen() == 0 && !asked, "then the file is gone, nothing is chosen any more and no server is asked", gone + ", " + chosen() + ", " + asked);
                     put(MediaFile.of(file[0]).place());
                     MessageActions.delete(page(), lastOfMany(account, file[0]), () -> {
@@ -327,7 +328,7 @@ public final class FilesTest {
                 })
                 .until(3000, () -> !MediaFile.of(file[0]).place().exists())
                 .then(400, () -> {
-                    final boolean gone = !MediaFile.of(file[0]).place().exists(), asked = Proof.asked(account, TLRPC.TL_channels_deleteMessages.class) != null;
+                    final boolean gone = !MediaFile.of(file[0]).place().exists(), asked = Proof.asked(account, TLMethod_channels_deleteMessages.class) != null;
                     Proof.that(gone && !asked, "and again only the file goes", gone + ", " + asked);
                     page().finishFragment();
                 });
@@ -529,17 +530,17 @@ public final class FilesTest {
                     Proof.that(icons.contains(getString(R.string.Delete)) && !icons.contains(getString(R.string.Forward)), "it can be deleted, not forwarded", icons);
                     final ActionBarMenuItem dots = (ActionBarMenuItem) Proof.find(header().getActionMode(), v -> v instanceof ActionBarMenuItem && getString(R.string.AccDescrMoreOptions).contentEquals("" + v.getContentDescription()));
                     Proof.that(!dots.isSubItemVisible(TRANSLATE), "and its words are not translated", "they are");
-                    Proof.forget(account, TLRPC.TL_messages_sendEncryptedService.class);
+                    Proof.forget(account, TLMethod_messages_sendEncryptedService.class);
                     call(page(), "onMenu", DELETE);
                 })
                 .then(700, () -> {
                     Proof.that(!Proof.dialog().isEmpty(), "Delete asks, although nobody has opened the chat yet", "nothing happens");
                     Proof.press(AlertDialog.BUTTON_POSITIVE);
                 })
-                .until(4000, () -> Proof.asked(account, TLRPC.TL_messages_sendEncryptedService.class) != null)
+                .until(4000, () -> Proof.asked(account, TLMethod_messages_sendEncryptedService.class) != null)
                 .then(200, () -> {
-                    Proof.that(Proof.asked(account, TLRPC.TL_messages_sendEncryptedService.class) != null, "then the other phone is told to delete it too", "it is not told");
-                    Proof.forget(account, TLRPC.TL_messages_sendEncryptedService.class);
+                    Proof.that(Proof.asked(account, TLMethod_messages_sendEncryptedService.class) != null, "then the other phone is told to delete it too", "it is not told");
+                    Proof.forget(account, TLMethod_messages_sendEncryptedService.class);
                     viewer.setParentActivity(LaunchActivity.instance);
                     final TLRPC.Message usual = TestReceiver.message(account, 21).messageOwner;
                     usual.media = ProtectedTest.photo(761_080);
@@ -595,7 +596,7 @@ public final class FilesTest {
         m.date = 1766600000 + i * 60;
         m.dialog_id = DialogObject.makeEncryptedDialogId(SECRET);
         m.from_id = MessagesController.getInstance(account).getPeer(PERSON);
-        m.peer_id = new TLRPC.TL_peerUser();
+        m.peer_id = new TLGen_Peer_peerUser();
         m.message = "Secret " + i;
         m.media = new TLRPC.TL_messageMediaEmpty();
         m.random_id = Utilities.random.nextLong();

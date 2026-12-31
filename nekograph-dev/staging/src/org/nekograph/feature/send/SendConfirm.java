@@ -24,6 +24,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.voip.VoIPService;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ChatActivity;
@@ -102,7 +103,7 @@ public final class SendConfirm {
     }
 
     /** go comes here once more and passes. Where no question can be shown the call starts: one from another app would be lost without a word. */
-    public static boolean call(TLRPC.User user, boolean video, Runnable go) {
+    public static boolean call(TLGen_User user, boolean video, Runnable go) {
         // Telegram goes back to the call that is running, or asks by itself whether it is to end
         if (confirmed || user == null || !asks(CALL) || isCalledAgain(user) || VoIPService.getSharedInstance() != null) return false;
         final BaseFragment page = LaunchActivity.getSafeLastFragment();
@@ -111,12 +112,12 @@ public final class SendConfirm {
     }
 
     /** The phone asks for the microphone or the camera now; Telegram starts the same call again after that. */
-    public static void callWaits(TLRPC.User user) {
+    public static void callWaits(TLGen_User user) {
         callee = user == null ? 0 : user.id;
         calledAt = SystemClock.elapsedRealtime();
     }
 
-    private static boolean isCalledAgain(TLRPC.User user) {
+    private static boolean isCalledAgain(TLGen_User user) {
         final boolean again = callee == user.id && SystemClock.elapsedRealtime() - calledAt < PERMISSION_TIME;
         callee = 0;
         return again;
@@ -186,7 +187,7 @@ public final class SendConfirm {
 
     /** A sticker or a GIF, also one that was found by its name. */
     public static boolean media(ChatActivity chat, Object media, String query, Object parent, Send send) {
-        final TLRPC.BotInlineResult found = media instanceof TLRPC.BotInlineResult ? (TLRPC.BotInlineResult) media : null;
+        final TLGen_BotInlineResult found = media instanceof TLGen_BotInlineResult ? (TLGen_BotInlineResult) media : null;
         final TLRPC.Document document = found != null ? found.document : media instanceof TLRPC.Document ? (TLRPC.Document) media : null;
         if (document == null && (found == null || found.content == null)) return false;
         final boolean gif = found != null || MessageObject.isGifDocument(document);
@@ -196,7 +197,7 @@ public final class SendConfirm {
     }
 
     /** What an inline bot offers. */
-    public static boolean inline(ChatActivity chat, TLRPC.BotInlineResult result, Send send) {
+    public static boolean inline(ChatActivity chat, TLGen_BotInlineResult result, Send send) {
         final boolean sticker = "sticker".equals(result.type);
         if (!mustAsk(chat, sticker ? STICKER : "gif".equals(result.type) ? GIF : "voice".equals(result.type) ? VOICE : TEXT)) return false;
         if (sticker && (MessageObject.isStickerDocument(result.document) || MessageObject.isAnimatedStickerDocument(result.document, true))) {
@@ -215,7 +216,7 @@ public final class SendConfirm {
     }
 
     /** Telegram's own preview with its send menu. */
-    private static void preview(ChatActivity chat, TLRPC.Document document, TLRPC.BotInlineResult found, boolean gif, String query, Object parent, Send send) {
+    private static void preview(ChatActivity chat, TLRPC.Document document, TLGen_BotInlineResult found, boolean gif, String query, Object parent, Send send) {
         final ContentPreviewViewer viewer = ContentPreviewViewer.getInstance();
         viewer.setParentActivity(chat.getParentActivity());
         viewer.setDelegate(new ContentPreviewViewer.ContentPreviewViewerDelegate() {
@@ -235,7 +236,7 @@ public final class SendConfirm {
             }
 
             @Override
-            public void openSet(TLRPC.InputStickerSet set, boolean clears) {
+            public void openSet(TLGen_InputStickerSet set, boolean clears) {
                 if (chat.getParentActivity() == null) return;
                 final StickersAlert pack = new StickersAlert(chat.getParentActivity(), chat, set, null, chat.getChatActivityEnterView(), chat.getResourceProvider(), false);
                 pack.setCalcMandatoryInsets(chat.isKeyboardVisible());

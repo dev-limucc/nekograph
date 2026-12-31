@@ -5,7 +5,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Cells.UserInfoCell;
 
 /** The month an account was made: Telegram's own word, else a guess from the ID, because IDs grow with time. */
@@ -24,7 +24,7 @@ public final class AccountAge {
     }
 
     /** "March 2019", as a guess "~ March 2019", or nothing. */
-    static String of(TLRPC.User user, TLRPC.PeerSettings settings) {
+    static String of(TLGen_User user, TLGen_PeerSettings settings) {
         if (settings != null && settings.registration_month != null) return UserInfoCell.displayDate(settings.registration_month);
         if (!guess.on() || user.bot || UserObject.isDeleted(user) || MessagesController.isSupportUser(user)) return "";
         return "~ " + LocaleController.formatYearMont(estimate(user.id, System.currentTimeMillis() / 1000), true);

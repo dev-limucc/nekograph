@@ -20,6 +20,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ChatActivity;
@@ -176,7 +177,7 @@ public final class StatsPage extends RowPage implements NotificationCenter.Notif
     /** What the other side is called; null where there are no two sides. */
     private String others() {
         if (ChatFace.isSaved(currentAccount, dialog) || isChannel()) return null;
-        final TLRPC.User person = getMessagesController().getUser(partner);
+        final TLGen_User person = getMessagesController().getUser(partner);
         if (person == null) return getString(R.string.NekoStatsOthers);
         return UserObject.isDeleted(person) ? getString(R.string.HiddenName) : UserObject.getFirstName(person);
     }
@@ -251,7 +252,7 @@ public final class StatsPage extends RowPage implements NotificationCenter.Notif
 
     private UItem member(long id, int messages) {
         final TLObject who = getMessagesController().getUserOrChat(id);
-        final UItem row = UItem.asProfileCell(who == null ? new TLRPC.TL_userEmpty() : who);
+        final UItem row = UItem.asProfileCell(who == null ? new TLGen_User_userEmpty() : who);
         row.dialogId = id;
         row.subtext = formatPluralStringComma("messages", messages);
         return row;

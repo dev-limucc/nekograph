@@ -69,6 +69,7 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.CacheChatsExceptionsFragment;
@@ -184,14 +185,14 @@ final class HiddenPagesTest {
         own.chats.addAll(chats(account, CHANNEL, OWN).chats);
         final Constructor<?> choice = Class.forName("org.telegram.ui.ChooseChannelFragment").getDeclaredConstructors()[0];
         choice.setAccessible(true);
-        page(account, "The channel for the own profile", "[Test channel 16]", "[Test channel 16, Test channel 8]", () -> (BaseFragment) choice.newInstance(own, 0L, (Utilities.Callback<TLRPC.Chat>) chat -> { }), HiddenPagesTest::nothing, HiddenPagesTest::names);
+        page(account, "The channel for the own profile", "[Test channel 16]", "[Test channel 16, Test channel 8]", () -> (BaseFragment) choice.newInstance(own, 0L, (Utilities.Callback<TLGen_Chat>) chat -> { }), HiddenPagesTest::nothing, HiddenPagesTest::names);
         page(account, "The group for the discussion of a channel", GROUPS, ALL_GROUPS, () -> {
             final ChatLinkActivity page = new ChatLinkActivity(-CHANNEL);
-            final TLRPC.TL_channelFull about = new TLRPC.TL_channelFull();
+            final TLGen_ChatFull_channelFull about = new TLGen_ChatFull_channelFull();
             about.id = -CHANNEL;
             page.setInfo(about);
             return page;
-        }, page -> answer(next(TLRPC.TL_channels_getGroupsForDiscussion.class), chats(account, OTHER, GROUP)), HiddenPagesTest::names);
+        }, page -> answer(next(TLMethod_channels_getGroupsForDiscussion.class), chats(account, OTHER, GROUP)), HiddenPagesTest::names);
         page(account, "The community for a channel", GROUPS, ALL_GROUPS, () -> new CommunityCreateActivity(with("dialog_id", CHANNEL)), page -> in(UI, () -> {
             set(page, "joinedCommunities", chats(account, OTHER, GROUP).chats);
             ((UniversalRecyclerView) SaveTest.field(page, "listView")).adapter.update(false);
@@ -211,9 +212,9 @@ final class HiddenPagesTest {
 
         page(account, "People to make an admin", FRIENDS, PEOPLE, () -> new ChatUsersActivity(with("chat_id", -OTHER, "type", ChatUsersActivity.TYPE_USERS, "selectType", ChatUsersActivity.SELECT_TYPE_ADMIN)), page -> {
             in(UI, () -> page.getSimpleActionBar().openSearchField("person", false));
-            final Object search = next(TLRPC.TL_contacts_search.class);
-            for (Object members : asked(TLRPC.TL_channels_getParticipants.class)) answer(members, new TLRPC.TL_channels_channelParticipants());
-            answer(search, new TLRPC.TL_contacts_found());
+            final Object search = next(TLMethod_contacts_search.class);
+            for (Object members : asked(TLMethod_channels_getParticipants.class)) answer(members, new TLGen_channels_ChannelParticipants_channelParticipants());
+            answer(search, new TLGen_contacts_Found());
         }, HiddenPagesTest::names);
     }
 
@@ -265,13 +266,13 @@ final class HiddenPagesTest {
 
     static void sheets(int account) throws Exception {
         final LaunchActivity activity = LaunchActivity.instance;
-        final TLRPC.TL_chat small = new TLRPC.TL_chat();
+        final TLGen_Chat_chat small = new TLGen_Chat_chat();
         small.id = 990_102;
         small.title = "Small group";
         small.photo = new TLRPC.TL_chatPhotoEmpty();
-        final TLRPC.TL_chatFull about = new TLRPC.TL_chatFull();
+        final TLGen_ChatFull_chatFull about = new TLGen_ChatFull_chatFull();
         about.id = small.id;
-        about.participants = new TLRPC.TL_chatParticipants();
+        about.participants = new TLGen_ChatParticipants_chatParticipants();
         page(account, "People to invite to a call", FRIENDS, PEOPLE, () -> new GroupVoipInviteAlert(activity, account, small, about, new LongSparseArray<>(), new HashSet<>()), HiddenPagesTest::nothing, HiddenPagesTest::names);
         page(account, "People to invite to a group", FRIENDS, PEOPLE, () -> new InviteMembersBottomSheet(activity, account, null, -OTHER, LaunchActivity.getLastFragment(), null), HiddenPagesTest::nothing, HiddenPagesTest::names);
         page(account, "Chats to leave with a deleted folder", GROUPS, ALL_GROUPS, () -> new FolderBottomSheet(LaunchActivity.getLastFragment(), WORK, Collections.singletonList(GROUP)), HiddenPagesTest::nothing, HiddenPagesTest::names);
@@ -279,7 +280,7 @@ final class HiddenPagesTest {
         final StoryPrivacyBottomSheet privacy = of(UI, () -> new StoryPrivacyBottomSheet(activity, 86400, null));
         both(account, "People and groups for a story", "[Person 1, Test group 3]", "[Person 1, Person 2, Test group 3, Test group 7]", () -> {
             final TreeSet<String> names = new TreeSet<>(Arrays.asList("Person 1", "Person 2", "Test group 3", "Test group 7")), found = new TreeSet<>();
-            for (Object one : (List<?>) call(privacy, "getUsers", false, true)) found.add(DialogObject.getName(account, one instanceof TLRPC.User ? ((TLRPC.User) one).id : -((TLRPC.Chat) one).id));
+            for (Object one : (List<?>) call(privacy, "getUsers", false, true)) found.add(DialogObject.getName(account, one instanceof TLGen_User ? ((TLGen_User) one).id : -((TLGen_Chat) one).id));
             names.retainAll(found);
             return names;
         });
@@ -300,7 +301,7 @@ final class HiddenPagesTest {
         final ArrayList<MessageObject> two = sent(account);
         final MessagesStorage storage = MessagesStorage.getInstance(account);
         for (MessageObject m : two) {
-            final TLRPC.TL_messages_messages page = new TLRPC.TL_messages_messages();
+            final TLGen_messages_Messages_messages page = new TLGen_messages_Messages_messages();
             page.messages.add(m.messageOwner);
             storage.putMessages(page, m.getDialogId(), -1, 0, false, 0, 0);
         }
@@ -368,10 +369,10 @@ final class HiddenPagesTest {
         });
         in(UI, () -> BackButtonMenu.clearPulledDialogs(list, 0));
 
-        final ArrayList<TLRPC.TL_attachMenuBot> bots = MediaDataController.getInstance(account).getAttachMenuBots().bots;
+        final ArrayList<TLGen_AttachMenuBot> bots =MediaDataController.getInstance(account).getAttachMenuBots().bots;
         in(UI, () -> {
             for (long id : new long[]{FRIEND, PERSON}) {
-                final TLRPC.TL_attachMenuBot bot = new TLRPC.TL_attachMenuBot();
+                final TLGen_AttachMenuBot_attachMenuBot bot = new TLGen_AttachMenuBot_attachMenuBot();
                 bot.bot_id = id;
                 bot.short_name = DialogObject.getName(account, id);
                 bot.show_in_side_menu = true;
@@ -411,8 +412,8 @@ final class HiddenPagesTest {
         m.date = 1766600000;
         m.dialog_id = person;
         m.peer_id = m.from_id = MessagesController.getInstance(account).getPeer(person);
-        m.action = new TLRPC.TL_messageActionPhoneCall();
-        m.action.reason = new TLRPC.TL_phoneCallDiscardReasonHangup();
+        m.action = new TLGen_MessageAction_messageActionPhoneCall();
+        m.action.reason = new TLGen_PhoneCallDiscardReason_phoneCallDiscardReasonHangup();
         return new MessageObject(account, m, false, false);
     }
 
@@ -423,7 +424,7 @@ final class HiddenPagesTest {
         m.dialog_id = person;
         m.peer_id = m.from_id = MessagesController.getInstance(account).getPeer(person);
         m.media = new TLRPC.TL_messageMediaGeoLive();
-        m.media.geo = new TLRPC.TL_geoPoint();
+        m.media.geo = new TLGen_GeoPoint_geoPoint();
         m.media.period = 3600;
         final LocationController.SharingLocationInfo info = new LocationController.SharingLocationInfo();
         info.did = person;

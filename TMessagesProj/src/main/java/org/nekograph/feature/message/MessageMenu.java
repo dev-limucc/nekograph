@@ -26,6 +26,7 @@ import org.nekograph.feature.select.MessageActions;
 import org.nekograph.items.ItemSet;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatActivity;
 
 import java.io.File;
@@ -160,7 +161,7 @@ public final class MessageMenu {
         ours.put(UZBEK, ours.get(PIECE));
         ours.put(FONT, FontFile.is(message) && MessageActions.file(chat, message) != null);
         ours.put(PROXIES, ProxyTools.canRead(message) && MessageActions.file(chat, message) != null);
-        ours.put(SPECIAL, open && message.contentType == 0 && chat.getCurrentEncryptedChat() == null && !MessageActions.isApart(message) && message.canForwardMessage());
+        ours.put(SPECIAL, open && message.contentType == ChatItemType.MESSAGE && chat.getCurrentEncryptedChat() == null && !MessageActions.isApart(message) && message.canForwardMessage());
         ours.put(ForwardMenu.QUOTE, open && options.contains(ChatActivity.OPTION_FORWARD));
         ours.put(AiTools.OPTION, AiTools.fits(chat, message, messages));
         // there the text could be copied
@@ -174,12 +175,12 @@ public final class MessageMenu {
         // the server gets the picture of a background
         ours.put(BACKGROUND, open && chat.getCurrentEncryptedChat() == null && isPicture(message) && MessageActions.file(chat, message) != null);
         ours.put(ID, message.getRealId() > 0 && !message.scheduled);
-        ours.put(DETAILS, message.contentType == 0);
+        ours.put(DETAILS, message.contentType == ChatItemType.MESSAGE);
         ours.put(EDITS, edited(messages) != null);
         final boolean saves = FileSave.canAll(messages) || open && StickerSave.can(message), seen = FileSave.isSeen(message);
         ours.put(GALLERY, saves && seen && ITEMS.isShown("gallery") && Collections.disjoint(options, GALLERIES));
         ours.put(SAVE, saves && !seen && !options.contains(ChatActivity.OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC));
-        ours.put(BOOKMARK, message.contentType == 0 && !MessageActions.isApart(message) && (message.getId() > 0 || chat.getCurrentEncryptedChat() != null));
+        ours.put(BOOKMARK, message.contentType == ChatItemType.MESSAGE && !MessageActions.isApart(message) && (message.getId() > 0 || chat.getCurrentEncryptedChat() != null));
 
         final List<Integer> oldOptions = new ArrayList<>(options), oldIcons = new ArrayList<>(icons);
         final List<CharSequence> oldNames = new ArrayList<>(names);

@@ -10,7 +10,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.SerializedData;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.WallpapersListActivity;
@@ -88,10 +88,10 @@ public final class OwnWallpaper {
     }
 
     /** picture: a photo of the user; made: a wallpaper of Telegram, or the pattern over the colours of info. */
-    public static boolean keep(File picture, Theme.OverrideWallpaperInfo info, TLRPC.WallPaper made) {
+    public static boolean keep(File picture, Theme.OverrideWallpaperInfo info, TLGen_WallPaper made) {
         if (chosenFor == null) return false;
-        final TLRPC.WallPaper wallpaper = picture == null && made != null && made.document != null ? new TLRPC.TL_wallPaper() : new TLRPC.TL_wallPaperNoFile();
-        if (wallpaper instanceof TLRPC.TL_wallPaper) {
+        final TLGen_WallPaper wallpaper = picture == null && made != null && made.document != null ? new TLGen_WallPaper_wallPaper() : new TLGen_WallPaper_wallPaperNoFile();
+        if (wallpaper instanceof TLGen_WallPaper_wallPaper) {
             wallpaper.id = made.id;
             wallpaper.access_hash = made.access_hash;
             wallpaper.slug = made.slug;
@@ -128,16 +128,16 @@ public final class OwnWallpaper {
         return true;
     }
 
-    public static TLRPC.WallPaper of(int account, long dialogId) {
+    public static TLGen_WallPaper of(int account, long dialogId) {
         return of(key(account, dialogId));
     }
 
-    public static TLRPC.WallPaper of(String key) {
+    public static TLGen_WallPaper of(String key) {
         final String saved = store().getString(key, null);
         if (saved == null) return null;
         try {
             final SerializedData data = new SerializedData(Utilities.hexToBytes(saved));
-            final TLRPC.WallPaper wallpaper = TLRPC.WallPaper.TLdeserialize(data, data.readInt32(true), true);
+            final TLGen_WallPaper wallpaper = TLGen_WallPaper.TLdeserialize(data, data.readInt32(true), true);
             wallpaper.uploadingImage = store().getString(key + FILE, null);
             wallpaper.slug = store().getString(key + SLUG, wallpaper.slug);
             return wallpaper;

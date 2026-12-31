@@ -8,7 +8,7 @@ import org.nekograph.Proof;
 import org.nekograph.TestReceiver;
 import org.nekograph.feature.lock.ChatLockTest;
 import org.telegram.messenger.MessagesController;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.LaunchActivity;
@@ -36,7 +36,7 @@ public final class LastChatTest {
     }
 
     private static void memory(int account, ChatActivity chat) {
-        final TLRPC.Chat group = chat.getCurrentChat();
+        final TLGen_Chat group = chat.getCurrentChat();
         remember(account, PERSON);
         group.forum = true;
         LastChat.seen(chat);

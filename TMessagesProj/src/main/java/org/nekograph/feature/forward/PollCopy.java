@@ -8,6 +8,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,7 +27,7 @@ final class PollCopy {
         if (DialogObject.isEncryptedDialog(chat)) return false;
         if (media instanceof TLRPC.TL_messageMediaToDo) return UserConfig.getInstance(account).isPremium() && !ChatObject.isChannelAndNotMegaGroup(-chat, account);
         if (!(media instanceof TLRPC.TL_messageMediaPoll) || hasPictures((TLRPC.TL_messageMediaPoll) media)) return false;
-        final TLRPC.User user = MessagesController.getInstance(account).getUser(chat);
+        final TLGen_User user = MessagesController.getInstance(account).getUser(chat);
         return chat < 0 || UserObject.isUserSelf(user) || UserObject.isBot(user);
     }
 
@@ -38,8 +39,8 @@ final class PollCopy {
 
     static TLRPC.TL_messageMediaPoll poll(TLRPC.TL_messageMediaPoll from, boolean channel) {
         final TLRPC.TL_messageMediaPoll media = new TLRPC.TL_messageMediaPoll();
-        final TLRPC.Poll old = from.poll, poll = media.poll = new TLRPC.TL_poll();
-        media.results = new TLRPC.TL_pollResults();
+        final TLGen_Poll old = from.poll, poll = media.poll = new TLGen_Poll_poll();
+        media.results = new TLGen_PollResults_pollResults();
         poll.creator = true;
         poll.question = old.question;
         // a quiz needs its right answers, and the server tells them only after the vote
@@ -68,14 +69,14 @@ final class PollCopy {
         final ArrayList<Integer> right = new ArrayList<>();
         if (!media.poll.quiz || media.results == null) return right;
         for (int i = 0; i < media.poll.answers.size(); i++) {
-            for (TLRPC.PollAnswerVoters votes : media.results.results) if (votes.correct && Arrays.equals(votes.option, media.poll.answers.get(i).option)) right.add(i);
+            for (TLGen_PollAnswerVoters votes : media.results.results) if (votes.correct && Arrays.equals(votes.option, media.poll.answers.get(i).option)) right.add(i);
         }
         return right;
     }
 
     static TLRPC.TL_messageMediaToDo list(TLRPC.TL_messageMediaToDo from) {
         final TLRPC.TL_messageMediaToDo media = new TLRPC.TL_messageMediaToDo();
-        media.todo = new TLRPC.TodoList();
+        media.todo = new TLGen_TodoList();
         media.todo.title = from.todo.title;
         media.todo.list.addAll(from.todo.list);
         media.todo.others_can_append = from.todo.others_can_append;

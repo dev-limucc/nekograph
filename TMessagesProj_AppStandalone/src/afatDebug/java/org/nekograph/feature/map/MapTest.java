@@ -34,6 +34,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.ChatAttachAlertLocationLayout;
@@ -292,7 +293,7 @@ public final class MapTest {
         live.flags = 1;
         live.heading = 90;
         live.period = 3600;
-        final TLRPC.TL_messages_messages list = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages list = new TLGen_messages_Messages_messages();
         list.messages.add(message(account, 2, live, 41.31, 69.21));
         list.messages.add(message(account, 1, new TLRPC.TL_messageMediaGeo(), 41.3, 69.2));
         MessagesStorage.getInstance(account).putMessages(list, GROUP, -1, 0, false, 0, 0);
@@ -305,11 +306,11 @@ public final class MapTest {
         m.peer_id = MessagesController.getInstance(account).getPeer(GROUP);
         m.from_id = m.peer_id;
         if (media instanceof TLRPC.TL_messageMediaGeoLive) {
-            m.from_id = new TLRPC.TL_peerUser();
+            m.from_id = new TLGen_Peer_peerUser();
             m.from_id.user_id = PERSON;
         }
         m.media = media;
-        media.geo = new TLRPC.TL_geoPoint();
+        media.geo = new TLGen_GeoPoint_geoPoint();
         media.geo.lat = latitude;
         media.geo._long = longitude;
         return m;

@@ -17,7 +17,7 @@ import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
@@ -33,14 +33,14 @@ public final class LoginExtras {
     private LoginExtras() {
     }
 
-    public static void attach(LinearLayout phoneView, int account, Utilities.Callback<TLRPC.TL_auth_authorization> onAuthorized, Runnable onPasswordNeeded) {
+    public static void attach(LinearLayout phoneView, int account, Utilities.Callback<TLGen_auth_Authorization_authorization> onAuthorized, Runnable onPasswordNeeded) {
         final Context context = phoneView.getContext();
         final TextView button = button(phoneView, R.string.NekoQrLogin, true);
         button.setOnClickListener(v -> {
             AndroidUtilities.hideKeyboard(phoneView.findFocus());
             new QrLoginSheet(context, account, new QrLoginSheet.Callback() {
                 @Override
-                public void onAuthorized(TLRPC.TL_auth_authorization authorization) {
+                public void onAuthorized(TLGen_auth_Authorization_authorization authorization) {
                     onAuthorized.run(authorization);
                 }
 

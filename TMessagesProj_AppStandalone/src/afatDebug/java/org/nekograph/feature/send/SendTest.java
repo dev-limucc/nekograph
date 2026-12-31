@@ -32,7 +32,9 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.ChatActivityEnterView;
@@ -116,7 +118,7 @@ public final class SendTest {
                 .then(500, () -> {
                     Proof.that(Proof.dialog().contains(question), "a GIF of the keyboard asks", Proof.dialog());
                     Proof.press(AlertDialog.BUTTON_NEGATIVE);
-                    final TLRPC.Chat group = chat.getCurrentChat();
+                    final TLGen_Chat group = chat.getCurrentChat();
                     group.creator = false;
                     group.default_banned_rights = new TLRPC.TL_chatBannedRights();
                     group.send_paid_messages_stars = 5;
@@ -149,23 +151,23 @@ public final class SendTest {
 
     private static ArrayList<MessageObject> some(ChatActivity chat, int n) {
         final ArrayList<MessageObject> some = new ArrayList<>();
-        for (MessageObject m : chat.messages) if (some.size() < n && m.contentType == 0 && m.getId() > 0 && m.isMediaEmpty()) some.add(m);
+        for (MessageObject m : chat.messages) if (some.size() < n && m.contentType == ChatItemType.MESSAGE && m.getId() > 0 && m.isMediaEmpty()) some.add(m);
         return some;
     }
 
-    private static TLRPC.BotInlineResult article() {
-        final TLRPC.TL_botInlineResult result = new TLRPC.TL_botInlineResult();
+    private static TLGen_BotInlineResult article() {
+        final TLGen_BotInlineResult_botInlineResult result = new TLGen_BotInlineResult_botInlineResult();
         result.id = "1";
         result.type = "article";
         result.title = "Made up";
-        result.send_message = new TLRPC.TL_botInlineMessageText();
+        result.send_message = new TLGen_BotInlineMessage_botInlineMessageText();
         result.send_message.message = "made up";
         return result;
     }
 
     /** One result in the list over the field, and a tap on it. */
     private static void offer(ChatActivity chat) throws Exception {
-        final ArrayList<TLRPC.BotInlineResult> results = new ArrayList<>();
+        final ArrayList<TLGen_BotInlineResult> results = new ArrayList<>();
         results.add(article());
         final MentionsContainerView list = (MentionsContainerView) SaveTest.field(chat, "mentionContainer");
         Proof.put(list.getAdapter(), "searchResultBotContext", results);
@@ -175,7 +177,7 @@ public final class SendTest {
     /** In the chat with the first person; the phone refuses the microphone by itself, without its own dialog. */
     public static String call(int account) {
         final ChatActivity chat = Proof.chat();
-        final TLRPC.User first = chat.getCurrentUser(), second = MessagesController.getInstance(account).getUser(PEOPLE + 2);
+        final TLGen_User first = chat.getCurrentUser(), second = MessagesController.getInstance(account).getUser(PEOPLE + 2);
         final String question = getString(R.string.NekoConfirmCall);
         SendConfirm.kinds.set(63);
         return new Proof("call")
@@ -234,12 +236,12 @@ public final class SendTest {
         Proof.put(ConnectionsManager.getInstance(account), "isUpdating", false);
     }
 
-    private static void start(int account, TLRPC.User user) throws Exception {
+    private static void start(int account, TLGen_User user) throws Exception {
         connect(account);
         VoIPHelper.startCall(user, false, true, Proof.chat().getParentActivity(), null, AccountInstance.getInstance(account));
     }
 
-    private static boolean waits(TLRPC.User user) throws Exception {
+    private static boolean waits(TLGen_User user) throws Exception {
         return (long) SaveTest.field(SendConfirm.class, "callee") == user.id;
     }
 
@@ -284,9 +286,9 @@ public final class SendTest {
                 .run();
     }
 
-    private static void game(int account, TLRPC.InputPeer to) {
-        final TLRPC.TL_inputGameShortName id = new TLRPC.TL_inputGameShortName();
-        id.bot_id = new TLRPC.TL_inputUserEmpty();
+    private static void game(int account, TLGen_InputPeer to) {
+        final TLGen_InputGame_inputGameShortName id = new TLGen_InputGame_inputGameShortName();
+        id.bot_id = new TLGen_InputUser_inputUserEmpty();
         id.short_name = "made_up";
         final TLRPC.TL_inputMediaGame game = new TLRPC.TL_inputMediaGame();
         game.id = id;
@@ -520,7 +522,7 @@ public final class SendTest {
     private static TLRPC.Document sticker() {
         final TLRPC.TL_documentAttributeSticker about = new TLRPC.TL_documentAttributeSticker();
         about.alt = "\uD83D\uDC4B";
-        about.stickerset = new TLRPC.TL_inputStickerSetID();
+        about.stickerset = new TLGen_InputStickerSet_inputStickerSetID();
         about.stickerset.id = about.stickerset.access_hash = 1;
         return document("image/webp", about);
     }

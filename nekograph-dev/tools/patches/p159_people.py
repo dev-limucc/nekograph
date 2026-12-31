@@ -8,10 +8,10 @@ HOOK, HEAD = 'org.nekograph.Hook.', 'org.nekograph.core.Texts.head('
 FIRST = 'org.telegram.ui.Components.AvatarDrawable.takeFirstCharacter('
 
 # ---- a person who is not in memory is compared with what the database has
-x.sub(M + 'MessagesStorage.java', '''            TLRPC.User user = users.get(a);
+x.sub(M + 'MessagesStorage.java', '''            TLGen_User user = users.get(a);
             if (user == null) continue;
             if (user.min) {
-''', '''            TLRPC.User user = users.get(a);
+''', '''            TLGen_User user = users.get(a);
             if (user == null) continue;
             org.nekograph.feature.people.PersonEvents.saved(currentAccount, user); // NEKO:PX1
             if (user.min) {

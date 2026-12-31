@@ -6,7 +6,7 @@ M = G + 'messenger/MessagesController.java'; F = G + 'ui/Components/FilterTabsVi
 # the list of tabs: everything that talks to the server keeps using the field dialogFilters
 x.sub(M, '            return frozenDialogFilters;\n        }\n        return dialogFilters;\n', '            return frozenDialogFilters;\n        }\n        return ' + H + 'tabs(currentAccount, dialogFilters); // NEKO:T1\n')
 x.sub(M, '        frozenDialogFilters = new ArrayList<>(dialogFilters);\n', '        frozenDialogFilters = new ArrayList<>(getDialogFilters()); // NEKO:T2\n')
-x.after(M, '    private void maybeSaveFilterCache(DialogFilter filter, ArrayList<TLRPC.Dialog> dialogs) {\n', '        if (filter != null && dialogs != null) ' + H + 'sortTab(currentAccount, filter, dialogs); // NEKO:T3\n')
+x.after(M, '    private void maybeSaveFilterCache(DialogFilter filter, ArrayList<TLGen_Dialog> dialogs) {\n', '        if (filter != null && dialogs != null) ' + H + 'sortTab(currentAccount, filter, dialogs); // NEKO:T3\n')
 x.sub(M, '            Collections.sort(allDialogs, dialogComparator);\n        } catch (Exception e) {}\n        isLeftPromoChannel = true;\n', '            Collections.sort(allDialogs, dialogComparator);\n            ' + H + 'sortTab(currentAccount, null, allDialogs); // NEKO:T4\n        } catch (Exception e) {}\n        isLeftPromoChannel = true;\n')
 # the bar
 x.sub(F, '    private static final float TAB_PADDING_WIDTH = 24;\n', '    private float TAB_PADDING_WIDTH = 24; // NEKO:T5\n')

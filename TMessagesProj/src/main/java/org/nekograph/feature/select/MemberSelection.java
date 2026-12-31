@@ -18,6 +18,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleActionBar;
 import org.telegram.ui.ChatUsersActivity;
@@ -38,7 +39,7 @@ public final class MemberSelection extends RowSelection<TLObject> {
 
         TLObject participant(long id);
 
-        TLRPC.Chat chat();
+        TLGen_Chat chat();
 
         /** Takes the person out of the chat, or off the list of removed users. */
         void remove(long id);
@@ -79,14 +80,14 @@ public final class MemberSelection extends RowSelection<TLObject> {
     @Override
     TLObject at(int position) {
         TLObject row = page.row(position);
-        if (row instanceof TLRPC.User) row = page.participant(((TLRPC.User) row).id);
+        if (row instanceof TLGen_User) row = page.participant(((TLGen_User) row).id);
         final long id = id(row);
         if (id == 0 || id == UserConfig.getInstance(fragment.getCurrentAccount()).getClientUserId()) return null;
         return row instanceof TLRPC.TL_channelParticipantCreator || row instanceof TLRPC.TL_chatParticipantCreator ? null : row;
     }
 
     private boolean canRemove(TLObject member) {
-        final TLRPC.Chat chat = page.chat();
+        final TLGen_Chat chat = page.chat();
         if (chat == null) return false;
         if (isUnblock()) return ChatObject.canBlockUsers(chat);
         if (member instanceof TLRPC.ChannelParticipant) {
@@ -126,9 +127,9 @@ public final class MemberSelection extends RowSelection<TLObject> {
 
     private void add() {
         final MessagesController controller = fragment.getMessagesController();
-        final ArrayList<TLRPC.User> users = new ArrayList<>();
+        final ArrayList<TLGen_User> users = new ArrayList<>();
         for (long id : ids()) {
-            final TLRPC.User user = id > 0 ? controller.getUser(id) : null;
+            final TLGen_User user = id > 0 ? controller.getUser(id) : null;
             if (user != null) users.add(user);
         }
         PeopleActions.addToChat(fragment, users, this::close);

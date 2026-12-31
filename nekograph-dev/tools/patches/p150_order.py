@@ -11,7 +11,7 @@ x.sub(S, '        if (org.nekograph.Hook.resend(currentAccount, messages, peer, 
 x.sub(S, '''                return 0;
             }
             if (DialogObject.isUserDialog(peer)) {
-                TLRPC.User sendToUser = getMessagesController().getUser(peer);
+                TLGen_User sendToUser = getMessagesController().getUser(peer);
                 if (sendToUser == null) {
                     return 0;
                 }
@@ -21,7 +21,7 @@ x.sub(S, '''                return 0;
             final Integer resent = org.nekograph.Hook.resend({HOW}); // NEKO:KO5
             if (resent != null) return resent;
             if (DialogObject.isUserDialog(peer)) {{
-                TLRPC.User sendToUser = getMessagesController().getUser(peer);
+                TLGen_User sendToUser = getMessagesController().getUser(peer);
                 if (sendToUser == null) {{
                     return 0;
                 }}

@@ -14,6 +14,7 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Components.ChatActivityTopPanelLayout;
 
 import java.util.ArrayList;
@@ -45,7 +46,7 @@ public final class PartOfChat extends MultiChatPage {
     }
 
     private void ask(List<TLRPC.Message> found, Runnable action) {
-        ServerMessages.load(currentAccount, half, member == 0 ? ServerMessages.all(currentAccount, half, before, PAGE) : ServerMessages.ofMember(currentAccount, half, member, new TLRPC.TL_inputMessagesFilterEmpty(), before, PAGE), got -> {
+        ServerMessages.load(currentAccount, half, member == 0 ? ServerMessages.all(currentAccount, half, before, PAGE) : ServerMessages.ofMember(currentAccount, half, member, new TLGen_MessagesFilter_inputMessagesFilterEmpty(), before, PAGE), got -> {
             if (isFinishing()) return;
             for (TLRPC.Message m : got) if (member != 0 || m instanceof TLRPC.TL_messageService) found.add(m);
             more = !got.isEmpty() && got.get(got.size() - 1).id > 1;
@@ -111,7 +112,7 @@ public final class PartOfChat extends MultiChatPage {
 
     @Override
     protected boolean canDelete() {
-        final TLRPC.Chat chat = getMessagesController().getChat(-dialog);
+        final TLGen_Chat chat = getMessagesController().getChat(-dialog);
         return !ChatObject.isChannel(chat) || member == getUserConfig().getClientUserId() || ChatObject.canUserDoAdminAction(chat, ChatObject.ACTION_DELETE_MESSAGES);
     }
 

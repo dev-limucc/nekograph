@@ -20,6 +20,7 @@ import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.VideoEditedInfo;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.ChatAttachAlertPhotoLayout;
@@ -202,7 +203,7 @@ public final class RoundTest {
         RoundFromVideo.on.set(0);
         offered(chat, "switched off: no", false, video);
         RoundFromVideo.on.set(1);
-        final TLRPC.Chat group = chat.getCurrentChat();
+        final TLGen_Chat group = chat.getCurrentChat();
         final TLRPC.TL_chatBannedRights before = group.default_banned_rights;
         group.creator = false;
         group.default_banned_rights = new TLRPC.TL_chatBannedRights();

@@ -36,7 +36,7 @@ import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.VideoEditedInfo;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
@@ -313,7 +313,7 @@ public final class Painting extends PhotoViewer.EmptyPhotoViewerProvider {
 
     private void sendMany(VideoEditedInfo info, boolean notify, int date, int repeat, boolean asFile) {
         final List<Long> chats = new ArrayList<>();
-        for (TLRPC.Dialog d : MessagesController.getInstance(chat.getCurrentAccount()).dialogsForward) {
+        for (TLGen_Dialog d : MessagesController.getInstance(chat.getCurrentAccount()).dialogsForward) {
             // nothing can be planned for a secret chat: it would go at once
             if ((entry.ttl == 0 || takesTimer(d.id)) && (date == 0 || !DialogObject.isEncryptedDialog(d.id))) chats.add(d.id);
         }
@@ -326,7 +326,7 @@ public final class Painting extends PhotoViewer.EmptyPhotoViewerProvider {
 
     /** A picture that disappears can only go to a person, as in the editor. */
     private boolean takesTimer(long to) {
-        final TLRPC.User user = MessagesController.getInstance(chat.getCurrentAccount()).getUser(to);
+        final TLGen_User user = MessagesController.getInstance(chat.getCurrentAccount()).getUser(to);
         return user != null && !user.bot && !UserObject.isUserSelf(user);
     }
 

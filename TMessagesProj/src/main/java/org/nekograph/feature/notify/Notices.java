@@ -27,7 +27,7 @@ import org.telegram.messenger.PopupReplyReceiver;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.PopupNotificationActivity;
 
@@ -122,7 +122,7 @@ public final class Notices {
         nc.popupReplyMessages = all;
         if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter) return true;
         for (MessageObject m : nc.getPushMessagesSnapshot()) {
-            final boolean pin = m.messageOwner.mentioned && m.messageOwner.action instanceof TLRPC.TL_messageActionPinMessage;
+            final boolean pin = m.messageOwner.mentioned && m.messageOwner.action instanceof TLGen_MessageAction_messageActionPinMessage;
             final boolean channel = m.messageOwner.peer_id.channel_id != 0 && !m.isSupergroup();
             if (!pin && !channel && !DialogObject.isEncryptedDialog(m.getDialogId()) && !ChatSettings.isReadOnly(account, m.getDialogId()) && !Viewers.staysInside(m)) all.add(0, m);
         }

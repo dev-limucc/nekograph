@@ -19,8 +19,8 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -110,10 +110,10 @@ final class Recap {
         final MessagesController controller = MessagesController.getInstance(account);
         if (Locks.isGuarded(account, dialog)) return false;
         if (dialog < 0) {
-            final TLRPC.Chat chat = controller.getChat(-dialog);
+            final TLGen_Chat chat = controller.getChat(-dialog);
             return chat != null && !ChatObject.isChannelAndNotMegaGroup(chat);
         }
-        final TLRPC.User user = controller.getUser(dialog);
+        final TLGen_User user = controller.getUser(dialog);
         return !UserObject.isDeleted(user) && !UserObject.isBot(user) && !UserObject.isUserSelf(user) && !UserObject.isReplyUser(dialog)
                 && !UserObject.isService(dialog) && dialog != UserObject.VERIFY && !MessagesController.isSupportUser(user);
     }
@@ -194,14 +194,14 @@ final class Recap {
     }
 
     /** Telegram looks for one member only in groups, so a private chat is read from the end of the month back. */
-    TLObject request(long dialog, int before) {
+    org.telegram.tgnet.TLMethod<?> request(long dialog, int before) {
         if (dialog < 0) {
-            final TLRPC.TL_messages_search search = ServerMessages.ofMember(account, dialog, UserConfig.getInstance(account).getClientUserId(), new TLRPC.TL_inputMessagesFilterEmpty(), before, Source.PAGE);
+            final TLMethod_messages_search search = ServerMessages.ofMember(account, dialog, UserConfig.getInstance(account).getClientUserId(), new TLGen_MessagesFilter_inputMessagesFilterEmpty(), before, Source.PAGE);
             search.min_date = from - 1;
             search.max_date = to;
             return search;
         }
-        final TLRPC.TL_messages_getHistory history = ServerMessages.all(account, dialog, before, Source.PAGE);
+        final TLMethod_messages_getHistory history = ServerMessages.all(account, dialog, before, Source.PAGE);
         if (before == 0 && to < ConnectionsManager.getInstance(account).getCurrentTime()) history.offset_date = to;
         return history;
     }

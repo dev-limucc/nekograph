@@ -22,6 +22,8 @@ import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.LaunchActivity;
 
@@ -54,16 +56,16 @@ public final class SaveTest {
     /** how: 0 all on the phone, 1 none of them, 2 seen once, 3 on the phone in a chat that allows everything; plus 4: with other ids */
     public static void fill(int account, long dialog, int how) throws Exception {
         final MessagesController mc = MessagesController.getInstance(account);
-        final TLRPC.Chat chat = mc.getChat(-dialog);
+        final TLGen_Chat chat = mc.getChat(-dialog);
         if (chat != null) chat.noforwards = how < 2;
-        final TLRPC.TL_messages_messages list = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages list = new TLGen_messages_Messages_messages();
         for (int i = 0; i < FILES.length; i++) {
             final TLRPC.Message m = message(account, dialog, i, how);
             if (how != 1) put(account, m, i, how == 2);
             list.messages.add(0, m);
         }
         MessagesStorage.getInstance(account).putMessages(list, dialog, -1, 0, false, 0, 0);
-        final TLRPC.Dialog d = mc.dialogs_dict.get(dialog);
+        final TLGen_Dialog d = mc.dialogs_dict.get(dialog);
         if (d != null) d.top_message = FIRST + FILES.length - 1;
     }
 
@@ -326,7 +328,7 @@ public final class SaveTest {
         try {
             final String key = left > 0 ? newest(account, said) : null;
             if (key != null) {
-                final TLRPC.TL_inputFile file = new TLRPC.TL_inputFile();
+                final TLGen_InputFile_inputFile file = new TLGen_InputFile_inputFile();
                 file.name = file.md5_checksum = "";
                 NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.fileUploaded, key, file, null, null, null, 1L);
             }
@@ -363,11 +365,11 @@ public final class SaveTest {
     private static boolean answer(int account) throws Exception {
         final Map<Integer, Object> asked = (Map<Integer, Object>) field(ConnectionsManager.getInstance(account), "requestCallbacks");
         int last = 0;
-        for (Map.Entry<Integer, Object> e : asked.entrySet()) if (e.getKey() > last && caught(e.getValue(), TLRPC.TL_messages_uploadMedia.class) != null) last = e.getKey();
+        for (Map.Entry<Integer, Object> e : asked.entrySet()) if (e.getKey() > last && caught(e.getValue(), TLMethod_messages_uploadMedia.class) != null) last = e.getKey();
         if (last == 0) return false;
         final Object request = asked.remove(last);
         final TLRPC.MessageMedia media;
-        if (caught(request, TLRPC.TL_messages_uploadMedia.class).media instanceof TLRPC.TL_inputMediaUploadedPhoto) {
+        if (caught(request, TLMethod_messages_uploadMedia.class).media instanceof TLRPC.TL_inputMediaUploadedPhoto) {
             media = new TLRPC.TL_messageMediaPhoto();
             media.photo = new TLRPC.TL_photo();
             media.photo.file_reference = new byte[0];
@@ -463,7 +465,7 @@ public final class SaveTest {
         for (int i = 0; i < 4; i++) {
             MessageObject m = null;
             for (MessageObject one : chat().messages) if (one.getId() == FIRST + i) m = one;
-            said.append(NAMES[i]).append(m == null ? " not in the chat, " : m.contentType == 1 || m.forceExpired ? " gone, " : MediaFile.of(m).file() == null ? " no file, " : " here, ");
+            said.append(NAMES[i]).append(m == null ? " not in the chat, " : m.contentType == ChatItemType.ACTION || m.forceExpired ? " gone, " : MediaFile.of(m).file() == null ? " no file, " : " here, ");
         }
         MessagesStorage.getInstance(account).getStorageQueue().postRunnable(() -> {
             for (int i = 0; i < 4; i++) {
@@ -478,7 +480,7 @@ public final class SaveTest {
 
     /** The server sends them again, opened and without their media. n = 1: as an update, else as the history of the chat. */
     public static String emptied(int account, long dialog, boolean update) {
-        final TLRPC.TL_messages_messages list = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages list = new TLGen_messages_Messages_messages();
         for (int i = 0; i < 4; i++) {
             final TLRPC.Message m = message(account, dialog, i, 2);
             m.media_unread = false;
@@ -496,7 +498,7 @@ public final class SaveTest {
 
     /** kinds of messages that the members of this group may not send; what: media, voices, all */
     public static String forbid(int account, long dialog, boolean on) {
-        final TLRPC.Chat chat = MessagesController.getInstance(account).getChat(-dialog);
+        final TLGen_Chat chat = MessagesController.getInstance(account).getChat(-dialog);
         chat.creator = !on;
         chat.admin_rights = on ? null : new TLRPC.TL_chatAdminRights();
         chat.default_banned_rights = new TLRPC.TL_chatBannedRights();

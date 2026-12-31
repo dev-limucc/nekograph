@@ -13,7 +13,7 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.BulletinFactory;
@@ -31,7 +31,7 @@ final class PictureMenu {
     private PictureMenu() {
     }
 
-    static void add(BaseFragment page, ActionBarMenuItem menu, TLRPC.User user, int save, Supplier<ProfileGalleryView> pictures) {
+    static void add(BaseFragment page, ActionBarMenuItem menu, TLGen_User user, int save, Supplier<ProfileGalleryView> pictures) {
         // on my own page Telegram has more entries for the picture, all of them stay as they are
         if (menu.getSubItem(save) != null) return;
         final ItemOptions more = ProfileMenu.side(page, menu);
@@ -45,7 +45,7 @@ final class PictureMenu {
     }
 
     /** A moving picture has a still one too. The newest may be here only small. */
-    private static Supplier<File> still(BaseFragment page, TLRPC.User user, ProfileGalleryView pictures) {
+    private static Supplier<File> still(BaseFragment page, TLGen_User user, ProfileGalleryView pictures) {
         final int place = pictures.getRealPosition();
         final ImageLocation picture = pictures.getRealImageLocation(place);
         return () -> {

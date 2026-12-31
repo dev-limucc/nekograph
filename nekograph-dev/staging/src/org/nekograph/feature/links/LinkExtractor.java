@@ -16,6 +16,7 @@ import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.utils.tlutils.TLKeyboardHelper;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_keyboard;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.URLSpanReplacement;
 
@@ -113,13 +114,13 @@ public final class LinkExtractor {
         texts.add(own);
         if (m.messageOwner.rich_message != null) texts.add(new SpannableString(MessageObject.formatRichMessage(m.messageOwner.rich_message, false, false, Integer.MAX_VALUE)));
         if (media instanceof TLRPC.TL_messageMediaPoll) {
-            final TLRPC.Poll poll = ((TLRPC.TL_messageMediaPoll) media).poll;
+            final TLGen_Poll poll = ((TLRPC.TL_messageMediaPoll) media).poll;
             texts.add(linked(poll.question));
             for (TLRPC.PollAnswer answer : poll.answers) texts.add(linked(answer.text));
         } else if (media instanceof TLRPC.TL_messageMediaToDo) {
-            final TLRPC.TodoList list = ((TLRPC.TL_messageMediaToDo) media).todo;
+            final TLGen_TodoList list = ((TLRPC.TL_messageMediaToDo) media).todo;
             texts.add(linked(list.title));
-            for (TLRPC.TodoItem item : list.list) texts.add(linked(item.title));
+            for (TLGen_TodoItem item : list.list) texts.add(linked(item.title));
         }
         return texts;
     }

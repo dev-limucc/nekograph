@@ -12,6 +12,7 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.ChatActivityEnterView;
@@ -42,7 +43,7 @@ public final class AiTools {
     }
 
     public static boolean fits(ChatActivity chat, MessageObject message, List<MessageObject> all) {
-        if (message.contentType != 0 || message.isAnyKindOfSticker() || message.type == MessageObject.TYPE_ARTICLE || message.type == MessageObject.TYPE_POLL || chat.getCurrentEncryptedChat() != null) return false;
+        if (message.contentType != ChatItemType.MESSAGE || message.isAnyKindOfSticker() || message.type == MessageObject.TYPE_ARTICLE || message.type == MessageObject.TYPE_POLL || chat.getCurrentEncryptedChat() != null) return false;
         for (MessageObject m : all) if (m.messageOwner != null && !m.isRestrictedMessage && (m.isMediaEmpty() || m.caption != null) && m.messageOwner.message != null && !m.messageOwner.message.trim().isEmpty()) return true;
         return false;
     }

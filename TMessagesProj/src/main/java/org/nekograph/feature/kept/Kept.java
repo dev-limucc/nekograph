@@ -27,6 +27,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ChatActivity;
 
 import java.util.ArrayList;
@@ -252,7 +253,7 @@ public final class Kept {
 
     private static boolean isOf(long chat, MessageObject m) {
         if (m.messageOwner == null || m.messageOwner.realId != 0 || m.scheduled) return false;
-        return chat == 0 ? !(m.messageOwner.peer_id instanceof TLRPC.TL_peerChannel) : m.getDialogId() == chat;
+        return chat == 0 ? !(m.messageOwner.peer_id instanceof TLGen_Peer_peerChannel) : m.getDialogId() == chat;
     }
 
     /** A timer of the chat has run out, nobody has deleted it. */
@@ -323,7 +324,7 @@ public final class Kept {
 
     private static void saveTexts(int account, List<TLRPC.Message> old) {
         old.removeIf(m -> {
-            final TLRPC.User from = MessagesController.getInstance(account).getUser(DialogObject.getPeerDialogId(m.from_id));
+            final TLGen_User from = MessagesController.getInstance(account).getUser(DialogObject.getPeerDialogId(m.from_id));
             // bots edit all the time to show how far they are
             return from != null && from.bot;
         });
@@ -421,7 +422,7 @@ public final class Kept {
     }
 
     /** The album that goes with a message, or null when only this kept part of it can be deleted. */
-    public static MessageObject.GroupedMessages deletable(MessageObject message, MessageObject.GroupedMessages album, TLRPC.Chat chat) {
+    public static MessageObject.GroupedMessages deletable(MessageObject message, MessageObject.GroupedMessages album, TLGen_Chat chat) {
         if (album == null || !isDeleted(message)) return album;
         for (MessageObject m : album.messages) if (!m.canDeleteMessage(false, chat)) return null;
         return album;

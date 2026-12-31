@@ -40,11 +40,12 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.utils.EphemeralMessagesHelper;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_ephemeral;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Cells.ChatActionCell;
 import org.telegram.ui.Cells.ChatMessageCell;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.TranslateAlert2;
@@ -134,7 +135,7 @@ final class MessageRestTest extends MessageTest {
             is("what is on its way stays", true, main(() -> has(chat, SENDING)));
             seen("what a bot showed only to him goes from its own table and by its own number", "false 0 " + ONLY_HIM, () -> {
                 final int stored = on(storage.getStorageQueue()::postRunnable, () -> storage.getEphemeralMessagesInternal(PERSON, new ArrayList<>(Collections.singletonList(ONLY_HIM))).size());
-                final Map.Entry<Integer, TL_ephemeral.TL_deleteMessage> asked = Proof.asked(account, TL_ephemeral.TL_deleteMessage.class);
+                final Map.Entry<Integer, TLMethod_ephemeral_deleteMessage> asked = Proof.asked(account, TLMethod_ephemeral_deleteMessage.class);
                 return main(() -> has(chat, answer.getId())) + " " + stored + " " + (asked == null ? "not asked" : asked.getValue().id);
             });
             is("the date between them is no message", false, main(() -> {
@@ -145,7 +146,7 @@ final class MessageRestTest extends MessageTest {
         } finally {
             deletesAtOnce(0);
             storage.deleteEphemeralMessages(PERSON, ONLY_HIM);
-            Proof.forget(account, TL_ephemeral.TL_deleteMessage.class);
+            Proof.forget(account, TLMethod_ephemeral_deleteMessage.class);
         }
         gone(0, SENDING);
     }
@@ -160,7 +161,7 @@ final class MessageRestTest extends MessageTest {
 
     /** The group on the page is given an older half. */
     private void marks() throws Exception {
-        final TLRPC.TL_chat small = new TLRPC.TL_chat();
+        final TLGen_Chat_chat small = new TLGen_Chat_chat();
         small.id = -OLDER;
         small.title = "Before it grew";
         small.photo = new TLRPC.TL_chatPhotoEmpty();
@@ -195,7 +196,7 @@ final class MessageRestTest extends MessageTest {
     }
 
     private void favorites(List<MessageObject> both) throws Exception {
-        final TLRPC.TL_channelFull info = new TLRPC.TL_channelFull();
+        final TLGen_ChatFull_channelFull info = new TLGen_ChatFull_channelFull();
         info.id = -GROUP;
         info.migrated_from_chat_id = -OLDER;
         main(() -> {
@@ -213,8 +214,8 @@ final class MessageRestTest extends MessageTest {
                 return null;
             });
             is("who deletes all of the page deletes both", "false false", deleted(page, both, GROUP, OLDER));
-            halves(PERSON, TLRPC.TL_messages_search.class, message(GROUP, LONG, "Written in the large group", null), message(OLDER, ANSWER, "Written before the group grew", null));
-            halves(0, TLRPC.TL_messages_getHistory.class, service(GROUP, LONG), service(OLDER, ANSWER));
+            halves(PERSON, TLMethod_messages_search.class, message(GROUP, LONG, "Written in the large group", null), message(OLDER, ANSWER, "Written before the group grew", null));
+            halves(0, TLMethod_messages_getHistory.class, service(GROUP, LONG), service(OLDER, ANSWER));
         } finally {
             main(() -> {
                 FavoriteMessages.set(account, both, false);
@@ -234,8 +235,8 @@ final class MessageRestTest extends MessageTest {
         main(() -> page.finishFragment(false));
     }
 
-    private static TLRPC.TL_messages_messages found(TLRPC.Message... messages) {
-        final TLRPC.TL_messages_messages found = new TLRPC.TL_messages_messages();
+    private static TLGen_messages_Messages_messages found(TLRPC.Message... messages) {
+        final TLGen_messages_Messages_messages found = new TLGen_messages_Messages_messages();
         found.messages.addAll(Arrays.asList(messages));
         return found;
     }
@@ -283,7 +284,7 @@ final class MessageRestTest extends MessageTest {
             return one + " " + cell.nekoSide.wants(withButton);
         }));
         main(() -> withButton.caption = withText.caption = null);
-        Proof.forget(account, TLRPC.TL_messages_getMessageEditData.class);
+        Proof.forget(account, TLMethod_messages_getMessageEditData.class);
     }
 
     /** Messages with numbers that mean something else for the server. */
@@ -348,13 +349,13 @@ final class MessageRestTest extends MessageTest {
             dismiss(chat);
         } finally {
             settings.edit().putString(LANGUAGE, before).commit();
-            Proof.forget(account, TLRPC.TL_messages_translateText.class);
+            Proof.forget(account, TLMethod_messages_translateText.class);
         }
     }
 
     /** What comes while Timeline is open, in both directions. */
     private void news() throws Exception {
-        final TLRPC.TL_messages_messages stored = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages stored = new TLGen_messages_Messages_messages();
         stored.messages.add(service(OWN, LONG + 1));
         storage.putMessages(stored, OWN, -1, 0, false, 0, 0);
         settle();
@@ -381,7 +382,7 @@ final class MessageRestTest extends MessageTest {
 
     private void newestBelow() throws Exception {
         final TimelinePage page = timeline();
-        is("Timeline has posts and not what happened to a channel", 0, main(() -> page.messages.stream().filter(m -> m.contentType == 1 && !m.isDateObject).count()));
+        is("Timeline has posts and not what happened to a channel", 0, main(() -> page.messages.stream().filter(m -> m.contentType == ChatItemType.ACTION && !m.isDateObject).count()));
         final MessageObject post = shown(message(CHANNEL, NEW, "News of today", null));
         came(CHANNEL, post);
         came(CHANNEL, post);
@@ -530,7 +531,7 @@ final class MessageRestTest extends MessageTest {
     /** The bot answers with a text: what counts is where it is sent. */
     private void links() throws Exception {
         final ChatActivity chat = chat();
-        final TLRPC.TL_channel group = new TLRPC.TL_channel();
+        final TLGen_Chat_channel group = new TLGen_Chat_channel();
         group.id = 990900;
         group.megagroup = true;
         group.default_banned_rights = new TLRPC.TL_chatBannedRights();
@@ -549,14 +550,14 @@ final class MessageRestTest extends MessageTest {
                 chat.quickReplyShortcut = null;
             }
         }));
-        answer(TLRPC.TL_contacts_resolveUsername.class, bot());
-        answer(TLRPC.TL_messages_getInlineBotResults.class, video());
+        answer(TLMethod_contacts_resolveUsername.class, bot());
+        answer(TLMethod_messages_getInlineBotResults.class, video());
         seen("and the video becomes a part of this quick reply", SHORTCUT, () -> {
-            final Map.Entry<Integer, TLRPC.TL_messages_sendInlineBotResult> sent = Proof.asked(account, TLRPC.TL_messages_sendInlineBotResult.class);
-            final TLRPC.InputQuickReplyShortcut to = sent == null ? null : sent.getValue().quick_reply_shortcut;
-            return to instanceof TLRPC.TL_inputQuickReplyShortcut ? ((TLRPC.TL_inputQuickReplyShortcut) to).shortcut : sent == null ? "not sent" : "sent into the chat";
+            final Map.Entry<Integer, TLMethod_messages_sendInlineBotResult> sent = Proof.asked(account, TLMethod_messages_sendInlineBotResult.class);
+            final TLGen_InputQuickReplyShortcut to = sent == null ? null : sent.getValue().quick_reply_shortcut;
+            return to instanceof TLGen_InputQuickReplyShortcut_inputQuickReplyShortcut ? ((TLGen_InputQuickReplyShortcut_inputQuickReplyShortcut) to).shortcut : sent == null ? "not sent" : "sent into the chat";
         });
-        Proof.forget(account, TLRPC.TL_messages_sendInlineBotResult.class);
+        Proof.forget(account, TLMethod_messages_sendInlineBotResult.class);
     }
 
     /** Whether the bot is asked for the video when this field of the chat has this value. */
@@ -572,28 +573,28 @@ final class MessageRestTest extends MessageTest {
         }
     }
 
-    private static TLRPC.TL_contacts_resolvedPeer bot() {
-        final TLRPC.TL_user bot = new TLRPC.TL_user();
+    private static TLGen_contacts_ResolvedPeer bot() {
+        final TLGen_User_user bot = new TLGen_User_user();
         bot.id = BOT;
         bot.access_hash = 1;
         bot.first_name = "Videos";
         bot.username = "bruhloadbot";
         bot.bot = true;
         bot.flags |= 1 | 2 | 8;
-        final TLRPC.TL_contacts_resolvedPeer found = new TLRPC.TL_contacts_resolvedPeer();
-        found.peer = new TLRPC.TL_peerUser();
+        final TLGen_contacts_ResolvedPeer found = new TLGen_contacts_ResolvedPeer();
+        found.peer = new TLGen_Peer_peerUser();
         found.peer.user_id = BOT;
         found.users.add(bot);
         return found;
     }
 
-    private static TLRPC.TL_messages_botResults video() {
-        final TLRPC.TL_botInlineResult video = new TLRPC.TL_botInlineResult();
+    private static TLGen_messages_BotResults_botResults video() {
+        final TLGen_BotInlineResult_botInlineResult video = new TLGen_BotInlineResult_botInlineResult();
         video.id = "g.1";
         video.type = "video";
-        video.send_message = new TLRPC.TL_botInlineMessageText();
+        video.send_message = new TLGen_BotInlineMessage_botInlineMessageText();
         video.send_message.message = "The video";
-        final TLRPC.TL_messages_botResults all = new TLRPC.TL_messages_botResults();
+        final TLGen_messages_BotResults_botResults all = new TLGen_messages_BotResults_botResults();
         all.query_id = 1;
         all.results.add(video);
         return all;
@@ -629,11 +630,12 @@ final class MessageRestTest extends MessageTest {
         m.date = now;
         m.dialog_id = dialog;
         m.peer_id = mc.getPeer(dialog);
-        m.from_id = new TLRPC.TL_peerUser();
+        m.from_id = new TLGen_Peer_peerUser();
         m.from_id.user_id = PERSON;
         m.flags = TLRPC.MESSAGE_FLAG_HAS_FROM_ID;
-        m.action = new TLRPC.TL_messageActionCustomAction();
-        m.action.message = "Something happened";
+        final TLGen_MessageAction_messageActionCustomAction said = new TLGen_MessageAction_messageActionCustomAction();
+        said.message = "Something happened";
+        m.action = said;
         return m;
     }
 

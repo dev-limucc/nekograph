@@ -43,10 +43,9 @@ import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.RequestDelegateInternal;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
 import org.telegram.tgnet.tl.TL_ephemeral;
-import org.telegram.tgnet.tl.TL_phone;
 import org.telegram.tgnet.tl.TL_stories;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.Cells.ManageChatUserCell;
@@ -147,13 +146,13 @@ public final class GhostTest {
     }
 
     private static void requests(int account) {
-        final TLRPC.TL_messages_setTyping speaking = new TLRPC.TL_messages_setTyping();
-        speaking.action = new TLRPC.TL_speakingInGroupCallAction();
-        final TLObject[] signs = {new TLRPC.TL_messages_setTyping(), new TLRPC.TL_messages_setEncryptedTyping(), new TLRPC.TL_messages_readHistory(), reading(GROUP), reading(1), reading(0), new TLRPC.TL_messages_readDiscussion(),
-                new TLRPC.TL_messages_readSavedHistory(), new TLRPC.TL_messages_readMessageContents(), new TLRPC.TL_channels_readMessageContents(), new TLRPC.TL_messages_readEncryptedHistory(),
-                new TL_stories.TL_stories_readStories(), new TL_stories.TL_stories_incrementStoryViews()};
-        final TLObject[] others = {speaking, reading(CHANNEL), new TLRPC.TL_messages_sendReaction(), new TLRPC.TL_messages_editMessage(), new TLRPC.TL_messages_sendEncrypted(), new TLRPC.TL_messages_sendEncryptedFile(),
-                new TLRPC.TL_messages_sendEncryptedService(), message(account, PERSON), new TLRPC.TL_messages_getHistory()};
+        final TLMethod_messages_setTyping speaking = new TLMethod_messages_setTyping();
+        speaking.action = new TLGen_SendMessageAction_speakingInGroupCallAction();
+        final TLObject[] signs = {new TLMethod_messages_setTyping(), new TLMethod_messages_setEncryptedTyping(), new TLMethod_messages_readHistory(), reading(GROUP), reading(1), reading(0), new TLMethod_messages_readDiscussion(),
+                new TLMethod_messages_readSavedHistory(), new TLMethod_messages_readMessageContents(), new TLMethod_channels_readMessageContents(), new TLMethod_messages_readEncryptedHistory(),
+                new TLMethod_stories_readStories(), new TLMethod_stories_incrementStoryViews()};
+        final TLObject[] others = {speaking, reading(CHANNEL), new TLMethod_messages_sendReaction(), new TLMethod_messages_editMessage(), new TLMethod_messages_sendEncrypted(), new TLMethod_messages_sendEncryptedFile(),
+                new TLMethod_messages_sendEncryptedService(), message(account, PERSON), new TLMethod_messages_getHistory()};
         hide(ALL);
         held("whatever tells something is held back, also in groups and unknown channels", account, true, signs);
         held("speaking, reading in a channel and everything that the user sends pass", account, false, others);
@@ -170,9 +169,9 @@ public final class GhostTest {
     }
 
     private static TLObject reading(long channel) {
-        final TLRPC.TL_channels_readHistory read = new TLRPC.TL_channels_readHistory();
+        final TLMethod_channels_readHistory read = new TLMethod_channels_readHistory();
         if (channel == 0) return read;
-        read.channel = new TLRPC.TL_inputChannel();
+        read.channel = new TLGen_InputChannel_inputChannel();
         read.channel.channel_id = channel;
         return read;
     }
@@ -193,7 +192,7 @@ public final class GhostTest {
             set(AlwaysOnline.on, c[1]);
             set(off, c[2]);
             gone(account, false);
-            final TL_account.updateStatus status = new TL_account.updateStatus();
+            final TLMethod_account_updateStatus status = new TLMethod_account_updateStatus();
             status.offline = c[3] == 1;
             final boolean blocked = Ghost.block(account, status, null, null);
             if (blocked || status.offline != (c[4] == 1)) wrong.append(Arrays.toString(c));
@@ -203,18 +202,18 @@ public final class GhostTest {
 
         hide(ALL);
         final String[] said = {"nothing"};
-        final RequestDelegate hears = (answer, error) -> said[0] = answer instanceof TLRPC.TL_boolTrue && error == null ? "well" : answer + ", " + error;
-        final TL_account.updateStatus here = new TL_account.updateStatus();
+        final RequestDelegate hears = (answer, error) -> said[0] = TLGen_Bool.boolTrue.is(answer) && error == null ? "well" : answer + ", " + error;
+        final TLMethod_account_updateStatus here = new TLMethod_account_updateStatus();
         here.offline = true;
         in(STAGE, () -> Ghost.answered(account, here, null));
-        is("the server knows that we are gone: it hears nothing more", true, Ghost.block(account, new TL_account.updateStatus(), hears, null));
+        is("the server knows that we are gone: it hears nothing more", true, Ghost.block(account, new TLMethod_account_updateStatus(), hears, null));
         in(STAGE, () -> {
         });
         is("and Telegram hears that all is well", "well", said[0]);
         hide(NOT_ONLINE);
-        is("not hidden any more: it is told again", false, Ghost.block(account, new TL_account.updateStatus(), null, null));
+        is("not hidden any more: it is told again", false, Ghost.block(account, new TLMethod_account_updateStatus(), null, null));
         hide(ALL);
-        is("hidden again: once that we are gone", false, Ghost.block(account, new TL_account.updateStatus(), null, null));
+        is("hidden again: once that we are gone", false, Ghost.block(account, new TLMethod_account_updateStatus(), null, null));
     }
 
     /** Has the server been told that the account is gone? */
@@ -249,23 +248,23 @@ public final class GhostTest {
         final StringBuilder wrong = new StringBuilder();
         for (int[] c : cases) {
             hide(c[0]);
-            final TLRPC.Dialog dialog = dialog(c[1], c[2], c[3]);
+            final TLGen_Dialog dialog = dialog(c[1], c[2], c[3]);
             Ghost.keepRead(null, dialog, c[4]);
             if (dialog.read_inbox_max_id != c[5] || dialog.unread_count != c[6]) wrong.append(Arrays.toString(c)).append(" became ").append(dialog.read_inbox_max_id).append('/').append(dialog.unread_count).append(' ');
         }
         is("counters of a chat that comes anew, " + cases.length + " cases", "", wrong.toString());
         hide(ALL);
-        final TLRPC.TL_channel forum = new TLRPC.TL_channel();
+        final TLGen_Chat_channel forum = new TLGen_Chat_channel();
         forum.forum = true;
-        final TLRPC.Dialog dialog = dialog(50, 10, 40);
+        final TLGen_Dialog dialog = dialog(50, 10, 40);
         Ghost.keepRead(forum, dialog, 45);
         Ghost.keepRead(null, dialog, null);
         Ghost.keepRead(null, null, 45);
         is("a group with topics and a chat that was never read stay as they come", 10, dialog.read_inbox_max_id);
     }
 
-    private static TLRPC.Dialog dialog(int newest, int read, int unread) {
-        final TLRPC.TL_dialog dialog = new TLRPC.TL_dialog();
+    private static TLGen_Dialog dialog(int newest, int read, int unread) {
+        final TLGen_Dialog_dialog dialog = new TLGen_Dialog_dialog();
         dialog.top_message = newest;
         dialog.read_inbox_max_id = read;
         dialog.unread_count = unread;
@@ -278,15 +277,15 @@ public final class GhostTest {
     private static void leave(int account) throws Exception {
         hide(ALL);
         set(Ghost.answer, 0);
-        final TLObject[] shows = {message(account, PERSON), new TLRPC.TL_messages_sendReaction(), new TLRPC.TL_messages_sendPaidReaction(), new TL_stories.TL_stories_sendReaction(), new TLRPC.TL_messages_sendVote(), new TLRPC.TL_messages_editMessage(),
-                new TLRPC.TL_messages_forwardMessages(), new TLRPC.TL_messages_sendScheduledMessages(), new TLRPC.TL_messages_sendQuickReplyMessages(), new TL_ephemeral.TL_sendMessage(), new TL_ephemeral.TL_editMessage(), new TLRPC.TL_messages_sendEncrypted(),
-                new TLRPC.TL_messages_sendEncryptedFile(), new TLRPC.TL_messages_sendEncryptedService(), new TLRPC.TL_messages_readHistory(), reading(CHANNEL)};
+        final TLObject[] shows = {message(account, PERSON), new TLMethod_messages_sendReaction(), new TLMethod_messages_sendPaidReaction(), new TLMethod_stories_sendReaction(), new TLMethod_messages_sendVote(), new TLMethod_messages_editMessage(),
+                new TLMethod_messages_forwardMessages(), new TLMethod_messages_sendScheduledMessages(), new TLMethod_messages_sendQuickReplyMessages(), new TLMethod_ephemeral_sendMessage(), new TL_ephemeral.TL_editMessage(), new TLMethod_messages_sendEncrypted(),
+                new TLMethod_messages_sendEncryptedFile(), new TLMethod_messages_sendEncryptedService(), new TLMethod_messages_readHistory(), reading(CHANNEL)};
         is("offline again after a message, a forward, a reaction, a vote, an edit, a secret message, reading", "", without(account, 1, shows));
-        is("not after anything else, nor after going offline", "", without(account, 0, new TLRPC.TL_messages_getHistory(), new TL_account.updateStatus(), new TLRPC.TL_messages_setTyping()));
+        is("not after anything else, nor after going offline", "", without(account, 0, new TLMethod_messages_getHistory(), new TLMethod_account_updateStatus(), new TLMethod_messages_setTyping()));
 
         rest();
         in(STAGE, () -> {
-            for (int i = 0; i < 5; i++) Ghost.answered(account, new TLRPC.TL_messages_sendReaction(), null);
+            for (int i = 0; i < 5; i++) Ghost.answered(account, new TLMethod_messages_sendReaction(), null);
         });
         is("five reactions at once: offline now", 1, left(account));
         Thread.sleep(1300);
@@ -295,14 +294,14 @@ public final class GhostTest {
         is("then no more", 0, left(account));
 
         rest();
-        final TLRPC.TL_messages_sendReaction like = new TLRPC.TL_messages_sendReaction();
+        final TLMethod_messages_sendReaction like = new TLMethod_messages_sendReaction();
         like.peer = MessagesController.getInstance(account).getInputPeer(PERSON);
         like.msg_id = 1;
         ConnectionsManager.getInstance(account).sendRequest(like, (answer, error) -> {
         });
         in(STAGE, () -> {
         });
-        final Object sent = taken(account, TLRPC.TL_messages_sendReaction.class).get(0);
+        final Object sent = taken(account, TLMethod_messages_sendReaction.class).get(0);
         is("a reaction is on its way: not offline yet", 0, left(account));
         ((RequestDelegateInternal) SaveTest.field(sent, "onComplete")).run(0, 400, "TEST", 0, 0, 0, 0);
         in(STAGE, () -> {
@@ -337,7 +336,7 @@ public final class GhostTest {
         in(STAGE, () -> {
         });
         int times = 0;
-        for (Object request : taken(account, TL_account.updateStatus.class)) if (SaveTest.caught(request, TL_account.updateStatus.class).offline) times++;
+        for (Object request : taken(account, TLMethod_account_updateStatus.class)) if (SaveTest.caught(request, TLMethod_account_updateStatus.class).offline) times++;
         return times;
     }
 
@@ -364,15 +363,15 @@ public final class GhostTest {
         sent.random_id = 77;
         sent.params = Ghost.byItself();
         Ghost.sending(sent);
-        direct.reply_to = new TLRPC.TL_inputReplyToMonoForum();
+        direct.reply_to = new TLGen_InputReplyTo_inputReplyToMonoForum();
         direct.reply_to.monoforum_peer_id = messages.getInputPeer(PERSON);
-        final TLRPC.TL_messages_forwardMessages forward = new TLRPC.TL_messages_forwardMessages();
+        final TLMethod_messages_forwardMessages forward = new TLMethod_messages_forwardMessages();
         forward.to_peer = messages.getInputPeer(PROFILE);
         final TLRPC.TL_messages_sendMedia photo = new TLRPC.TL_messages_sendMedia();
         photo.peer = messages.getInputPeer(PHOTO);
-        final TLRPC.TL_messages_sendMultiMedia album = new TLRPC.TL_messages_sendMultiMedia();
+        final TLMethod_messages_sendMultiMedia album = new TLMethod_messages_sendMultiMedia();
         album.peer = messages.getInputPeer(ALBUM);
-        final TLRPC.TL_messages_sendInlineBotResult inline = new TLRPC.TL_messages_sendInlineBotResult();
+        final TLMethod_messages_sendInlineBotResult inline = new TLMethod_messages_sendInlineBotResult();
         inline.peer = messages.getInputPeer(INLINE);
 
         told(account);
@@ -407,7 +406,7 @@ public final class GhostTest {
     /** The topics of a chat as its page has them: number, and up to where each was shown. In direct messages the number is a person. */
     @SuppressWarnings("unchecked")
     private static void topics(int account, long id, boolean direct, int[][] topics) throws Exception {
-        final TLRPC.TL_channel chat = new TLRPC.TL_channel();
+        final TLGen_Chat_channel chat = new TLGen_Chat_channel();
         chat.id = id;
         chat.title = "Topics";
         chat.megagroup = true;
@@ -433,9 +432,10 @@ public final class GhostTest {
     /** elsewhere: the message it answers is in another chat. */
     private static TLObject inTopic(int account, int answered, int topic, boolean elsewhere) {
         final TLRPC.TL_messages_sendMessage message = message(account, -FORUM);
-        message.reply_to = new TLRPC.TL_inputReplyToMessage();
-        message.reply_to.reply_to_msg_id = answered;
-        message.reply_to.top_msg_id = topic;
+        final TLGen_InputReplyTo_inputReplyToMessage reply = new TLGen_InputReplyTo_inputReplyToMessage();
+        message.reply_to = reply;
+        reply.reply_to_msg_id = answered;
+        reply.top_msg_id = topic;
         if (elsewhere) message.reply_to.reply_to_peer_id = MessagesController.getInstance(account).getInputPeer(PERSON);
         return message;
     }
@@ -443,20 +443,20 @@ public final class GhostTest {
     /** What the server was told to be read since the last look: the chat, with its topic or person, and the numbers. */
     private static Map<String, String> told(int account) throws Exception {
         final Map<String, String> told = new HashMap<>();
-        for (Object r : taken(account, TLRPC.TL_messages_readHistory.class)) {
-            final TLRPC.TL_messages_readHistory read = SaveTest.caught(r, TLRPC.TL_messages_readHistory.class);
+        for (Object r : taken(account, TLMethod_messages_readHistory.class)) {
+            final TLMethod_messages_readHistory read = SaveTest.caught(r, TLMethod_messages_readHistory.class);
             told.merge("" + DialogObject.getPeerDialogId(read.peer), " " + read.max_id, String::concat);
         }
-        for (Object r : taken(account, TLRPC.TL_channels_readHistory.class)) {
-            final TLRPC.TL_channels_readHistory read = SaveTest.caught(r, TLRPC.TL_channels_readHistory.class);
+        for (Object r : taken(account, TLMethod_channels_readHistory.class)) {
+            final TLMethod_channels_readHistory read = SaveTest.caught(r, TLMethod_channels_readHistory.class);
             told.merge("-" + read.channel.channel_id, " " + read.max_id, String::concat);
         }
-        for (Object r : taken(account, TLRPC.TL_messages_readDiscussion.class)) {
-            final TLRPC.TL_messages_readDiscussion read = SaveTest.caught(r, TLRPC.TL_messages_readDiscussion.class);
+        for (Object r : taken(account, TLMethod_messages_readDiscussion.class)) {
+            final TLMethod_messages_readDiscussion read = SaveTest.caught(r, TLMethod_messages_readDiscussion.class);
             told.merge(DialogObject.getPeerDialogId(read.peer) + "/" + read.msg_id, " " + read.read_max_id, String::concat);
         }
-        for (Object r : taken(account, TLRPC.TL_messages_readSavedHistory.class)) {
-            final TLRPC.TL_messages_readSavedHistory read = SaveTest.caught(r, TLRPC.TL_messages_readSavedHistory.class);
+        for (Object r : taken(account, TLMethod_messages_readSavedHistory.class)) {
+            final TLMethod_messages_readSavedHistory read = SaveTest.caught(r, TLMethod_messages_readSavedHistory.class);
             told.merge(DialogObject.getPeerDialogId(read.parent_peer) + "/" + DialogObject.getPeerDialogId(read.peer), " " + read.max_id, String::concat);
         }
         return told;
@@ -548,7 +548,7 @@ public final class GhostTest {
         m.date = 1766600000;
         m.dialog_id = DialogObject.makeEncryptedDialogId(chat);
         m.from_id = MessagesController.getInstance(account).getPeer(PERSON);
-        m.peer_id = new TLRPC.TL_peerUser();
+        m.peer_id = new TLGen_Peer_peerUser();
         m.message = "Secret";
         m.media = new TLRPC.TL_messageMediaEmpty();
         m.random_id = Utilities.random.nextLong();
@@ -556,11 +556,11 @@ public final class GhostTest {
         m.unread = true;
         m.flags = TLRPC.MESSAGE_FLAG_HAS_MEDIA | TLRPC.MESSAGE_FLAG_HAS_FROM_ID;
         MessagesStorage.getInstance(account).putMessages(new ArrayList<>(Collections.singletonList(m)), false, true, true, 0, 0, 0);
-        taken(account, TLRPC.TL_messages_sendEncryptedService.class);
+        taken(account, TLMethod_messages_sendEncryptedService.class);
         in(UI, () -> MessagesController.getInstance(account).markMessageAsRead(m.dialog_id, m.random_id, timer));
         for (int i = 0; i < 2; i++) in(STAGE, () -> {
         });
-        return "sent " + taken(account, TLRPC.TL_messages_sendEncryptedService.class).size() + ", timer " + row(account, "SELECT COUNT(*) FROM enc_tasks_v4 WHERE uid = " + m.dialog_id + " AND mid = " + m.id);
+        return "sent " + taken(account, TLMethod_messages_sendEncryptedService.class).size() + ", timer " + row(account, "SELECT COUNT(*) FROM enc_tasks_v4 WHERE uid = " + m.dialog_id + " AND mid = " + m.id);
     }
 
     private static void channel(int account) throws Exception {
@@ -573,7 +573,7 @@ public final class GhostTest {
         final MessagesController messages = MessagesController.getInstance(account);
         hide(hidden);
         messages.dialogs_read_inbox_max.put(-group, 45);
-        final TLRPC.TL_updates_channelDifferenceTooLong anew = new TLRPC.TL_updates_channelDifferenceTooLong();
+        final TLGen_updates_ChannelDifference_channelDifferenceTooLong anew = new TLGen_updates_ChannelDifference_channelDifferenceTooLong();
         anew.isFinal = true;
         anew.pts = 100;
         anew.chats.add(messages.getChat(group));
@@ -588,12 +588,12 @@ public final class GhostTest {
         last.media = new TLRPC.TL_messageMediaEmpty();
         anew.messages.add(last);
 
-        final Method ask = MessagesController.class.getDeclaredMethod("getChannelDifference", long.class, int.class, long.class, TLRPC.InputChannel.class);
+        final Method ask = MessagesController.class.getDeclaredMethod("getChannelDifference", long.class, int.class, long.class, TLGen_InputChannel.class);
         ask.setAccessible(true);
         in(STAGE, () -> ask.invoke(messages, group, 1, 0L, messages.getInputChannel(group)));
         in(STAGE, () -> {
         });
-        final Object asked = taken(account, TLRPC.TL_updates_getChannelDifference.class).get(0);
+        final Object asked = taken(account, TLMethod_updates_getChannelDifference.class).get(0);
         in(STAGE, () -> SaveTest.caught(asked, RequestDelegate.class).run(anew, null));
         row(account, "SELECT 1");
         in(STAGE, () -> {
@@ -614,34 +614,34 @@ public final class GhostTest {
         in(storage(account), () -> saved.putStoriesInternal(SEEN, stories(account, SEEN, 60)));
         is("the server says 60", "60", seen(account, SEEN));
 
-        taken(account, TL_stories.TL_stories_readStories.class);
+        taken(account, TLMethod_stories_readStories.class);
         in(UI, () -> stories.markStoryAsRead(stories(account, PROFILE, 0), story(account, PROFILE, 7, null), true));
         is("opened from a profile, hidden: noted here", "7", seen(account, PROFILE));
         in(STAGE, () -> {
         });
-        is("and not told", 0, taken(account, TL_stories.TL_stories_readStories.class).size());
+        is("and not told", 0, taken(account, TLMethod_stories_readStories.class).size());
         hide(NOT_STORIES);
         in(UI, () -> stories.markStoryAsRead(stories(account, OPEN_PROFILE, 0), story(account, OPEN_PROFILE, 7, null), true));
         in(STAGE, () -> {
         });
-        is("not hidden: told, as before", 1, taken(account, TL_stories.TL_stories_readStories.class).size());
+        is("not hidden: told, as before", 1, taken(account, TLMethod_stories_readStories.class).size());
 
         hide(ALL);
         in(UI, () -> stories.dialogIdToMaxReadId.put(KNOWN, 50));
-        taken(account, TL_stories.TL_stories_getPeerStories.class);
+        taken(account, TLMethod_stories_getPeerStories.class);
         announce(account, KNOWN, 60, ProtectedTest.photo(780060));
         in(STAGE, () -> {
         });
-        final TL_stories.TL_stories_peerStories answer = new TL_stories.TL_stories_peerStories();
+        final TLGen_stories_PeerStories answer = new TLGen_stories_PeerStories();
         answer.stories = stories(account, KNOWN, 40);
         answer.stories.stories.add(story(account, KNOWN, 60, ProtectedTest.photo(780060)));
-        final Object asked = taken(account, TL_stories.TL_stories_getPeerStories.class).get(0);
+        final Object asked = taken(account, TLMethod_stories_getPeerStories.class).get(0);
         in(STAGE, () -> SaveTest.caught(asked, RequestDelegate.class).run(answer, null));
         is("stories that are loaded again with 40 stay seen up to 50", 50, of(UI, () -> stories.getStories(KNOWN)).max_read_id);
     }
 
-    private static TL_stories.PeerStories stories(int account, long person, int seen) {
-        final TL_stories.TL_peerStories stories = new TL_stories.TL_peerStories();
+    private static TLGen_PeerStories stories(int account, long person, int seen) {
+        final TLGen_PeerStories_peerStories stories = new TLGen_PeerStories_peerStories();
         stories.peer = MessagesController.getInstance(account).getPeer(person);
         stories.max_read_id = seen;
         return stories;
@@ -663,7 +663,7 @@ public final class GhostTest {
 
     /** The server says that somebody has a new story. */
     private static void announce(int account, long person, int id, TLRPC.MessageMedia media) throws Exception {
-        final TL_stories.TL_updateStory update = new TL_stories.TL_updateStory();
+        final TLGen_Update_updateStory update = new TLGen_Update_updateStory();
         update.peer = MessagesController.getInstance(account).getPeer(person);
         update.story = story(account, person, id, media);
         in(STAGE, () -> MessagesController.getInstance(account).getStoriesController().processUpdate(update));
@@ -674,7 +674,7 @@ public final class GhostTest {
     private static TLRPC.TL_messageMediaVideoStream stream(long call) {
         final TLRPC.TL_messageMediaVideoStream stream = new TLRPC.TL_messageMediaVideoStream();
         stream.rtmp_stream = true;
-        stream.call = new TLRPC.TL_inputGroupCall();
+        stream.call = new TLGen_InputGroupCall_inputGroupCall();
         stream.call.id = call;
         stream.call.access_hash = 1;
         return stream;
@@ -686,7 +686,7 @@ public final class GhostTest {
         announce(account, LIVE, 90, stream(502));
         announce(account, PICTURE, 90, ProtectedTest.photo(780090));
         hide(ALL);
-        taken(account, TL_phone.joinGroupCall.class);
+        taken(account, TLMethod_phone_joinGroupCall.class);
 
         StoryViewer viewer = watch(account, PERSON, LIVE);
         is("a live story asks before it joins", true, asks(viewer));
@@ -750,7 +750,7 @@ public final class GhostTest {
     private static int joined(int account) throws Exception {
         in(STAGE, () -> {
         });
-        return taken(account, TL_phone.joinGroupCall.class).size();
+        return taken(account, TLMethod_phone_joinGroupCall.class).size();
     }
 
     private static void close(StoryViewer viewer) throws Exception {
@@ -765,27 +765,27 @@ public final class GhostTest {
     // endregion
     // region own profile
 
-    private static TLRPC.User me() {
-        final TLRPC.TL_user me = new TLRPC.TL_user();
+    private static TLGen_User me() {
+        final TLGen_User_user me = new TLGen_User_user();
         me.id = ME;
         me.self = true;
         me.access_hash = 1;
         me.first_name = "Myself";
         me.phone = "99900000098";
         me.photo = new TLRPC.TL_userProfilePhotoEmpty();
-        me.status = new TLRPC.TL_userStatusEmpty();
+        me.status = new TLGen_UserStatus_userStatusEmpty();
         return me;
     }
 
     /** For a moment the app takes this user for the one who is logged in. Null: nobody is, as before. */
-    private static void login(int account, TLRPC.User user) throws Exception {
+    private static void login(int account, TLGen_User user) throws Exception {
         final Field current = UserConfig.class.getDeclaredField("currentUser");
         current.setAccessible(true);
         current.set(UserConfig.getInstance(account), user);
     }
 
     private static void own(int account) throws Exception {
-        final TLRPC.User me = me();
+        final TLGen_User me = me();
         final Bundle args = new Bundle();
         args.putLong("user_id", ME);
         args.putBoolean("my_profile", true);
@@ -914,7 +914,7 @@ public final class GhostTest {
     }
 
     /** 0: Ghost mode is off. */
-    private static String rows(TLRPC.User me) throws Exception {
+    private static String rows(TLGen_User me) throws Exception {
         final String[] all = {""};
         in(UI, () -> {
             final UserCell member = new UserCell(LaunchActivity.instance, 0, 0, false);

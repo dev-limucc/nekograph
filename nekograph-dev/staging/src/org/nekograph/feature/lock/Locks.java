@@ -25,6 +25,7 @@ import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -92,7 +93,7 @@ public final class Locks {
 
     // lists
 
-    public static ArrayList<TLRPC.Dialog> dialogs(int account, ArrayList<TLRPC.Dialog> all) {
+    public static ArrayList<TLGen_Dialog> dialogs(int account, ArrayList<TLGen_Dialog> all) {
         return LockLists.shown(account, all, d -> d.id);
     }
 
@@ -101,23 +102,23 @@ public final class Locks {
         return (!sealed(account, dialog) || LockSettings.inForward.on()) && !ChatSettings.isReadOnly(account, dialog);
     }
 
-    public static ArrayList<TLRPC.Dialog> shareDialogs(int account) {
+    public static ArrayList<TLGen_Dialog> shareDialogs(int account) {
         return without(MessagesController.getInstance(account).nekoAllDialogs(), d -> d.id, id -> !canForward(account, id));
     }
 
-    public static ArrayList<TLRPC.Dialog> counted(int account, ArrayList<TLRPC.Dialog> all) {
+    public static ArrayList<TLGen_Dialog> counted(int account, ArrayList<TLGen_Dialog> all) {
         return without(all, d -> d.id, id -> silent(account, id));
     }
 
-    public static ArrayList<TLRPC.TL_contact> contacts(int account) {
+    public static ArrayList<TLGen_Contact> contacts(int account) {
         return without(ContactsController.getInstance(account).contacts, c -> c.user_id, id -> excludes(account, id));
     }
 
-    public static ArrayList<TLRPC.TL_topPeer> hints(int account, ArrayList<TLRPC.TL_topPeer> hints) {
+    public static ArrayList<TLGen_TopPeer> hints(int account, ArrayList<TLGen_TopPeer> hints) {
         return without(hints, h -> DialogObject.getPeerDialogId(h.peer), id -> isGuarded(account, id));
     }
 
-    public static void drop(int account, TLRPC.TL_contacts_found found) {
+    public static void drop(int account, TLGen_contacts_Found found) {
         found.my_results = without(found.my_results, DialogObject::getPeerDialogId, id -> sealed(account, id));
         found.results = without(found.results, DialogObject::getPeerDialogId, id -> sealed(account, id));
     }

@@ -10,7 +10,7 @@ import org.telegram.messenger.MessagesController.DialogFilter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLObject;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.HashMap;
 import java.util.List;
@@ -88,10 +88,12 @@ public final class FolderIcons {
     }
 
     /** All folders as the server has them. */
-    public static void loaded(int account, List<TLRPC.DialogFilter> folders) {
+    public static void loaded(int account, List<TLGen_DialogFilter> folders) {
         final Map<Integer, String> now = new HashMap<>();
-        for (TLRPC.DialogFilter f : folders) {
-            if (!(f instanceof TLRPC.TL_dialogFilterDefault)) now.put(f.id, f.emoticon == null ? "" : f.emoticon);
+        for (TLGen_DialogFilter f : folders) {
+            if (f instanceof TLGen_DialogFilter_dialogFilterDefault) continue;
+            final String emoji = f instanceof TLGen_DialogFilter_dialogFilter ? ((TLGen_DialogFilter_dialogFilter) f).emoticon : f instanceof TLGen_DialogFilter_dialogFilterChatlist ? ((TLGen_DialogFilter_dialogFilterChatlist) f).emoticon : null;
+            now.put(f.id, emoji == null ? "" : emoji);
         }
         AndroidUtilities.runOnUIThread(() -> Tabs.dropFolders(account, id -> !now.containsKey(id)));
         final Map<Integer, String> known = KNOWN.of(account);
@@ -121,11 +123,12 @@ public final class FolderIcons {
     }
 
     /** Before a folder is sent to the server. */
-    public static void send(int account, TLRPC.DialogFilter folder, boolean creating) {
+    public static void send(int account, TLGen_DialogFilter folder, boolean creating) {
         final String emoji = of(account, folder.id);
         if (creating && emoji.isEmpty()) set(account, folder.id, emoji);
         if (emoji.isEmpty()) return;
         folder.flags |= TLObject.FLAG_25;
-        folder.emoticon = emoji;
+        if (folder instanceof TLGen_DialogFilter_dialogFilter) ((TLGen_DialogFilter_dialogFilter) folder).emoticon = emoji;
+        else if (folder instanceof TLGen_DialogFilter_dialogFilterChatlist) ((TLGen_DialogFilter_dialogFilterChatlist) folder).emoticon = emoji;
     }
 }

@@ -409,8 +409,6 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | NM1 | messenger/LocaleController.java | getStringV2, first line | the app name is ours, not the one of the server |
 | NM2 | messenger/LocaleController.java | getStringV2 | sentences about the app itself have our name (OwnName) |
 | UP1 | ui/LaunchActivity.java | checkAppUpdate | "Update" on a message of a newer kind says that there is no update by itself, the server would offer the official app |
-| VC1 | messenger/MediaController.java | both new AudioRecord | the rate of the microphone |
-| VC2 | messenger/MediaController.java | recordRunnable | changes the voice |
 | VC3 | utils/recorder/audio/AudioCapture.java | new AudioRecord | the rate of the microphone |
 | VC4 | utils/recorder/audio/AudioCapture.java | encodeFrame | changes the voice |
 | VC5 | ui/Components/ChatActivityEnterView.java | ControlsView | the voice button |
@@ -500,7 +498,7 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | SM10 | ui/Components/SharedMediaLayout.java | getSelectedTab | tab to page |
 | SM11 | ui/Components/SharedMediaLayout.java | selectTabWithId | page to tab |
 | SM12 | ui/Components/SharedMediaLayout.java | prepareForMoving | a swipe between tabs of the media page |
-| SM13 | ui/Components/SharedMediaLayout.java | checkCurrentTabValid | tab to page and filter |
+| SM13 | ui/Components/SharedMediaLayout.java | selectFirstTab (13.5.0; before: checkCurrentTabValid) | tab to page and filter |
 | VM1 | ui/PhotoViewer.java | menu, before Open in | QR code and text of the picture |
 | VM2 | ui/PhotoViewer.java | onShowSubMenu | what fits the picture, and forwarding |
 | VM3 | ui/PhotoViewer.java | onItemClick | reads the picture |
@@ -812,7 +810,7 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | VL1 | ui/Components/ChatActivityEnterView.java | sendMessageInternal | a message that is only a video link is sent as the video |
 | VL2 | ui/ChatActivity.java | didPressMessageUrl | a tap on a video link asks where to open it |
 | GC69 | ui/ActionBar/SimpleActionBarMenuOverlay.java | computeRoom | the menu stays under its button when the keyboard is open |
-| GC70 | ui/Cells/ChatActionCell.java | drawBackground | light of glass on the date |
+| GC70 | ui/Cells/ChatActionCell.java | drawBackground, before drawCardBackground: the pill of ServiceMessageLayout (13.5.0) | light of glass on the date |
 | GC71 | ui/Components/glass/GlassTabView.java | dispatchDraw | light on the chosen tab of the attach panel |
 | GC72 | ui/Components/PagerSlidingTabStrip.java | onDraw | light on the chosen tab of the emoji panel |
 | GC73 | ui/Components/ScrollSlidingTextTabStrip.java | drawChild | the folder pill for the tabs of shared media |
@@ -1270,15 +1268,11 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | RE33 | ui/ChatActivity.java | fillActionModeMenu, after order = 6 | "Translate" first for a marked text, not in a secret chat |
 | RE34 | ui/Components/EditTextCaption.java | translateSelected, the text is known | our translator replaces only what was marked |
 | RE35 | messenger/TranslateController.java | isFeatureAvailable() | whole chats also without Premium |
-| RE36 | messenger/TranslateController.java | isFeatureAvailable(dialogId) | the same for one chat |
+| RE36 | messenger/TranslateController.java | hasDialogAccess(dialogId) (13.5.0: the bar, its click and its icon ask here, RE40 to RE42 and RE44 are gone) | the same for one chat |
 | RE37 | messenger/TranslateController.java | pushToTranslate, error | the server refuses: the bar goes, a note says why |
 | RE38 | messenger/TranslateController.java | pushPollToTranslate, error | the same for polls |
 | RE39 | messenger/TranslateController.java | pushRichMessageToTranslate, error | the same for articles |
-| RE40 | ui/ChatActivity.java | click on the bar "Translate" | translates instead of the Premium page |
-| RE41 | ui/ChatActivity.java | updateTopPanel, whether the bar is shown | also without Premium |
-| RE42 | ui/Components/TranslateButton.java | click on its icon | the menu instead of closing the bar |
 | RE43 | ui/Components/TranslateButton.java | menu, "do not translate" | also without Premium |
-| RE44 | ui/Components/TranslateButton.java | its icon | the icon of the menu |
 | RE45 | ui/LanguageSelectActivity.java | "Translate Entire Chats", click | no Premium page |
 | RE46 | ui/LanguageSelectActivity.java | "Translate Entire Chats", icon | no lock |
 | RE47 | ui/ChatActivity.java | openForwardingPreview is public | our preview opens it |
@@ -1346,7 +1340,6 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | RB3 | messenger/LocaleController.java | createFormatter, return | every date of the app in the chosen calendar |
 | RB4 | ui/Components/AlertsCreator.java | createBirthdayPickerDialog, check (3) | so many days has the wheel; without a year the longest month |
 | RB5 | messenger/FileUploadOperation.java | startUploadRequest, uploadConnectionsCount | faster upload: as many connections as with Premium |
-| RB6 | messenger/MediaController.java | startRecording: choice of the recorder; before startRecord (2) | quality of voice messages |
 | RB7 | ui/DataSettingsActivity.java | updateRows; the two texts (3) | streaming of MKV files and of all videos is there for everybody |
 | RB8 | ui/Stories/PeerStoriesView.java | checkSendView, start | stories that are looked at save themselves |
 | RB9 | ui/LoginActivity.java | LoginActivitySmsView constructor, after the code field | tip where the code comes, and "Open Telegram" |
@@ -1360,6 +1353,7 @@ One line per `// NEKO:<id>` marker in official files. tools/check_hooks.sh compa
 | RB17 | ui/DialogsActivity.java | ContentView: field; dispatchDraw before the header (2) | draws the background of the chat list |
 | RB18 | ui/MainTabsActivity.java | getEstBackgroundColor | the same for the tabs at the bottom |
 | RB19 | ui/Cells/ThemePreviewMessagesCell.java | onDraw, over the background | the effect in the preview |
+| RB21 | ui/LoginActivity.java | onShowPermissionsResult | no question to Google for the phone number (the method is cut out by p01), only what is left of it |
 | RB20 | ui/ThemeActivity.java | createView (menu), onItemClick (2) | "Import theme": a theme from a file of the phone |
 | RO1 | ui/Components/ShareAlert.java, messenger/SendMessagesHelper.java | sendInternal, the comment; prepareSendingPhoto, prepareSendingMedia | how often it comes again, for a picture alone and for pictures as files too |
 | RO2 | ui/Components/ShareAlert.java | constructor, didReceivedNotification, fetchDialogs | our sheet hears of loaded chats as long as it is open and loads on; a chat that it has added is not added a second time |

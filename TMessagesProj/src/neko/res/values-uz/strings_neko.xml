@@ -850,7 +850,7 @@
     <string name="NekoVoiceQuality768">768 kbit/s</string>
     <string name="NekoVoiceQuality256">256 kbit/s</string>
     <string name="NekoVoiceQuality128">128 kbit/s</string>
-    <string name="NekoVoiceQualityInfo">Sifat past boʻlsa, fayl kichikroq boʻladi. Unda eski yozgich ishlaydi, shovqin kamaytirilmaydi.</string>
+    <string name="NekoVoiceQualityInfo">Sifat past boʻlsa, fayl kichikroq boʻladi: ovozning faqat past tonlari qoladi.</string>
     <string name="NekoNoiseSuppression">Shovqinni kamaytirish</string>
     <string name="NekoFiles">Fayl menejeri</string>
     <string name="NekoFilesPhotos">Rasmlar</string>

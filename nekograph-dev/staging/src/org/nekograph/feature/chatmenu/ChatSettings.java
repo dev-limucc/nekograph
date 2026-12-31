@@ -17,6 +17,7 @@ import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ChatActivity;
 
 import java.util.Collections;
@@ -55,7 +56,7 @@ public final class ChatSettings {
         final int mode = page.getChatMode();
         final boolean notes = mode == ChatActivity.MODE_SAVED && page.getSavedDialogId() == UserConfig.getInstance(page.getCurrentAccount()).getClientUserId();
         if (mode != ChatActivity.MODE_DEFAULT && mode != ChatActivity.MODE_SUGGESTIONS && !notes || page.isReport() || !isReadOnly(page.getCurrentAccount(), page.getDialogId())) return false;
-        final TLRPC.Chat chat = page.getCurrentChat();
+        final TLGen_Chat chat = page.getCurrentChat();
         if (chat != null) {
             // as in ChatActivity.updateBottomOverlay: who asks a channel and who comments need not be in it
             if (ChatObject.isMonoForum(chat) && page.isSubscriberSuggestions || page.isThreadChat() && !chat.join_to_send && !ChatObject.isForum(chat)) return true;
@@ -63,7 +64,7 @@ public final class ChatSettings {
         }
         final TLRPC.EncryptedChat secret = page.getCurrentEncryptedChat();
         if (secret != null && !(secret instanceof TLRPC.TL_encryptedChat)) return false;
-        final TLRPC.User user = page.getCurrentUser();
+        final TLGen_User user = page.getCurrentUser();
         return user != null && !UserObject.isDeleted(user) && !UserObject.isReplyUser(user) && page.getMessagesController().blockePeers.indexOfKey(user.id) < 0;
     }
 
@@ -108,7 +109,7 @@ public final class ChatSettings {
 
     public static boolean downloads(int account, MessageObject m) {
         // what was written before a group became a supergroup is shown in that one, and its marks are there
-        final TLRPC.Chat before = m.messageOwner.peer_id instanceof TLRPC.TL_peerChat ? MessagesController.getInstance(account).getChat(m.messageOwner.peer_id.chat_id) : null;
+        final TLGen_Chat before = m.messageOwner.peer_id instanceof TLGen_Peer_peerChat ? MessagesController.getInstance(account).getChat(m.messageOwner.peer_id.chat_id) : null;
         final long dialog = before == null || before.migrated_to == null ? m.getDialogId() : -before.migrated_to.channel_id;
         int kinds = downloads(account, dialog);
         if (ChatFlags.has(account, dialog, ChatFlags.FAVORITE)) kinds |= favorites.get();

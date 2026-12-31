@@ -11,7 +11,7 @@ import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.DialogsActivity;
@@ -81,7 +81,7 @@ public final class ManyLocksTest {
 
     private static String state(int account) {
         int locked = 0;
-        for (TLRPC.Dialog d : MessagesController.getInstance(account).getAllDialogs()) if (Locks.isLocked(account, d.id)) locked++;
+        for (TLGen_Dialog d : MessagesController.getInstance(account).getAllDialogs()) if (Locks.isLocked(account, d.id)) locked++;
         final String state = "locked " + locked + " refreshed " + refreshed;
         refreshed = 0;
         return state;

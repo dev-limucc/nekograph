@@ -15,7 +15,7 @@ import org.nekograph.feature.message.MessageMenu;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
@@ -120,7 +120,7 @@ public final class FileTick {
     // endregion
     // region a whole chat
 
-    public static void chat(BaseFragment page, AlertDialog.Builder question, Theme.ResourcesProvider colors, TLRPC.Chat chat, TLRPC.User user, boolean secret, boolean clear) {
+    public static void chat(BaseFragment page, AlertDialog.Builder question, Theme.ResourcesProvider colors, TLGen_Chat chat, TLGen_User user, boolean secret, boolean clear) {
         // clearing these is about the files on this phone anyway
         final boolean cache = clear && ChatObject.isChannel(chat) && (!chat.megagroup || ChatObject.isPublic(chat));
         if (secret || cache || ChatObject.isMonoForum(chat)) return;

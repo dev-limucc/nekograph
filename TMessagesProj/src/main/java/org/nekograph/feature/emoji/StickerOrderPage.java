@@ -8,6 +8,7 @@ import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 public final class StickerOrderPage extends OrderPage<TLRPC.Document> {
 
@@ -46,8 +47,8 @@ public final class StickerOrderPage extends OrderPage<TLRPC.Document> {
         getMediaDataController().setFavorites(items);
         for (int i = items.size() - 1; i >= 0; i--) {
             final TLRPC.Document sticker = items.get(i);
-            final TLRPC.TL_messages_faveSticker request = new TLRPC.TL_messages_faveSticker();
-            request.id = new TLRPC.TL_inputDocument();
+            final TLMethod_messages_faveSticker request = new TLMethod_messages_faveSticker();
+            request.id = new TLGen_InputDocument_inputDocument();
             request.id.id = sticker.id;
             request.id.access_hash = sticker.access_hash;
             request.id.file_reference = sticker.file_reference == null ? new byte[0] : sticker.file_reference;

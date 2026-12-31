@@ -10,6 +10,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.voip.VoIPService;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.GroupCallActivity;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.RtmpStreamActivity;
@@ -33,7 +34,7 @@ public final class Caller {
         Mask(TLObject real, String name) {
             this.real = real;
             this.name = name;
-            shown = real instanceof TLRPC.User ? person((TLRPC.User) real, name) : group((TLRPC.Chat) real, name);
+            shown = real instanceof TLGen_User ? person((TLGen_User) real, name) : group((TLGen_Chat) real, name);
         }
     }
 
@@ -81,8 +82,8 @@ public final class Caller {
         return HiddenAccounts.isSilent(account) && (outside || HiddenAccounts.isUnseen(account));
     }
 
-    private static TLRPC.User person(TLRPC.User user, String name) {
-        final TLRPC.User copy = new TLRPC.TL_user();
+    private static TLGen_User person(TLGen_User user, String name) {
+        final TLGen_User copy = new TLGen_User_user();
         copy.id = user.id;
         copy.access_hash = user.access_hash;
         copy.first_name = name;
@@ -91,8 +92,8 @@ public final class Caller {
     }
 
     /** With what the bars and pages ask for: the kind of the group and the rights of the user. */
-    private static TLRPC.Chat group(TLRPC.Chat chat, String name) {
-        final TLRPC.Chat copy = ChatObject.isChannel(chat) ? new TLRPC.TL_channel() : new TLRPC.TL_chat();
+    private static TLGen_Chat group(TLGen_Chat chat, String name) {
+        final TLGen_Chat copy = ChatObject.isChannel(chat) ? new TLGen_Chat_channel() : new TLGen_Chat_chat();
         copy.id = chat.id;
         copy.access_hash = chat.access_hash;
         copy.title = name;
@@ -125,9 +126,9 @@ public final class Caller {
     // the page of a voice chat or a live stream
 
     /** The chat that this page names: its group, or a hidden person in a call without a group; else 0. */
-    private static long dialog(int account, TLRPC.Chat chat, ChatObject.Call call) {
+    private static long dialog(int account, TLGen_Chat chat, ChatObject.Call call) {
         if (chat != null) return -chat.id;
-        if (call != null) for (TLRPC.GroupCallParticipant one : call.sortedParticipants) {
+        if (call != null) for (TLGen_GroupCallParticipant one : call.sortedParticipants) {
             final long person = DialogObject.getPeerDialogId(one.peer);
             if (isHidden(account, person)) return person;
         }

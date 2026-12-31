@@ -67,14 +67,14 @@ x.sub(N, '''            editor.commit();
 INSIDE = f'{LOCK}Viewers.staysInside(messageObject)'
 x.sub(N, 'if (messageObject.isReactionPush ||\n', f'if (messageObject.isReactionPush || {INSIDE} || // NEKO:HF12\n')
 x.sub(N, '''                long dialog_id = messageObject.getDialogId();
-                if (messageObject.messageOwner.mentioned && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionPinMessage ||
+                if (messageObject.messageOwner.mentioned && messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionPinMessage ||
                         DialogObject.isEncryptedDialog(dialog_id) || messageObject.messageOwner.peer_id.channel_id != 0 && !messageObject.isSupergroup()) {
                     continue;
                 }
                 popupArray.add(0, messageObject);
 ''', f'''                long dialog_id = messageObject.getDialogId();
                 if ({INSIDE} || // NEKO:HF13
-                        messageObject.messageOwner.mentioned && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionPinMessage ||
+                        messageObject.messageOwner.mentioned && messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionPinMessage ||
                         DialogObject.isEncryptedDialog(dialog_id) || messageObject.messageOwner.peer_id.channel_id != 0 && !messageObject.isSupergroup()) {{
                     continue;
                 }}
@@ -94,13 +94,13 @@ x.sub(U + 'PopupNotificationActivity.java', 'popupMessages.addAll(NotificationsC
 V, GROUP = M + 'voip/VoIPService.java', M + 'voip/VoIPGroupNotification.java'
 for one in 'user', 'chat':
     x.sub(V, f'\t\treturn {one};\n', f'\t\treturn {CALLER}inside(currentAccount, {one}); // NEKO:HF25\n')
-x.after(V, '\tpublic String getTitle() {\n', f'''\t\tfinal TLRPC.User user = {CALLER}outside(currentAccount, this.user); // NEKO:HF26
-\t\tfinal TLRPC.Chat chat = {CALLER}outside(currentAccount, this.chat); // NEKO:HF26
+x.after(V, '\tpublic String getTitle() {\n', f'''\t\tfinal TLGen_User user = {CALLER}outside(currentAccount, this.user); // NEKO:HF26
+\t\tfinal TLGen_Chat chat = {CALLER}outside(currentAccount, this.chat); // NEKO:HF26
 ''')
-x.after(V, '\t\tif (!notificationsDisabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {\n', f'\t\t\tfinal TLRPC.User user = {CALLER}outside(currentAccount, this.user); // NEKO:HF26\n')
+x.after(V, '\t\tif (!notificationsDisabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {\n', f'\t\t\tfinal TLGen_User user = {CALLER}outside(currentAccount, this.user); // NEKO:HF26\n')
 x.after(V, '\tpublic static Bitmap getRoundAvatarBitmap(Context context, int currentAccount, TLObject userOrChat) {\n', f'\t\tuserOrChat = {CALLER}outside(currentAccount, userOrChat); // NEKO:HF26\n')
 x.sub(M + 'voip/VoIPPreNotificationService.java', 'return MessagesController.getInstance(currentAccount).getUser(userId);', f'return {CALLER}inside(currentAccount, MessagesController.getInstance(currentAccount).getUser(userId)); // NEKO:HF27')
-x.sub(M + 'voip/VoIPPreNotificationService.java', 'final TLRPC.User user = MessagesController.getInstance(account).getUser(user_id);', f'final TLRPC.User user = {CALLER}outside(account, MessagesController.getInstance(account).getUser(user_id)); // NEKO:HF27')
+x.sub(M + 'voip/VoIPPreNotificationService.java', 'final TLGen_User user = MessagesController.getInstance(account).getUser(user_id);', f'final TLGen_User user = {CALLER}outside(account, MessagesController.getInstance(account).getUser(user_id)); // NEKO:HF27')
 x.sub(GROUP, 'return MessagesController.getInstance(currentAccount).getUser(dialogId);', f'return {CALLER}inside(currentAccount, MessagesController.getInstance(currentAccount).getUser(dialogId)); // NEKO:HF28')
 x.sub(GROUP, 'TLObject obj = MessagesController.getInstance(account).getUserOrChat(dialogId);', f'TLObject obj = {CALLER}outside(account, MessagesController.getInstance(account).getUserOrChat(dialogId)); // NEKO:HF28')
 x.sub(GROUP, 'String personName = !TextUtils.isEmpty(names) ? names :', f'String personName = !TextUtils.isEmpty(names) && !{CALLER}hidesNames(account) /* NEKO:HF28 */ ? names :')

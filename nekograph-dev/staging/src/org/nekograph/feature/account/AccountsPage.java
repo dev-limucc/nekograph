@@ -14,7 +14,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BackupImageView;
 import org.telegram.ui.Components.RecyclerListView;
@@ -50,7 +50,7 @@ public final class AccountsPage extends ManagePage<Integer> {
     @Override
     protected void bind(ManageCell cell, Integer account, boolean divider) {
         cell.setTag(account);
-        final TLRPC.User user = UserConfig.getInstance(account).getCurrentUser();
+        final TLGen_User user = UserConfig.getInstance(account).getCurrentUser();
         final AvatarDrawable letters = new AvatarDrawable();
         letters.setInfo(account, user);
         final BackupImageView photo = cell.setPicture(Accounts.title(account), Accounts.state(account), false, divider);
@@ -151,7 +151,7 @@ public final class AccountsPage extends ManagePage<Integer> {
 
     @Override
     protected boolean matches(Integer account, String query) {
-        final TLRPC.User user = UserConfig.getInstance(account).getCurrentUser();
+        final TLGen_User user = UserConfig.getInstance(account).getCurrentUser();
         final String login = UserObject.getPublicUsername(user);
         return (Accounts.name(account) + "\n" + UserObject.getUserName(user) + (login == null ? "" : "\n" + login)).toLowerCase(Locale.getDefault()).contains(query);
     }

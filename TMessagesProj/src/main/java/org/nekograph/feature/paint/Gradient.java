@@ -4,7 +4,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 
 import org.telegram.messenger.Utilities;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
 
 /** A ground of up to four colours that flow into each other, with a pattern on it if wanted; in a video it moves. */
@@ -27,7 +27,7 @@ final class Gradient {
     final int[] colors = READY[0].clone();
     /** Eighths of a full turn. */
     int turn;
-    TLRPC.TL_wallPaper pattern;
+    TLGen_WallPaper_wallPaper pattern;
     Bitmap mask;
     /** Percent; below 0 the colours only shine through the pattern on black. */
     int strength = STRENGTH;

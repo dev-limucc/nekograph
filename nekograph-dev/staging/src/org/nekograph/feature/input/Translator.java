@@ -24,6 +24,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.INavigationLayout;
 import org.telegram.ui.ChatActivity;
@@ -82,7 +83,7 @@ public final class Translator {
     public static boolean refused(int account, long dialog, TLRPC.TL_error error) {
         if (error == null || error.text == null || UserConfig.getInstance(account).isPremium() || !whole(account)) return false;
         final MessagesController messages = MessagesController.getInstance(account);
-        final TLRPC.Chat chat = messages.getChat(-dialog);
+        final TLGen_Chat chat = messages.getChat(-dialog);
         if (chat != null && chat.autotranslation || google.on() && "TRANSLATIONS_DISABLED_ALT".equalsIgnoreCase(error.text)) return false;
         if (Arrays.stream(REFUSALS).noneMatch(error.text::contains)) return false;
         messages.getTranslateController().toggleTranslatingDialog(dialog, false);

@@ -140,6 +140,11 @@ public final class GlassRim extends Drawable implements Theme.Colorable {
         light(canvas, BOUNDS, alpha);
     }
 
+    public static void pill(Canvas canvas, float left, float top, float right, float bottom, float alpha) {
+        BOUNDS.set(left, top, right, bottom);
+        light(canvas, BOUNDS, alpha);
+    }
+
     public static void notice(Canvas canvas, Drawable back) {
         BOUNDS.set(back.getBounds());
         light(canvas, BOUNDS, AndroidUtilities.dp(16), 1);

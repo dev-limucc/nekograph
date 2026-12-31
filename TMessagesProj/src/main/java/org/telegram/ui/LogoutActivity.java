@@ -50,6 +50,7 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.Premium.LimitReachedBottomSheet;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Wallet.GramWallet;
+import org.telegram.ui.Wallet.GramWalletStaking;
 import org.telegram.ui.Wallet.GramWalletStorage;
 
 import java.util.ArrayList;
@@ -207,8 +208,9 @@ public class LogoutActivity extends BaseFragment {
             long localGramBalance = 0L;
             if (MessagesController.getInstance(currentAccount).config.walletAvailable.get()) {
                 final GramWallet wallet = GramWallet.getInstance(currentAccount);
-                if (wallet.getBalance() > 0 && !wallet.isBackupEnabled() && !wallet.cantAccessWallet()) {
-                    localGramBalance += wallet.getBalance();
+                final long funds = GramWalletStaking.getInstance(currentAccount).getAllFunds();
+                if (funds > 0 && !wallet.isBackupEnabled() && !wallet.cantAccessWallet()) {
+                    localGramBalance += funds;
                 }
                 for (GramWallet.PreviousWallet w : wallet.getPreviousWallets()) {
                     if (!w.outdated && !w.loading && w.balance > 0) {
@@ -223,7 +225,7 @@ public class LogoutActivity extends BaseFragment {
     private static void showLogOutDialog(Context context, int currentAccount, Runnable done, long grams) { // NEKO:RS2
         new AlertDialog.Builder(context)
             .setTitle(getString(R.string.LogOut))
-            .setMessage(AndroidUtilities.replaceTags((grams > 0 ? formatString(R.string.AreYouSureLogoutGrams, GramWallet.formatGramsWithUnit(grams)) : getString(R.string.AreYouSureLogout)) + org.nekograph.feature.account.Accounts.losses(currentAccount))) // NEKO:RH22
+            .setMessage(AndroidUtilities.replaceTags((grams > 0 ? formatString(R.string.AreYouSureLogoutGrams, GramWallet.formatGramsBalanceWithUnit(grams, false)) : getString(R.string.AreYouSureLogout)) + org.nekograph.feature.account.Accounts.losses(currentAccount))) // NEKO:RH22
             .setPositiveButton(getString(R.string.LogOut), (dialogInterface, i) -> {
                 MessagesController.getInstance(currentAccount).performLogout(1);
                 done.run(); // NEKO:RS2

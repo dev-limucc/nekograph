@@ -20,7 +20,7 @@ import org.nekograph.feature.people.Watch;
 import org.nekograph.feature.people.WatchPage;
 import org.nekograph.feature.select.PeopleActions;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -47,7 +47,7 @@ public final class ProfileMenu {
         final int account = page.getCurrentAccount();
         // of a secret chat it is the person who is watched, tracked and mentioned
         final long person = ChatFace.peer(account, dialog);
-        final TLRPC.User user = page.getMessagesController().getUser(person);
+        final TLGen_User user = page.getMessagesController().getUser(person);
         final ItemOptions more = side(page, menu);
         final List<Runnable> changing = new ArrayList<>();
         menu.setTag(R.id.neko_changing_rows, changing);
@@ -91,7 +91,7 @@ public final class ProfileMenu {
     /** The last row. */
     public static void addId(BaseFragment page, ActionBarMenuItem menu, long opened) {
         final long dialog = ChatFace.peer(page.getCurrentAccount(), opened);
-        final TLRPC.User user = page.getMessagesController().getUser(dialog);
+        final TLGen_User user = page.getMessagesController().getUser(dialog);
         menu.addColoredGap();
         final String about = about(page, user, dialog);
         final ActionBarMenuSubItem id = menu.addSubItem(ID, R.drawable.neko_id, String.valueOf(Math.abs(dialog)));
@@ -99,7 +99,7 @@ public final class ProfileMenu {
     }
 
     /** Whether both have each other's number, and since when the account exists, if that is known. */
-    private static String about(BaseFragment page, TLRPC.User user, long dialog) {
+    private static String about(BaseFragment page, TLGen_User user, long dialog) {
         if (user == null) return "";
         final String age = AccountAge.of(user, page.getMessagesController().getPeerSettings(dialog));
         final String since = age.isEmpty() ? "" : getString(R.string.ContactInfoRegistration) + ": " + age;

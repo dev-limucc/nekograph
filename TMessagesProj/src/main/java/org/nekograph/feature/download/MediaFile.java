@@ -102,7 +102,7 @@ public final class MediaFile {
     }
 
     public static MediaFile of(int account, TL_stories.StoryItem story) {
-        final TLRPC.Document video = story.media.getDocument() == null ? null : StoriesController.getStoryVideoDocument(account, story);
+        final TLRPC.Document video = org.telegram.messenger.utils.tlutils.TLMessageMediaHelper.getDocument(story.media) == null ? null : StoriesController.getStoryVideoDocument(account, story);
         return new MediaFile(account, null, story, video, story.media.photo, Integer.MAX_VALUE);
     }
 

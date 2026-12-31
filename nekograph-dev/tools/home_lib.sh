@@ -29,7 +29,7 @@ proof() { local l i; bash tools/t.sh proof $1 ${2:-0} >/dev/null; for i in $(seq
 # to the home screen. A busy phone stops the app only after a while, and only then it was left
 leave() { local i; $ADB shell input keyevent 3 </dev/null; for i in $(seq 20); do $ADB shell dumpsys activity activities </dev/null | tr -d '\r' | sed -n "/Hist .*$P\//,/state=/p" | grep -q 'state=STOPPED' && return; sleep .3; done; echo "NOT LEFT: Android has not stopped the app"; }
 # waits until Telegram has its server key: without it the app logs made-up accounts out at the next start
-keyed() { local i; for i in $(seq 20); do [ "$($ADB shell su 0 stat -c %s /data/data/$P/files/tgnet.dat </dev/null 2>/dev/null | tr -d '\r')" -ge 1500 ] 2>/dev/null && return; sleep 1; done; echo "no server key after 20 s"; }
+keyed() { local i; for i in $(seq 40); do [ "$($ADB shell su 0 stat -c %s /data/data/$P/files/tgnet_engine.dat </dev/null 2>/dev/null | tr -d '\r')" -ge 500 ] 2>/dev/null && return; sleep 1; done; echo "no server key after 40 s"; }
 offline() { local i; $ADB shell cmd connectivity airplane-mode enable </dev/null; for i in $(seq 24); do $ADB shell dumpsys connectivity </dev/null | grep -q "^Active default network: none" && break; sleep .5; done; sleep 1; }
 # opens a link the way another app does
 link() { $ADB shell "am start -a android.intent.action.VIEW -d '$1' -p $P" </dev/null >/dev/null 2>&1; sleep 2; }

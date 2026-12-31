@@ -63,9 +63,9 @@ import org.telegram.messenger.voip.VoIPPreNotificationService;
 import org.telegram.messenger.voip.VoIPService;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_phone;
 import org.telegram.tgnet.tl.TL_stars;
 import org.telegram.tgnet.tl.TL_stories;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
@@ -115,23 +115,23 @@ final class HiddenMoreTest {
         writes(account, "Messages of a group can be sent as every own channel that is not hidden", CHANNEL, "[Person 1, Test channel 16]");
         writes(account, "The hidden channel that he has chosen there stays, without its name", OWN, new TreeSet<>(Arrays.asList(nobody(), "Person 1", "Test channel 16")).toString());
         both(account, "and somebody else stands for it on his avatar", nobody() + " true", "Test channel 8 false", () -> {
-            final TLRPC.Chat one = LockLists.sender(account, mc.getChat(-OWN));
+            final TLGen_Chat one = LockLists.sender(account, mc.getChat(-OWN));
             return one.title + " " + (one.photo instanceof TLRPC.TL_chatPhotoEmpty && one != mc.getChat(-OWN));
         });
 
         page(account, "With too many groups a hidden one is not offered to be left", "[Test channel 16]", "[Test channel 16, Test channel 8]",
-                () -> new TooManyCommunitiesActivity(TooManyCommunitiesActivity.TYPE_JOIN), page -> answer(next(TLRPC.TL_channels_getInactiveChannels.class), inactive(account)), HiddenPagesTest::names);
+                () -> new TooManyCommunitiesActivity(TooManyCommunitiesActivity.TYPE_JOIN), page -> answer(next(TLMethod_channels_getInactiveChannels.class), inactive(account)), HiddenPagesTest::names);
     }
 
     /** Whom the question before a call of a group offers. */
     private static void joins(int account, String claim, String expected, long... offered) throws Exception {
         final BaseFragment page = of(UI, LaunchActivity::getLastFragment);
         final boolean[] joined = {false};
-        asked(TL_phone.getGroupCallJoinAs.class);
+        asked(TLMethod_phone_getGroupCallJoinAs.class);
         in(UI, () -> JoinCallAlert.open(page.getParentActivity(), OTHER, AccountInstance.getInstance(account), page, JoinCallAlert.TYPE_JOIN, null, (peer, few, schedule, stream) -> joined[0] = true));
-        final TL_phone.joinAsPeers all = new TL_phone.joinAsPeers();
+        final TLGen_phone_JoinAsPeers all = new TLGen_phone_JoinAsPeers();
         for (long id : offered) all.peers.add(MessagesController.getInstance(account).getPeer(id));
-        answer(next(TL_phone.getGroupCallJoinAs.class), all);
+        answer(next(TLMethod_phone_getGroupCallJoinAs.class), all);
         soon(claim, expected, () -> joined[0] ? "at once" : page.getVisibleDialog() == null ? "nothing" : names(page.getVisibleDialog()));
         in(UI, page::dismissCurrentDialog);
     }
@@ -139,13 +139,13 @@ final class HiddenMoreTest {
     /** The list as whom he may write in a group. chosen: the one that he writes as now. */
     private static void writes(int account, String claim, long chosen, String closed) {
         final MessagesController mc = MessagesController.getInstance(account);
-        final TLRPC.TL_channels_sendAsPeers all = new TLRPC.TL_channels_sendAsPeers();
+        final TLGen_channels_SendAsPeers all = new TLGen_channels_SendAsPeers();
         for (long id : new long[]{FRIEND, CHANNEL, OWN}) {
-            final TLRPC.TL_sendAsPeer one = new TLRPC.TL_sendAsPeer();
+            final TLGen_SendAsPeer one = new TLGen_SendAsPeer();
             one.peer = mc.getPeer(id);
             all.peers.add(one);
         }
-        final TLRPC.Peer as = mc.getPeer(chosen);
+        final TLGen_Peer as = mc.getPeer(chosen);
         final Pattern who = Pattern.compile(NAME.pattern() + "|" + Pattern.quote(nobody()));
         page(account, claim, closed, "[Person 1, Test channel 16, Test channel 8]",
                 () -> new SenderSelectPopup(LaunchActivity.instance, null, mc, true, as, LockLists.senders(account, all, as), (list, row, peer) -> { }, null).getContentView(), HiddenPagesTest::nothing, view -> texts(view, who));
@@ -157,8 +157,8 @@ final class HiddenMoreTest {
     }
 
     /** The page changes the answer, so each gets its own. */
-    private static TLRPC.TL_messages_inactiveChats inactive(int account) {
-        final TLRPC.TL_messages_inactiveChats all = new TLRPC.TL_messages_inactiveChats();
+    private static TLGen_messages_InactiveChats inactive(int account) {
+        final TLGen_messages_InactiveChats all = new TLGen_messages_InactiveChats();
         all.chats.addAll(HiddenTest.chats(account, OWN, CHANNEL).chats);
         Collections.addAll(all.dates, 1766000000, 1766000000);
         return all;
@@ -171,31 +171,31 @@ final class HiddenMoreTest {
         final MessagesController mc = MessagesController.getInstance(account);
         final StarsController stars = StarsController.getInstance(account);
         empty(stars);
-        asked(TL_stars.TL_payments_getStarsStatus.class);
+        asked(TLMethod_payments_getStarsStatus.class);
         in(UI, () -> stars.getBalance(false, null, true));
-        final TL_stars.TL_payments_starsStatus all = new TL_stars.TL_payments_starsStatus();
+        final TLGen_payments_StarsStatus_starsStatus all = new TLGen_payments_StarsStatus_starsStatus();
         all.balance = TL_stars.StarsAmount.ofStars(100);
         all.history.add(payment(account, FRIEND, 50));
         all.history.add(payment(account, PERSON, -20));
         for (long id : new long[]{CHANNEL, OWN}) {
-            final TL_stars.TL_starsSubscription one = new TL_stars.TL_starsSubscription();
+            final TLGen_StarsSubscription_starsSubscription one = new TLGen_StarsSubscription_starsSubscription();
             one.id = "subscription " + id;
             one.peer = mc.getPeer(id);
             all.subscriptions.add(one);
         }
-        answer(next(TL_stars.TL_payments_getStarsStatus.class), all);
+        answer(next(TLMethod_payments_getStarsStatus.class), all);
 
         page(account, "The payments of his stars", FRIENDS, PEOPLE, () -> new StarsIntroActivity.StarsTransactionsLayout.Page(LaunchActivity.instance, false, 0, StarsController.ALL_TRANSACTIONS, account, ConnectionsManager.generateClassGuid(), null),
                 HiddenPagesTest::nothing, view -> texts(view, NAME));
         both(account, "There is no tab for payments that are all hidden", "true false", "true true", () -> stars.hasTransactions(StarsController.INCOMING_TRANSACTIONS) + " " + stars.hasTransactions(StarsController.OUTGOING_TRANSACTIONS));
         both(account, "Subscriptions to hidden channels are not listed", ids(CHANNEL), ids(CHANNEL, OWN), () -> {
             final List<Long> to = new ArrayList<>();
-            for (TL_stars.StarsSubscription one : LockLists.shown(account, stars.subscriptions, s -> DialogObject.getPeerDialogId(s.peer))) to.add(DialogObject.getPeerDialogId(one.peer));
+            for (TLGen_StarsSubscription one : LockLists.shown(account, stars.subscriptions, s -> DialogObject.getPeerDialogId(s.peer))) to.add(DialogObject.getPeerDialogId(one.peer));
             return to;
         });
 
         both(account, "A gift of a hidden person is from nobody", FRIEND + " " + UserObject.ANONYMOUS, FRIEND + " " + PERSON, () -> LockLists.giver(account, mc.getPeer(FRIEND)) + " " + LockLists.giver(account, mc.getPeer(PERSON)));
-        final TL_stars.starGiftAttributeOriginalDetails gift = new TL_stars.starGiftAttributeOriginalDetails();
+        final TLGen_StarGiftAttribute_starGiftAttributeOriginalDetails gift = new TLGen_StarGiftAttribute_starGiftAttributeOriginalDetails();
         gift.sender_id = mc.getPeer(FRIEND);
         gift.recipient_id = mc.getPeer(PERSON);
         both(account, "and who gave a unique one to him first is not told", "false", "true", () -> LockLists.details(account, gift) == gift);
@@ -207,7 +207,7 @@ final class HiddenMoreTest {
         one.id = "payment " + person;
         one.date = 1766600000;
         one.amount = TL_stars.StarsAmount.ofStars(amount);
-        one.peer = new TL_stars.TL_starsTransactionPeer();
+        one.peer = new TLGen_StarsTransactionPeer_starsTransactionPeer();
         one.peer.peer = MessagesController.getInstance(account).getPeer(person);
         return one;
     }
@@ -244,10 +244,10 @@ final class HiddenMoreTest {
         both(account, "A message that was saved from a hidden chat stands in a list as an own note", String.valueOf(UserConfig.getInstance(account).getClientUserId()), String.valueOf(PERSON), () -> LockLists.savedFrom(account, PERSON));
         in(UI, () -> saved.allDialogs = before);
 
-        final ArrayList<TL_stories.StoryView> views = new ArrayList<>();
+        final ArrayList<TLGen_StoryView> views = new ArrayList<>();
         final ArrayList<TL_stories.StoryReaction> reactions = new ArrayList<>();
         for (long id : new long[]{FRIEND, PERSON}) {
-            final TL_stories.TL_storyView seen = new TL_stories.TL_storyView();
+            final TLGen_StoryView_storyView seen = new TLGen_StoryView_storyView();
             seen.user_id = id;
             views.add(seen);
             final TL_stories.TL_storyReaction liked = new TL_stories.TL_storyReaction();
@@ -255,10 +255,10 @@ final class HiddenMoreTest {
             reactions.add(liked);
         }
         for (long id : new long[]{CHANNEL, OWN}) {
-            final TL_stories.TL_storyViewPublicRepost told = new TL_stories.TL_storyViewPublicRepost();
+            final TLGen_StoryView_storyViewPublicRepost told = new TLGen_StoryView_storyViewPublicRepost();
             told.peer_id = mc.getPeer(id);
             views.add(told);
-            final TL_stories.TL_storyViewPublicForward sent = new TL_stories.TL_storyViewPublicForward();
+            final TLGen_StoryView_storyViewPublicForward sent = new TLGen_StoryView_storyViewPublicForward();
             sent.message = said(account, id, 7).messageOwner;
             views.add(sent);
         }
@@ -343,7 +343,7 @@ final class HiddenMoreTest {
         return all;
     }
 
-    private static long often(List<TLRPC.TL_topPeer> bots) {
+    private static long often(List<TLGen_TopPeer> bots) {
         return bots.stream().filter(one -> DialogObject.getPeerDialogId(one.peer) == ROBOT).count();
     }
 
@@ -352,7 +352,7 @@ final class HiddenMoreTest {
     static void rings(int account) throws Exception {
         final MessagesController mc = MessagesController.getInstance(account);
         both(account, "In a call nobody has the name and the photo of a hidden person, not in the section either", "Person 1, " + nobody() + " true", "Person 1, " + nobody() + " true", () -> {
-            final TLRPC.User stranger = Caller.inside(account, mc.getUser(PERSON));
+            final TLGen_User stranger = Caller.inside(account, mc.getUser(PERSON));
             return UserObject.getUserName(Caller.inside(account, mc.getUser(FRIEND))) + ", " + UserObject.getUserName(stranger) + " " + (stranger.photo instanceof TLRPC.TL_userProfilePhotoEmpty && stranger.username == null && stranger.id == PERSON);
         });
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) attempt("The notification of a call", () -> {
@@ -446,14 +446,14 @@ final class HiddenMoreTest {
         in(UI, () -> show(chat));
         final Callable<String> panel = () -> String.valueOf(SaveTest.field(chat, "fieldPanelShown"));
         attempt("Forwarding", () -> {
-            asked(TLRPC.TL_messages_forwardMessages.class);
+            asked(TLMethod_messages_forwardMessages.class);
             is("What is forwarded from a hidden chat is let go with the section", "3, then 0", closing(account, panel, () -> chat.showFieldPanelForForward(true, new ArrayList<>(Collections.singletonList(secret)))));
             is("From another chat it stays", "3, then 3", closing(account, panel, () -> chat.showFieldPanelForForward(true, new ArrayList<>(Collections.singletonList(other)))));
             in(UI, () -> { // as the cross of the panel
                 call(SaveTest.field(chat, "messagePreviewParams"), "updateForward", null, FRIEND);
                 chat.fallbackFieldPanel();
             });
-            is("and nothing was sent", 0, asked(TLRPC.TL_messages_forwardMessages.class).size());
+            is("and nothing was sent", 0, asked(TLMethod_messages_forwardMessages.class).size());
         });
         attempt("Answering", () -> {
             is("A hidden message is not shown any more as what he answers", "2, then 0", closing(account, panel, () -> {
@@ -462,7 +462,7 @@ final class HiddenMoreTest {
             }));
             in(UI, chat::saveDraft);
             is("but his draft still answers it", secret.getId() + " " + PERSON, of(UI, () -> {
-                final TLRPC.DraftMessage draft = drafts.getDraft(FRIEND, 0);
+                final TLGen_DraftMessage draft = drafts.getDraft(FRIEND, 0);
                 return draft == null || draft.reply_to == null ? "nothing" : draft.reply_to.reply_to_msg_id + " " + DialogObject.getPeerDialogId(draft.reply_to.reply_to_peer_id);
             }));
             in(UI, () -> {

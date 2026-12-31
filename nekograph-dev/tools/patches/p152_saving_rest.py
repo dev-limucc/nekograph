@@ -49,7 +49,7 @@ x.before(S, '''    protected ArrayList<DelayedMessage> getDelayedMessages(String
 ''', '''    private boolean turned(String key, DelayedMessage message, TLRPC.InputMedia media) { // NEKO:KO24
         final ArrayList<DelayedMessage> turning = delayedMessages.get(key);
         if (turning != null && turning.remove(message) && turning.isEmpty()) delayedMessages.remove(key);
-        for (TLRPC.TL_inputSingleMedia one : ((TLRPC.TL_messages_sendMultiMedia) message.sendRequest).multi_media) if (one.media == media) return true;
+        for (TLGen_InputSingleMedia one : ((TLMethod_messages_sendMultiMedia) message.sendRequest).multi_media) if (one.media == media) return true;
         return false;
     }
 
@@ -168,11 +168,11 @@ x.after(P + 'messenger/MessagesController.java', '''                        long
 x.sub(U + 'SecretVoicePlayer.java', 'if (!dismissing && messageObject != null && !messageObject.isOutOwner()) {', 'if (!dismissing && messageObject != null && !messageObject.isOutOwner() && closeAction != null) { // NEKO:PV4')
 x.sub(D, '''boolean ifNoLastMessage, int mode, long threadMessageId) {
         if (messages != null) {
-            ArrayList<TL_ephemeral.EphemeralMessage> ephemeralMessages = null;
+            ArrayList<TLGen_EphemeralMessage> ephemeralMessages = null;
 ''', f'''boolean ifNoLastMessage, int mode, long threadMessageId) {{
         if (mode == 0) {KEPT}keepMedia(currentAccount, messages); // NEKO:PV5
         if (messages != null) {{
-            ArrayList<TL_ephemeral.EphemeralMessage> ephemeralMessages = null;
+            ArrayList<TLGen_EphemeralMessage> ephemeralMessages = null;
 ''')
 x.sub(D, '''            try {
                 final long selfId = getUserConfig().getClientUserId();

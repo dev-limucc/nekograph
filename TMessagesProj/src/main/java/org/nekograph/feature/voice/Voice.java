@@ -44,6 +44,7 @@ public final class Voice {
     private final Setting[] all;
 
     private VoiceFilter filter;
+    private VoiceBand band;
     private int made = -1;
     private long last;
 
@@ -65,14 +66,9 @@ public final class Voice {
         return all;
     }
 
-    /** The rate of the next voice message. */
+    /** The rate whose tones the next voice message keeps. Telegram's recorder has one rate only, so the others are made by {@link VoiceBand}. */
     public static int recorded() {
         return RATES[quality.get()];
-    }
-
-    /** Telegram's new recorder has one rate only. */
-    public static boolean isFine() {
-        return quality.get() == 0;
     }
 
     /** The rate the microphone has to use. */
@@ -81,12 +77,17 @@ public final class Voice {
     }
 
     public void change(ByteBuffer sound, int length, int rate) {
-        final int now = Objects.hash(rate, kind.get(), halfTones.get(), echoVolume.get(), echoDelay.get(), noiseVolume.get());
+        final int kept = this == MESSAGE ? recorded() : rate;
+        final int now = Objects.hash(rate, kept, kind.get(), halfTones.get(), echoVolume.get(), echoDelay.get(), noiseVolume.get());
         final long time = System.nanoTime();
-        if (now != made || time - last > BREAK) filter = make(rate);
+        if (now != made || time - last > BREAK) {
+            filter = make(rate);
+            band = kept < rate ? new VoiceBand(rate, kept) : null;
+        }
         made = now;
         last = time;
         if (filter != null) filter.process(sound, length);
+        if (band != null) band.process(sound, length);
     }
 
     private VoiceFilter make(int rate) {

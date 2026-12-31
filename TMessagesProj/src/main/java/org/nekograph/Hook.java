@@ -133,8 +133,8 @@ import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.time.FastDateFormat;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
 import org.telegram.tgnet.tl.TL_stories;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
@@ -231,7 +231,7 @@ public final class Hook {
     }
 
     /** The icon at the end of a row of the contacts list or of group members. */
-    public static int mutual(TLRPC.User user) {
+    public static int mutual(TLGen_User user) {
         return user != null && user.mutual_contact && !user.self && Neko.separateMutual.on() ? R.drawable.msg_groups : 0;
     }
 
@@ -335,7 +335,7 @@ public final class Hook {
     }
 
     /** Extra login buttons on the phone number page. */
-    public static void loginPhoneView(LinearLayout view, int account, Utilities.Callback<TLRPC.TL_auth_authorization> onAuthorized, Runnable onPasswordNeeded) {
+    public static void loginPhoneView(LinearLayout view, int account, Utilities.Callback<TLGen_auth_Authorization_authorization> onAuthorized, Runnable onPasswordNeeded) {
         try {
             LoginExtras.attach(view, account, onAuthorized, onPasswordNeeded);
         } catch (Exception e) {
@@ -441,11 +441,11 @@ public final class Hook {
         return message != null && ShortText.open(chat, message, jump);
     }
 
-    public static TLRPC.WallPaper ownWallpaper(int account, long dialogId) {
+    public static TLGen_WallPaper ownWallpaper(int account, long dialogId) {
         return OwnWallpaper.of(account, dialogId);
     }
 
-    public static boolean keepsWallpaper(File picture, Theme.OverrideWallpaperInfo info, TLRPC.WallPaper made) {
+    public static boolean keepsWallpaper(File picture, Theme.OverrideWallpaperInfo info, TLGen_WallPaper made) {
         return OwnWallpaper.keep(picture, info, made);
     }
 
@@ -489,7 +489,7 @@ public final class Hook {
         return ChatLook.copyName.on();
     }
 
-    public static String authorName(TLRPC.User user) {
+    public static String authorName(TLGen_User user) {
         return ChatLook.name(user);
     }
 
@@ -525,7 +525,7 @@ public final class Hook {
         return ChatHabits.hidesMuteBar(chat);
     }
 
-    public static boolean directInMenu(TLRPC.Chat channel) {
+    public static boolean directInMenu(TLGen_Chat channel) {
         return ChatHabits.noMuteBar.on() && channel.broadcast_messages_allowed;
     }
 
@@ -595,8 +595,8 @@ public final class Hook {
     }
 
     /** Our rows at this place of the main list: under the archive. */
-    public static List<Integer> pageRows(DialogsAdapter adapter, List<TLRPC.Dialog> dialogs, int index) {
-        final int place = dialogs.get(0) instanceof TLRPC.TL_dialogFolder && dialogs.size() > 1 ? 1 : 0;
+    public static List<Integer> pageRows(DialogsAdapter adapter, List<TLGen_Dialog> dialogs, int index) {
+        final int place = dialogs.get(0) instanceof TLGen_Dialog_dialogFolder && dialogs.size() > 1 ? 1 : 0;
         return index == place && adapter.getDialogsType() == DialogsActivity.DIALOGS_TYPE_DEFAULT && adapter.isMainList() ? PageRow.types() : Collections.emptyList();
     }
 
@@ -760,7 +760,7 @@ public final class Hook {
         }));
     }
 
-    public static MemberSelection members(BaseFragment page, SimpleActionBar bar, int type, Supplier<RecyclerListView> list, IntFunction<TLObject> row, LongFunction<TLObject> participant, Supplier<TLRPC.Chat> chat, LongConsumer remove) {
+    public static MemberSelection members(BaseFragment page, SimpleActionBar bar, int type, Supplier<RecyclerListView> list, IntFunction<TLObject> row, LongFunction<TLObject> participant, Supplier<TLGen_Chat> chat, LongConsumer remove) {
         if (type != ChatUsersActivity.TYPE_USERS && type != ChatUsersActivity.TYPE_BANNED && type != ChatUsersActivity.TYPE_KICKED) return null;
         return new MemberSelection(page, bar, type, new MemberSelection.Page() {
             @Override
@@ -779,7 +779,7 @@ public final class Hook {
             }
 
             @Override
-            public TLRPC.Chat chat() {
+            public TLGen_Chat chat() {
                 return chat.get();
             }
 
@@ -807,11 +807,11 @@ public final class Hook {
         ContactSelection.after(bar);
     }
 
-    public static boolean contactsClick(BaseFragment page, int id, RecyclerView.Adapter<?> list, LongSparseArray<TLRPC.User> selected, Runnable changed, Runnable close) {
+    public static boolean contactsClick(BaseFragment page, int id, RecyclerView.Adapter<?> list, LongSparseArray<TLGen_User> selected, Runnable changed, Runnable close) {
         return ContactSelection.click(page, id, list, selected, changed, close);
     }
 
-    public static void contactsChanged(BaseFragment page, SimpleActionBarMenu bar, LongSparseArray<TLRPC.User> selected) {
+    public static void contactsChanged(BaseFragment page, SimpleActionBarMenu bar, LongSparseArray<TLGen_User> selected) {
         ContactSelection.changed(page, bar, selected);
     }
 
@@ -1051,14 +1051,6 @@ public final class Hook {
         return InstantDelete.tap(chat, view);
     }
 
-    public static boolean newRecorder(boolean official) {
-        return official && Voice.isFine();
-    }
-
-    public static int voiceRate() {
-        return Voice.recorded();
-    }
-
     public static int recordRate(int rate) {
         return Voice.MESSAGE.rate(rate);
     }
@@ -1086,7 +1078,7 @@ public final class Hook {
         Outgoing.caption(account, message);
     }
 
-    public static TLRPC.WebPage preview(TLRPC.WebPage page) {
+    public static TLGen_WebPage preview(TLGen_WebPage page) {
         return Outgoing.preview(page);
     }
 
@@ -1153,7 +1145,7 @@ public final class Hook {
         return Tabs.byId(account, id);
     }
 
-    public static void sortTab(int account, MessagesController.DialogFilter filter, ArrayList<TLRPC.Dialog> dialogs) {
+    public static void sortTab(int account, MessagesController.DialogFilter filter, ArrayList<TLGen_Dialog> dialogs) {
         Tabs.sort(account, filter, dialogs);
     }
 
@@ -1230,7 +1222,7 @@ public final class Hook {
         return Tabs.savedLocally(fragment.getCurrentAccount(), filter, done);
     }
 
-    public static ItemOptions tabMenu(DialogsActivity f, android.view.View tab, int index, Runnable reorder, Utilities.Callback<MessagesController.DialogFilter> delete, Utilities.Callback<ArrayList<TLRPC.Dialog>> read) {
+    public static ItemOptions tabMenu(DialogsActivity f, android.view.View tab, int index, Runnable reorder, Utilities.Callback<MessagesController.DialogFilter> delete, Utilities.Callback<ArrayList<TLGen_Dialog>> read) {
         final ArrayList<MessagesController.DialogFilter> tabs = f.getMessagesController().getDialogFilters();
         return index < 0 || index >= tabs.size() ? null : TabMenu.show(f, tab, tabs.get(index), reorder, delete, read);
     }
@@ -1252,11 +1244,11 @@ public final class Hook {
         return type == DialogsActivity.DIALOGS_TYPE_DEFAULT && folder == 1 && Tabs.show.on() && Tabs.archive.on();
     }
 
-    public static ArrayList<TLRPC.Dialog> archiveTab(int account, int index) {
+    public static ArrayList<TLGen_Dialog> archiveTab(int account, int index) {
         return Tabs.archived(account, index);
     }
 
-    public static void pinMoved(int account, ArrayList<TLRPC.Dialog> shown, int type, int folder, TLRPC.Dialog from, TLRPC.Dialog to) {
+    public static void pinMoved(int account, ArrayList<TLGen_Dialog> shown, int type, int folder, TLGen_Dialog from, TLGen_Dialog to) {
         Tabs.pinMoved(account, shown, type, folder, from, to);
     }
 
@@ -1414,11 +1406,11 @@ public final class Hook {
     }
 
     /** A birthday in the calendar of the app, and back in that of Telegram. */
-    public static TL_account.TL_birthday birthdayShown(TL_account.TL_birthday birthday) {
+    public static TLGen_Birthday birthdayShown(TLGen_Birthday birthday) {
         return PersianCalendar.shown(birthday);
     }
 
-    public static TL_account.TL_birthday birthdayChosen(TL_account.TL_birthday wheels, TL_account.TL_birthday before) {
+    public static TLGen_Birthday birthdayChosen(TLGen_Birthday wheels, TLGen_Birthday before) {
         return PersianCalendar.chosen(wheels, before);
     }
 
@@ -1449,15 +1441,15 @@ public final class Hook {
         return General.statusDot.on();
     }
 
-    public static boolean statusDot(Canvas canvas, int account, TLRPC.User user, RectF photo, boolean covered, Theme.ResourcesProvider colors) {
+    public static boolean statusDot(Canvas canvas, int account, TLGen_User user, RectF photo, boolean covered, Theme.ResourcesProvider colors) {
         if (user != null && !covered) StatusDot.draw(canvas, account, user, photo, colors);
         return user != null;
     }
 
     /** The same for a row whose picture is a view, right after that was drawn. around: the colour behind the row. */
     public static boolean statusDot(Canvas canvas, int account, Object person, View photo, int around, Theme.ResourcesProvider colors) {
-        if (!(person instanceof TLRPC.User)) return false;
-        StatusDot.draw(canvas, account, (TLRPC.User) person, photo, around, colors);
+        if (!(person instanceof TLGen_User)) return false;
+        StatusDot.draw(canvas, account, (TLGen_User) person, photo, around, colors);
         return true;
     }
 
@@ -1488,7 +1480,7 @@ public final class Hook {
         MemberMenu.username(page, member);
     }
 
-    public static boolean hasUsername(TLRPC.User member) {
+    public static boolean hasUsername(TLGen_User member) {
         return MemberMenu.hasUsername(member);
     }
 
@@ -1715,7 +1707,7 @@ public final class Hook {
     }
 
     /** The server says that the chat is protected. @return whether they are sent as new ones instead */
-    public static boolean refused(int account, TLRPC.TL_error error, TLRPC.TL_messages_forwardMessages request, ArrayList<MessageObject> messages, ArrayList<MessageObject> sent, ArrayList<TLRPC.Message> rows, long chat, int repeat, MessageObject topic, long stars, long monoForum) {
+    public static boolean refused(int account, TLRPC.TL_error error, TLMethod_messages_forwardMessages request, ArrayList<MessageObject> messages, ArrayList<MessageObject> sent, ArrayList<TLRPC.Message> rows, long chat, int repeat, MessageObject topic, long stars, long monoForum) {
         return MessageCopies.of(request.drop_author, request.drop_media_captions, SendConfirm.flag(!request.silent), request.schedule_date, repeat, topic, stars, monoForum).refused(account, error, request, messages, sent, rows, chat);
     }
 
@@ -1752,7 +1744,7 @@ public final class Hook {
     }
 
     /** Any thread. */
-    public static void groupMoved(int account, TLRPC.Chat group) {
+    public static void groupMoved(int account, TLGen_Chat group) {
         final long to = -group.migrated_to.channel_id;
         if (to == 0) return;
         Locks.moved(account, -group.id, to);
@@ -1794,7 +1786,7 @@ public final class Hook {
         return folder == 0 && page.getClass() == DialogsActivity.class && !Locks.isOpen(account) && Categories.active(account) != Categories.ALL;
     }
 
-    public static ArrayList<TLRPC.Dialog> categoryChats(int account, ArrayList<TLRPC.Dialog> dialogs) {
+    public static ArrayList<TLGen_Dialog> categoryChats(int account, ArrayList<TLGen_Dialog> dialogs) {
         return Categories.filter(account, dialogs);
     }
 
@@ -1853,7 +1845,7 @@ public final class Hook {
         if (own != null) own.fadeHeader(chats);
     }
 
-    public static void forwardChats(ShareAlert sheet, ArrayList<TLRPC.Dialog> chats) {
+    public static void forwardChats(ShareAlert sheet, ArrayList<TLGen_Dialog> chats) {
         final ForwardSheet own = own(sheet);
         if (own != null) own.filter(chats);
     }
@@ -1913,7 +1905,7 @@ public final class Hook {
         return own == null ? null : own.createRow();
     }
 
-    public static boolean bindForwardRow(ShareAlert sheet, View row, TLRPC.Dialog dialog) {
+    public static boolean bindForwardRow(ShareAlert sheet, View row, TLGen_Dialog dialog) {
         final ForwardSheet own = own(sheet);
         return own != null && own.bindRow(row, dialog);
     }

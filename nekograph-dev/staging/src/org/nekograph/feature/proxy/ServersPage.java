@@ -12,7 +12,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -91,7 +91,7 @@ public final class ServersPage extends RowPage {
 
     private void send(int dc, int round, Runnable answered) {
         final int flags = ConnectionsManager.RequestFlagEnableUnauthorized | ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagFailOnServerErrors;
-        final int request = getConnectionsManager().sendRequest(new TLRPC.TL_help_getNearestDc(), (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+        final int request = getConnectionsManager().sendRequest(new TLMethod_help_getNearestDc(), (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (rounds[dc - 1] != round) return;
             if (response != null) answered.run();
             else show(dc, SILENT);

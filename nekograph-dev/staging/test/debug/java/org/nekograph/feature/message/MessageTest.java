@@ -61,6 +61,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
@@ -272,9 +273,9 @@ public class MessageTest {
     }
 
     private static String members(boolean group) throws Exception {
-        final TLRPC.TL_channel chat = new TLRPC.TL_channel();
+        final TLGen_Chat_channel chat = new TLGen_Chat_channel();
         chat.megagroup = group;
-        final TLRPC.TL_channelFull info = new TLRPC.TL_channelFull();
+        final TLGen_ChatFull_channelFull info = new TLGen_ChatFull_channelFull();
         info.participants_count = 12_345;
         return main(() -> "" + ChatAvatarContainer.getChatSubtitle(chat, info, 120));
     }
@@ -457,7 +458,7 @@ public class MessageTest {
         seen("those are saved, in a folder with the name of the set", "[" + SET + "_001.png, " + SET + "_002.png]", () -> names(SET));
         seen("a note says where", true, () -> main(() -> Proof.note().contains("Download/Telegram/" + SET)));
 
-        final TLRPC.TL_document moving = document(14, null, "application/x-tgsticker", stickerOf(new TLRPC.TL_inputStickerSetEmpty()), size(512));
+        final TLRPC.TL_document moving = document(14, null, "application/x-tgsticker", stickerOf(new TLGen_InputStickerSet_inputStickerSetEmpty()), size(512));
         final TLRPC.TL_photoSizeEmpty thumb = new TLRPC.TL_photoSizeEmpty();
         thumb.type = "m";
         moving.flags |= 1;
@@ -519,7 +520,7 @@ public class MessageTest {
         write(MediaFile.of(m).place(), out -> out.write(new byte[100]));
         m.checkMediaExistance();
         final DeleteMessagesBottomSheet sheet = main(() -> {
-            final TLRPC.Chat group = mc.getChat(-GROUP);
+            final TLGen_Chat group = mc.getChat(-GROUP);
             group.creator = true;
             if (group.default_banned_rights == null) group.default_banned_rights = new TLRPC.TL_chatBannedRights();
             final DeleteMessagesBottomSheet made = new DeleteMessagesBottomSheet(chat, group, new ArrayList<>(Collections.singletonList(m)), new ArrayList<>(Collections.singletonList(mc.getUser(PERSON))),
@@ -786,7 +787,7 @@ public class MessageTest {
         m.dialog_id = dialog;
         m.peer_id = mc.getPeer(dialog);
         m.out = dialog == PERSON && id == MINE;
-        m.from_id = new TLRPC.TL_peerUser();
+        m.from_id = new TLGen_Peer_peerUser();
         m.from_id.user_id = m.out ? UserConfig.getInstance(account).getClientUserId() : PERSON;
         m.flags = TLRPC.MESSAGE_FLAG_HAS_FROM_ID | (m.out ? 2 : 0) | (media == null ? 0 : TLRPC.MESSAGE_FLAG_HAS_MEDIA);
         m.message = text;
@@ -822,10 +823,10 @@ public class MessageTest {
     }
 
     private static TLRPC.TL_document still(int id) {
-        return document(id, null, "image/webp", stickerOf(new TLRPC.TL_inputStickerSetEmpty()), size(512));
+        return document(id, null, "image/webp", stickerOf(new TLGen_InputStickerSet_inputStickerSetEmpty()), size(512));
     }
 
-    private static TLRPC.DocumentAttribute stickerOf(TLRPC.InputStickerSet set) {
+    private static TLRPC.DocumentAttribute stickerOf(TLGen_InputStickerSet set) {
         final TLRPC.TL_documentAttributeSticker sticker = new TLRPC.TL_documentAttributeSticker();
         sticker.alt = "";
         sticker.stickerset = set;
@@ -946,13 +947,13 @@ public class MessageTest {
         read(PERSON, newest);
         main(() -> {
             // his own bubble needs to know who writes it
-            final TLRPC.TL_user me = new TLRPC.TL_user();
+            final TLGen_User_user me = new TLGen_User_user();
             me.id = UserConfig.getInstance(account).getClientUserId();
             me.first_name = "Me";
             mc.putUser(me, false);
             return null;
         });
-        final TLRPC.TL_messages_messages page = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages page = new TLGen_messages_Messages_messages();
         page.messages.addAll(messages);
         storage.putMessages(page, PERSON, -1, 0, false, 0, 0);
         settle();
@@ -970,7 +971,7 @@ public class MessageTest {
             return null;
         });
         main(() -> {
-            final TLRPC.Dialog d = mc.dialogs_dict.get(dialog);
+            final TLGen_Dialog d = mc.dialogs_dict.get(dialog);
             d.unread_count = 0;
             d.top_message = d.read_inbox_max_id = d.read_outbox_max_id = newest;
             mc.dialogs_read_inbox_max.put(dialog, newest);

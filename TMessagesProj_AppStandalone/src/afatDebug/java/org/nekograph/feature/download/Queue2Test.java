@@ -21,11 +21,13 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Cells.ChatMessageCell;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.PhotoViewer;
@@ -95,11 +97,11 @@ public final class Queue2Test {
                     d.remove(Collections.singletonList(d.find(CHAT, SERVICE)), true, false);
                     d.add(MAIN, Collections.singletonList(object(account, message(account, LATER, photo(LATER)))));
                 })
-                .until(4000, () -> Proof.asked(account, TLRPC.TL_messages_forwardMessages.class) != null && Proof.asked(account, TLRPC.TL_channels_readMessageContents.class) != null)
+                .until(4000, () -> Proof.asked(account, TLMethod_messages_forwardMessages.class) != null && Proof.asked(account, TLMethod_channels_readMessageContents.class) != null)
                 .then(0, () -> {
-                    final TLRPC.TL_messages_forwardMessages sent = Proof.asked(account, TLRPC.TL_messages_forwardMessages.class).getValue();
+                    final TLMethod_messages_forwardMessages sent = Proof.asked(account, TLMethod_messages_forwardMessages.class).getValue();
                     Proof.that(sent.id.equals(Collections.singletonList(FILE)) && sent.from_peer.channel_id == -CHAT, "a bubble is forwarded with its real number from its real chat", sent.id + " from " + sent.from_peer.channel_id);
-                    final List<Integer> read = Proof.asked(account, TLRPC.TL_channels_readMessageContents.class).getValue().id;
+                    final List<Integer> read = Proof.asked(account, TLMethod_channels_readMessageContents.class).getValue().id;
                     Proof.that(read.equals(Collections.singletonList(ROUND)) && !bubble(page[0], ROUND).isContentUnread(), "a round video that was played is read in its chat and here", read + ", unread " + bubble(page[0], ROUND).isContentUnread());
                 })
                 // a new file opens the page anew
@@ -124,13 +126,13 @@ public final class Queue2Test {
                 .until(3000, () -> Proof.dialog().contains(getString(R.string.NekoDmDelete)))
                 .then(400, () -> {
                     Proof.that(Proof.dialog().contains(getString(R.string.NekoDmDeleteOnlyFile)), "Delete of the viewer asks as the list does", Proof.dialog());
-                    Proof.forget(account, TLRPC.TL_channels_deleteMessages.class);
+                    Proof.forget(account, TLMethod_channels_deleteMessages.class);
                     Proof.press(AlertDialog.BUTTON_POSITIVE);
                 })
                 .until(3000, () -> d.find(CHAT, PHOTO) == null)
                 .then(500, () -> {
                     Proof.that(d.find(CHAT, PHOTO) == null && bubbles(page[0]) == 3 && MediaFile.of(photo).file() != null, "it takes the photo off the list, the file stays", states(d.items(MAIN)) + ", " + MediaFile.of(photo).file());
-                    Proof.that(Proof.asked(account, TLRPC.TL_channels_deleteMessages.class) == null, "nothing is deleted in the chat", "asked");
+                    Proof.that(Proof.asked(account, TLMethod_channels_deleteMessages.class) == null, "nothing is deleted in the chat", "asked");
                     d.start(MAIN);
                 })
                 .until(3000, () -> is(d, CHAT, FILE, DownloadItem.State.LOADING))
@@ -171,13 +173,13 @@ public final class Queue2Test {
     }
 
     private static MessageObject bubble(ChatActivity page, int id) {
-        for (MessageObject m : page.messages) if (m.contentType == 0 && m.getRealId() == id) return m;
+        for (MessageObject m : page.messages) if (m.contentType == ChatItemType.MESSAGE && m.getRealId() == id) return m;
         return null;
     }
 
     private static int bubbles(ChatActivity page) {
         int n = 0;
-        for (MessageObject m : page.messages) if (m.contentType == 0) n++;
+        for (MessageObject m : page.messages) if (m.contentType == ChatItemType.MESSAGE) n++;
         return n;
     }
 
@@ -206,8 +208,8 @@ public final class Queue2Test {
 
     /** The official places get the bubble itself. */
     private static void ask(int account, QueuePage page) throws Exception {
-        Proof.forget(account, TLRPC.TL_messages_forwardMessages.class);
-        Proof.forget(account, TLRPC.TL_channels_readMessageContents.class);
+        Proof.forget(account, TLMethod_messages_forwardMessages.class);
+        Proof.forget(account, TLMethod_channels_readMessageContents.class);
         SendMessagesHelper.getInstance(account).sendMessage(new ArrayList<>(Collections.singletonList(bubble(page, FILE))), OTHER, false, false, true, 0, 0);
         MessagesController.getInstance(account).markMessageContentAsRead(bubble(page, ROUND));
     }
@@ -331,7 +333,7 @@ public final class Queue2Test {
     }
 
     private static void allowed(int account) {
-        final TLRPC.Chat chat = MessagesController.getInstance(account).getChat(-CHAT);
+        final TLGen_Chat chat = MessagesController.getInstance(account).getChat(-CHAT);
         may(account, "a file", true, document(50, "application/pdf", name("Contract.pdf")));
         may(account, "a round video", true, document(51, "video/mp4", round()));
         may(account, "a voice message", true, document(52, "audio/ogg", voice()));
@@ -461,7 +463,7 @@ public final class Queue2Test {
     /** "changed the group photo" */
     private static TLRPC.Message service(int account) {
         final TLRPC.TL_messageService m = new TLRPC.TL_messageService();
-        m.action = new TLRPC.TL_messageActionChatEditPhoto();
+        m.action = new TLGen_MessageAction_messageActionChatEditPhoto();
         m.action.photo = photo(SERVICE).photo;
         return placed(account, SERVICE, m);
     }
@@ -500,7 +502,7 @@ public final class Queue2Test {
 
     private static TLRPC.MessageMedia link(TLRPC.Document document, TLRPC.Photo photo) {
         final TLRPC.TL_messageMediaWebPage media = new TLRPC.TL_messageMediaWebPage();
-        media.webpage = new TLRPC.TL_webPage();
+        media.webpage = new TLGen_WebPage_webPage();
         media.webpage.url = "https://example.com/film";
         media.webpage.type = document == null ? "photo" : "video";
         media.webpage.document = document;
@@ -538,12 +540,12 @@ public final class Queue2Test {
     private static TLRPC.DocumentAttribute sticker() {
         final TLRPC.TL_documentAttributeSticker attribute = new TLRPC.TL_documentAttributeSticker();
         attribute.alt = "";
-        attribute.stickerset = new TLRPC.TL_inputStickerSetEmpty();
+        attribute.stickerset = new TLGen_InputStickerSet_inputStickerSetEmpty();
         return attribute;
     }
 
     private static void store(int account, MessageObject... messages) {
-        final TLRPC.TL_messages_messages list = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages list = new TLGen_messages_Messages_messages();
         for (MessageObject m : messages) list.messages.add(m.messageOwner);
         MessagesStorage.getInstance(account).putMessages(list, CHAT, -1, 0, false, 0, 0);
     }

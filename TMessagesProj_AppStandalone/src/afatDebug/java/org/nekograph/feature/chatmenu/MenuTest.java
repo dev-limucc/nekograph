@@ -42,6 +42,7 @@ import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow;
@@ -172,7 +173,7 @@ public final class MenuTest {
     private static void rules(int account) {
         final SharedPreferences marks = marks();
         final String mark = mark(account);
-        final TLRPC.TL_chat group = group(GROUP, false);
+        final TLGen_Chat_chat group = group(GROUP, false);
         marks.edit().remove(mark).apply();
         rule(account, "in the group", group, true, false);
         group.left = true;
@@ -185,7 +186,7 @@ public final class MenuTest {
         group.left = false;
         rule(account, "in it again", group, true, false);
         Proof.that(!marks.contains(mark), "then the mark is gone", marks.getAll().keySet());
-        group.migrated_to = new TLRPC.TL_inputChannel();
+        group.migrated_to = new TLGen_InputChannel_inputChannel();
         rule(account, "became a supergroup", group, false, false);
         rule(account, "a supergroup", MessagesController.getInstance(account).getChat(SUPER), false, false);
 
@@ -201,7 +202,7 @@ public final class MenuTest {
         ChatSettings.setReadOnly(account, PERSON, false);
     }
 
-    private static void rule(int account, String what, TLRPC.Chat group, boolean leaves, boolean gone) {
+    private static void rule(int account, String what, TLGen_Chat group, boolean leaves, boolean gone) {
         Check.same(what + ": can be left " + leaves + ", dropped from the list " + gone, leaves + " " + gone, LeaveGroup.canLeave(group) + " " + LeaveGroup.isGone(account, group));
     }
 
@@ -210,21 +211,21 @@ public final class MenuTest {
         final MessagesController mc = MessagesController.getInstance(account);
         put(account, group(GROUP, false), true);
         put(account, group(OTHER, true), false);
-        Proof.forget(account, TLRPC.TL_messages_deleteChatUser.class);
-        Proof.forget(account, TLRPC.TL_messages_addChatUser.class);
+        Proof.forget(account, TLMethod_messages_deleteChatUser.class);
+        Proof.forget(account, TLMethod_messages_addChatUser.class);
         return new Proof("menu")
                 .then(300, () -> open("chat_id", GROUP))
                 .then(AWAY_MS, () -> ChatMenu.click(Proof.chat(), 9482))
                 .then(AWAY_MS, () -> {
                     Proof.that(Proof.dialog().contains(getString(R.string.NekoLeaveReturnInfo)), "leaving asks first", Proof.dialog());
-                    Proof.that(Proof.asked(account, TLRPC.TL_messages_deleteChatUser.class) == null, "nothing is sent before the answer", "sent");
+                    Proof.that(Proof.asked(account, TLMethod_messages_deleteChatUser.class) == null, "nothing is sent before the answer", "sent");
                     Proof.press(AlertDialog.BUTTON_POSITIVE);
                 })
-                .until(3000, () -> Proof.asked(account, TLRPC.TL_messages_deleteChatUser.class) != null)
+                .until(3000, () -> Proof.asked(account, TLMethod_messages_deleteChatUser.class) != null)
                 .then(0, () -> {
-                    final Map.Entry<Integer, TLRPC.TL_messages_deleteChatUser> asked = Proof.asked(account, TLRPC.TL_messages_deleteChatUser.class);
-                    Proof.that(asked != null && asked.getValue().chat_id == GROUP && asked.getValue().user_id instanceof TLRPC.TL_inputUserSelf && !asked.getValue().revoke_history, "only the leaving itself is asked for", asked);
-                    Proof.that(Proof.asked(account, TLRPC.TL_messages_deleteHistory.class) == null, "the history is not deleted", "asked for");
+                    final Map.Entry<Integer, TLMethod_messages_deleteChatUser> asked = Proof.asked(account, TLMethod_messages_deleteChatUser.class);
+                    Proof.that(asked != null && asked.getValue().chat_id == GROUP && asked.getValue().user_id instanceof TLGen_InputUser_inputUserSelf && !asked.getValue().revoke_history, "only the leaving itself is asked for", asked);
+                    Proof.that(Proof.asked(account, TLMethod_messages_deleteHistory.class) == null, "the history is not deleted", "asked for");
                     if (asked != null) answer(account, asked.getKey(), updates(true));
                 })
                 .until(3000, () -> mc.getChat(GROUP).left)
@@ -248,7 +249,7 @@ public final class MenuTest {
                 })
                 .then(AWAY_MS, () -> {
                     Proof.that(Proof.dialog().contains(getString(R.string.NekoReturnGroupInfo)), "coming back asks first", Proof.dialog());
-                    final TLRPC.TL_user me = new TLRPC.TL_user();
+                    final TLGen_User_user me = new TLGen_User_user();
                     me.id = ME;
                     me.self = true;
                     Proof.put(UserConfig.getInstance(account), "currentUser", me);
@@ -258,12 +259,12 @@ public final class MenuTest {
                         Proof.put(UserConfig.getInstance(account), "currentUser", null);
                     }
                 })
-                .until(3000, () -> Proof.asked(account, TLRPC.TL_messages_addChatUser.class) != null)
+                .until(3000, () -> Proof.asked(account, TLMethod_messages_addChatUser.class) != null)
                 .then(0, () -> {
-                    final Map.Entry<Integer, TLRPC.TL_messages_addChatUser> asked = Proof.asked(account, TLRPC.TL_messages_addChatUser.class);
-                    Proof.that(asked != null && asked.getValue().chat_id == GROUP && asked.getValue().user_id instanceof TLRPC.TL_inputUserSelf, "the user puts themself back in", asked);
+                    final Map.Entry<Integer, TLMethod_messages_addChatUser> asked = Proof.asked(account, TLMethod_messages_addChatUser.class);
+                    Proof.that(asked != null && asked.getValue().chat_id == GROUP && asked.getValue().user_id instanceof TLGen_InputUser_inputUserSelf, "the user puts themself back in", asked);
                     if (asked == null) return;
-                    final TLRPC.TL_messages_invitedUsers back = new TLRPC.TL_messages_invitedUsers();
+                    final TLGen_messages_InvitedUsers back = new TLGen_messages_InvitedUsers();
                     back.updates = updates(false);
                     answer(account, asked.getKey(), back);
                 })
@@ -288,8 +289,8 @@ public final class MenuTest {
         return (View) SaveTest.field(Proof.chat(), "bottomOverlayChatText");
     }
 
-    private static TLRPC.TL_updates updates(boolean left) {
-        final TLRPC.TL_updates updates = new TLRPC.TL_updates();
+    private static TLGen_Updates_updates updates(boolean left) {
+        final TLGen_Updates_updates updates = new TLGen_Updates_updates();
         updates.date = DATE;
         updates.chats.add(group(GROUP, left));
         return updates;
@@ -320,7 +321,7 @@ public final class MenuTest {
                 .then(1000, () -> {
                     stored(account, chat.getDialogId(), left);
                     Proof.that(LaunchActivity.getLastFragment() != chat, "the chat is closed", "it is open");
-                    Proof.that(Proof.asked(account, TLRPC.TL_channels_deleteMessages.class) == null && Proof.asked(account, TLRPC.TL_channels_deleteHistory.class) == null, "the server is asked for nothing", "it is asked");
+                    Proof.that(Proof.asked(account, TLMethod_channels_deleteMessages.class) == null && Proof.asked(account, TLMethod_channels_deleteHistory.class) == null, "the server is asked for nothing", "it is asked");
                 })
                 .then(300, () -> Check.same("after: only the own ones and the first of the chat", "1 2 8", left[0]))
                 .run();
@@ -458,7 +459,7 @@ public final class MenuTest {
         final ChatActivity chat = Proof.chat();
         final MessagesController mc = MessagesController.getInstance(account);
         final NotificationsController sounds = NotificationsController.getInstance(account);
-        final TLRPC.User person = mc.getUser(LONG_NAME);
+        final TLGen_User person = mc.getUser(LONG_NAME);
         person.first_name = "Alexandra";
         person.last_name = "Petrovskaya";
         // the newest ones stand where the bar shows them without scrolling
@@ -622,8 +623,8 @@ public final class MenuTest {
         MessagesController.getInstance(account).getChat(id).creator = on;
     }
 
-    static TLRPC.TL_chat group(long id, boolean left) {
-        final TLRPC.TL_chat group = new TLRPC.TL_chat();
+    static TLGen_Chat_chat group(long id, boolean left) {
+        final TLGen_Chat_chat group = new TLGen_Chat_chat();
         group.id = id;
         group.title = "Small group " + id % 100;
         group.photo = new TLRPC.TL_chatPhotoEmpty();
@@ -639,9 +640,9 @@ public final class MenuTest {
         m.id = 1;
         m.date = DATE;
         m.dialog_id = dialog;
-        m.from_id = new TLRPC.TL_peerUser();
+        m.from_id = new TLGen_Peer_peerUser();
         m.from_id.user_id = PERSON;
-        m.peer_id = dialog > 0 ? new TLRPC.TL_peerUser() : new TLRPC.TL_peerChat();
+        m.peer_id = dialog > 0 ? new TLGen_Peer_peerUser() : new TLGen_Peer_peerChat();
         m.peer_id.user_id = Math.max(0, dialog);
         m.peer_id.chat_id = Math.max(0, -dialog);
         m.flags |= 256;
@@ -651,17 +652,17 @@ public final class MenuTest {
     }
 
     /** A basic group with one message on the phone, and in the list as well if wanted. */
-    private static void put(int account, TLRPC.Chat group, boolean listed) {
+    private static void put(int account, TLGen_Chat group, boolean listed) {
         final MessagesController mc = MessagesController.getInstance(account);
         final long id = -group.id;
-        final TLRPC.TL_dialog dialog = new TLRPC.TL_dialog();
+        final TLGen_Dialog_dialog dialog = new TLGen_Dialog_dialog();
         dialog.id = id;
-        dialog.peer = new TLRPC.TL_peerChat();
+        dialog.peer = new TLGen_Peer_peerChat();
         dialog.peer.chat_id = group.id;
         dialog.top_message = dialog.read_inbox_max_id = dialog.read_outbox_max_id = 1;
         dialog.last_message_date = DATE;
-        dialog.notify_settings = new TLRPC.TL_peerNotifySettings();
-        final TLRPC.TL_messages_dialogs all = new TLRPC.TL_messages_dialogs();
+        dialog.notify_settings = new TLGen_PeerNotifySettings_peerNotifySettings();
+        final TLGen_messages_Dialogs_dialogs all = new TLGen_messages_Dialogs_dialogs();
         all.dialogs.add(dialog);
         all.messages.add(message(id));
         all.chats.add(group);

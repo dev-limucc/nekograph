@@ -14,7 +14,7 @@ import org.telegram.messenger.AppGlobalConfig;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.Components.BulletinFactory;
@@ -163,7 +163,7 @@ public final class CategoriesActivity extends ManagePage<Category> {
     static void fill(BaseFragment f, Category c) {
         final int account = f.getCurrentAccount();
         final List<Long> free = new ArrayList<>(), rest = new ArrayList<>();
-        for (TLRPC.Dialog d : f.getMessagesController().getAllDialogs()) {
+        for (TLGen_Dialog d : f.getMessagesController().getAllDialogs()) {
             if (d == null || d.id == 0 || DialogObject.isFolderDialogId(d.id) || Categories.chats(account, c.id).contains(d.id)) continue;
             rest.add(d.id);
             if (!Categories.isCategorized(account, d.id)) free.add(d.id);

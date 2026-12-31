@@ -35,6 +35,7 @@ import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleActionBar;
@@ -141,8 +142,8 @@ public final class People3Test {
         return FIRST + who;
     }
 
-    private TLRPC.User person(int who) {
-        final TLRPC.TL_user u = new TLRPC.TL_user();
+    private TLGen_User person(int who) {
+        final TLGen_User_user u = new TLGen_User_user();
         u.id = id(who);
         u.access_hash = 1 + who;
         u.first_name = NAMES[who];
@@ -153,8 +154,8 @@ public final class People3Test {
     }
 
     /** Ann made this small group, Bob is its admin. mine: then I have every right in it. */
-    private TLRPC.TL_chatFull makeGroup(boolean mine) {
-        final TLRPC.TL_chat group = new TLRPC.TL_chat();
+    private TLGen_ChatFull_chatFull makeGroup(boolean mine) {
+        final TLGen_Chat_chat group = new TLGen_Chat_chat();
         group.id = GROUP;
         group.title = "Small group";
         group.photo = new TLRPC.TL_chatPhotoEmpty();
@@ -162,9 +163,9 @@ public final class People3Test {
         group.creator = mine;
         group.default_banned_rights = new TLRPC.TL_chatBannedRights();
         mc.putChat(group, false);
-        final TLRPC.TL_chatFull full = new TLRPC.TL_chatFull();
+        final TLGen_ChatFull_chatFull full = new TLGen_ChatFull_chatFull();
         full.id = GROUP;
-        full.participants = new TLRPC.TL_chatParticipants();
+        full.participants = new TLGen_ChatParticipants_chatParticipants();
         full.participants.chat_id = GROUP;
         for (int i = 0; i < NAMES.length; i++) {
             final TLRPC.ChatParticipant p = i == ANN ? new TLRPC.TL_chatParticipantCreator() : i == BOB ? new TLRPC.TL_chatParticipantAdmin() : new TLRPC.TL_chatParticipant();
@@ -286,7 +287,7 @@ public final class People3Test {
         final Context context = LaunchActivity.instance;
         proof.then(0, () -> {
             final TLRPC.TL_chatBannedRights rights = new TLRPC.TL_chatBannedRights(), all = new TLRPC.TL_chatBannedRights();
-            final TLRPC.TL_channel group = new TLRPC.TL_channel();
+            final TLGen_Chat_channel group = new TLGen_Chat_channel();
             group.megagroup = true;
             group.default_banned_rights = rights;
             final StringBuilder names = new StringBuilder(StickerRights.names(group));
@@ -310,15 +311,15 @@ public final class People3Test {
             Check.same("device picture: no picture, no number, a number that is not in the phone", none + ", " + unknown + ", " + unknown,
                     getString(DevicePicture.put("1", null)) + ", " + getString(DevicePicture.put("", picture)) + ", " + getString(DevicePicture.put("12025550199", picture)));
         }).then(0, () -> {
-            final TLRPC.User user = person(CAT);
+            final TLGen_User user = person(CAT);
             General.statusDot.set(true);
             Check.same("the circle: nothing known", 0xff000000, dot(user));
-            user.status = new TLRPC.TL_userStatusOnline();
+            user.status = new TLGen_UserStatus_userStatusOnline();
             user.status.expires = ConnectionsManager.getInstance(account).getCurrentTime() + 300;
             Check.same("the circle: online", Theme.getColor(Theme.key_chats_onlineCircle), dot(user));
-            user.status = new TLRPC.TL_userStatusRecently();
+            user.status = new TLGen_UserStatus_userStatusRecently();
             Check.same("the circle: recently", 0xffcccccc, dot(user));
-            user.status = new TLRPC.TL_userStatusLastMonth();
+            user.status = new TLGen_UserStatus_userStatusLastMonth();
             Check.same("the circle: long ago", 0xff888888, dot(user));
             General.statusDot.set(false);
             Check.same("switched off: none", 0, dot(user));
@@ -327,7 +328,7 @@ public final class People3Test {
             Check.same("a bot has none", 0, dot(user));
             person(CAT);
         }).then(0, () -> {
-            final TLRPC.User user = person(CAT);
+            final TLGen_User user = person(CAT);
             user.mutual_contact = true;
             final UserCell cell = new UserCell(context, 14, 0, true);
             cell.setData(user, "Cat", "online", Hook.mutual(user));
@@ -340,7 +341,7 @@ public final class People3Test {
     }
 
     /** The colour in the middle of the circle at a photo of 50 dp, 0 without one. */
-    private int dot(TLRPC.User user) {
+    private int dot(TLGen_User user) {
         final Bitmap picture = Bitmap.createBitmap(dp(60), dp(60), Bitmap.Config.ARGB_8888);
         StatusDot.draw(new Canvas(picture), account, user, new RectF(0, 0, dp(50), dp(50)), null);
         return picture.getPixel(dp(44), dp(44));
@@ -490,7 +491,7 @@ public final class People3Test {
     }
 
     private void group() {
-        final TLRPC.TL_chatFull[] full = {null};
+        final TLGen_ChatFull_chatFull[] full = {null};
         proof.then(0, () -> {
             full[0] = makeGroup(false);
             final Bundle args = new Bundle();
@@ -537,7 +538,7 @@ public final class People3Test {
             final Bundle args = new Bundle();
             args.putLong("chat_id", GROUP);
             args.putInt("type", ChatUsersActivity.TYPE_KICKED);
-            final TLRPC.TL_chatFull full = makeGroup(true);
+            final TLGen_ChatFull_chatFull full = makeGroup(true);
             final ChatUsersActivity permissions = new ChatUsersActivity(args);
             permissions.setInfo(full);
             open(permissions, "listView");
@@ -583,7 +584,7 @@ public final class People3Test {
     }
 
     private void mention() {
-        final TLRPC.TL_chatFull[] full = {null};
+        final TLGen_ChatFull_chatFull[] full = {null};
         proof.then(0, () -> {
             full[0] = makeGroup(true);
             open(ChatActivity.of(-GROUP), "chatListView");

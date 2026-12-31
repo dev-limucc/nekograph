@@ -70,7 +70,7 @@ x.after(UPDATES, '''            } else {
                 getConnectionsManager().setIsUpdating(false);
                 FileLog.d("received: isUpdating = false");
 ''', '                org.nekograph.feature.login.BotAccount.goOn(currentAccount); // NEKO:SX14\n')
-x.after(P + 'tgnet/ConnectionsManager.java', '''                            resp = object.deserializeResponse(buff, magic, true);
+x.after(P + 'tgnet/ConnectionsManager.java', '''                            resp = object.deserializeResponseT(buff, magic, true);
                         } catch (Exception e2) {
 ''', '                            org.nekograph.feature.login.BotAccount.unreadable(currentAccount, object); // NEKO:SX15\n')
 x.after(UPDATES, '    private void resetDialogs(boolean query, int seq, int newPts, int date, int qts) {\n',
@@ -93,7 +93,7 @@ x.before(P + 'ui/LaunchActivity.java', '        handleIntent(getIntent(), false,
          '        org.nekograph.feature.chatlist.LastChat.lead(currentAccount, getIntent(), savedInstanceState); // NEKO:SX22\n')
 x.after(CHAT, '        org.nekograph.feature.people.SpecialNotice.hide(currentAccount, dialog_id); // NEKO:PE3\n',
         '        org.nekograph.feature.chatlist.LastChat.seen(this); // NEKO:SX23\n')
-x.after(UPDATES, '    protected void deleteDialog(long did, int first, int onlyHistory, int max_id, boolean revoke, TLRPC.InputPeer peer, long taskId) {\n',
+x.after(UPDATES, '    protected void deleteDialog(long did, int first, int onlyHistory, int max_id, boolean revoke, TLGen_InputPeer peer, long taskId) {\n',
         '        if (onlyHistory == 0) org.nekograph.feature.chatlist.LastChat.forget(currentAccount, did); // NEKO:SX24\n')
 
 x.finish()

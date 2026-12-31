@@ -15,7 +15,7 @@ x.before(L, "                        sendShareText(accountInstance, dialogsFragm
                         final MessageObject nekoTopic = replyToMsg;
                         if (!org.nekograph.feature.links.VideoLinks.shares(accountInstance, nekoGiven, nekoText, did, nekoTopic, dids.size() == 1, notify, scheduleDate, () -> sendShareText(accountInstance, dialogsFragment, nekoText, did, nekoTopic, topicId, notify, scheduleDate, scheduleRepeatPeriod))) // NEKO:VL3
 ''')
-x.after('TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java', "        public void didPressWebPage(ChatMessageCell cell, TLRPC.WebPage webpage, String url, boolean safe) {\n            if (url == null) {\n                return;\n            }\n",
+x.after('TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java', "        public void didPressWebPage(ChatMessageCell cell, TLGen_WebPage webpage, String url, boolean safe) {\n            if (url == null) {\n                return;\n            }\n",
         "            if (org.nekograph.feature.links.VideoLinks.opens(ChatActivity.this, new URLSpan(url), false)) return; // NEKO:VL4\n")
 # ---- the menu of a picture beside the messages, of a person and of a channel
 C, MENU = 'TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java', 'org.nekograph.feature.message.MemberMenu'
@@ -42,7 +42,7 @@ x.sub(C, f"""                        }})
                         .addIf({MEMBER}, R.drawable.msg_media, getString(R.string.NekoShowMedia), () -> org.nekograph.Hook.memberMedia(ChatActivity.this, currentChat.id, user.id)) // NEKO:MM12
                         .addIf(org.nekograph.Hook.hasUsername(user), R.drawable.msg_copy, getString(R.string.NekoCopyUsername), () -> org.nekograph.Hook.memberUsername(ChatActivity.this, user.id)) // NEKO:MM13
 """, '                        }), nekoMore) // NEKO:MM11\n')
-CHANNEL = """                final TLRPC.ChatFull chatFull = getMessagesController().getChatFull(chat.id);
+CHANNEL = """                final TLGen_ChatFull chatFull = getMessagesController().getChatFull(chat.id);
                 final AvatarPreviewer.Data data;
                 if (chatFull != null) {
                     data = AvatarPreviewer.Data.of(chat, chatFull, menuItems);
@@ -114,7 +114,7 @@ for name in ('GroupCreateUserCell', 'ManageChatUserCell', 'UserCell', 'UserCell2
     was = f'currentUser.id == {MY}currentUser{STATUS}currentUser{ONLINE}{PRIVATE}) {{'
     x.sub(O + f'ui/Cells/{name}.java', was, f'!{G}Ghost.hidesMe(currentAccount, currentUser) && ({was[:-3]})) {{ // NEKO:GH15')
 x.sub(O + 'ui/Cells/ProfileSearchCell.java', f'if (user != null && (user.id == {MY}user{STATUS}user{ONLINE})) {{', f'if (user != null && !{G}Ghost.hidesMe(currentAccount, user) && (user.id == {MY}user{STATUS}user{ONLINE})) {{ // NEKO:GH15')
-x.after(O + 'messenger/LocaleController.java', '    public static String formatUserStatus(int currentAccount, TLRPC.User user, boolean[] isOnline, boolean[] madeShorter) {\n', f'        if ({G}Ghost.hidesMe(currentAccount, user)) return {G}Ghost.ownStatus(); // NEKO:GH16\n')
+x.after(O + 'messenger/LocaleController.java', '    public static String formatUserStatus(int currentAccount, TLGen_User user, boolean[] isOnline, boolean[] madeShorter) {\n', f'        if ({G}Ghost.hidesMe(currentAccount, user)) return {G}Ghost.ownStatus(); // NEKO:GH16\n')
 x.after(O + 'messenger/MessagesController.java', '    public void markDialogAsRead(long dialogId, int maxPositiveId, int maxNegativeId, int maxDate, boolean popup, long threadId, int countDiff, boolean readNow, int scheduledCount) {\n', f'        {G}GhostMarks.read(currentAccount, dialogId, threadId, maxPositiveId); // NEKO:GH17\n')
 x.sub(O + 'messenger/ApplicationLoader.java', '        org.nekograph.feature.kept.Kept.start(); // NEKO:KE1\n', f'        org.nekograph.feature.kept.Kept.start(); {G}GhostMarks.start(); // NEKO:KE1\n')
 # ---- the groups of a menu on glass are parted by a fine line

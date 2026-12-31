@@ -5,7 +5,7 @@ import android.database.Cursor;
 import org.nekograph.Check;
 import org.nekograph.core.NekoDb;
 import org.telegram.messenger.MessagesController;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,7 +17,7 @@ public final class CategoriesTest {
 
     public static String fill(int account, String[] names, int n) {
         for (Category c : new ArrayList<>(Categories.manual())) Categories.delete(c);
-        final List<TLRPC.Dialog> dialogs = MessagesController.getInstance(account).getAllDialogs();
+        final List<TLGen_Dialog> dialogs = MessagesController.getInstance(account).getAllDialogs();
         final StringBuilder b = new StringBuilder("categories");
         for (int i = 0; i < names.length; i++) {
             final Category c = Categories.create(names[i], i * 3);

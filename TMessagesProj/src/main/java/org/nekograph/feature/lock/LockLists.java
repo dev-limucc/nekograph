@@ -27,9 +27,9 @@ import org.telegram.messenger.support.LongSparseIntArray;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
 import org.telegram.tgnet.tl.TL_stars;
 import org.telegram.tgnet.tl.TL_stories;
+import org.telegram.tlgen.*;
 import org.telegram.utils.pip.PipCoordinator;
 
 import java.util.ArrayList;
@@ -96,7 +96,7 @@ public final class LockLists {
             final TLRPC.EncryptedChat secret = controller.getEncryptedChat(DialogObject.getEncryptedChatId(dialog));
             return secret == null ? 0 : secret.user_id;
         }
-        final TLRPC.Chat chat = dialog < 0 ? controller.getChat(-dialog) : null;
+        final TLGen_Chat chat = dialog < 0 ? controller.getChat(-dialog) : null;
         return ChatObject.isMonoForum(chat) ? -chat.linked_monoforum_id : 0;
     }
 
@@ -107,7 +107,7 @@ public final class LockLists {
         return Locks.sealed(account, dialog) && dialog != UserConfig.getInstance(account).getClientUserId() && !Gate.isInside(account, dialog);
     }
 
-    public static boolean isUnseen(int account, TLRPC.Peer one) {
+    public static boolean isUnseen(int account, TLGen_Peer one) {
         return isUnseen(account, DialogObject.getPeerDialogId(one));
     }
 
@@ -116,30 +116,30 @@ public final class LockLists {
         return all == null || isComplete(account) ? all : Locks.without(all, dialog, id -> id != chosen && isUnseen(account, id));
     }
 
-    public static TLRPC.TL_channels_sendAsPeers senders(int account, TLRPC.TL_channels_sendAsPeers all, TLRPC.Peer chosen) {
+    public static TLGen_channels_SendAsPeers senders(int account, TLGen_channels_SendAsPeers all, TLGen_Peer chosen) {
         if (all == null || isComplete(account)) return all;
-        final TLRPC.TL_channels_sendAsPeers some = new TLRPC.TL_channels_sendAsPeers();
+        final TLGen_channels_SendAsPeers some = new TLGen_channels_SendAsPeers();
         some.peers = senders(account, all.peers, one -> DialogObject.getPeerDialogId(one.peer), DialogObject.getPeerDialogId(chosen));
         return some;
     }
 
     /** As whom the user may speak in the calls of this chat. */
-    public static ArrayList<TLRPC.Peer> speakers(int account, long dialog, ArrayList<TLRPC.Peer> all) {
-        final TLRPC.ChatFull chat = MessagesController.getInstance(account).getChatFull(-dialog);
+    public static ArrayList<TLGen_Peer> speakers(int account, long dialog, ArrayList<TLGen_Peer> all) {
+        final TLGen_ChatFull chat = MessagesController.getInstance(account).getChatFull(-dialog);
         return senders(account, all, DialogObject::getPeerDialogId, chat == null ? 0 : DialogObject.getPeerDialogId(chat.groupcall_default_join_as));
     }
 
     /** What rows and avatars show of the channel that the user writes or speaks as: of a hidden one neither the name nor the photo. */
-    public static TLRPC.Chat sender(int account, TLRPC.Chat chat) {
+    public static TLGen_Chat sender(int account, TLGen_Chat chat) {
         return chat == null || !isUnseen(account, -chat.id) ? chat : Caller.inside(account, chat);
     }
 
     public static TLObject sender(int account, TLObject one) {
-        return one instanceof TLRPC.Chat ? sender(account, (TLRPC.Chat) one) : one;
+        return one instanceof TLGen_Chat ? sender(account, (TLGen_Chat) one) : one;
     }
 
     /** Chats that the user could leave because he is in too many; each has its date at the same place. */
-    public static void dropInactive(int account, TLRPC.TL_messages_inactiveChats found) {
+    public static void dropInactive(int account, TLGen_messages_InactiveChats found) {
         for (int i = found.chats.size() - 1; i >= 0; i--) {
             if (!Locks.sealed(account, -found.chats.get(i).id)) continue;
             found.chats.remove(i);
@@ -168,7 +168,7 @@ public final class LockLists {
     // stories
 
     /** Who has seen an own story. */
-    public static ArrayList<TL_stories.StoryView> viewers(int account, ArrayList<TL_stories.StoryView> all) {
+    public static ArrayList<TLGen_StoryView> viewers(int account, ArrayList<TLGen_StoryView> all) {
         return shown(account, all, one -> one.peer_id == null && one.message == null ? one.user_id : from(one.peer_id, one.message));
     }
 
@@ -178,7 +178,7 @@ public final class LockLists {
     }
 
     /** A story that was forwarded comes from the chat of the message. */
-    private static long from(TLRPC.Peer peer, TLRPC.Message forwarded) {
+    private static long from(TLGen_Peer peer, TLRPC.Message forwarded) {
         return DialogObject.getPeerDialogId(forwarded == null ? peer : forwarded.peer_id);
     }
 
@@ -195,21 +195,21 @@ public final class LockLists {
     }
 
     /** Who gave a gift that is shown on a profile. A hidden one is nobody. */
-    public static long giver(int account, TLRPC.Peer from) {
+    public static long giver(int account, TLGen_Peer from) {
         return isUnseen(account, from) ? UserObject.ANONYMOUS : DialogObject.getPeerDialogId(from);
     }
 
     /** By whom and to whom a unique gift was given first, and with which words. */
-    public static TL_stars.starGiftAttributeOriginalDetails details(int account, TL_stars.starGiftAttributeOriginalDetails all) {
+    public static TLGen_StarGiftAttribute_starGiftAttributeOriginalDetails details(int account, TLGen_StarGiftAttribute_starGiftAttributeOriginalDetails all) {
         return all == null || isUnseen(account, all.sender_id) || isUnseen(account, all.recipient_id) ? null : all;
     }
 
     // business
 
     /** The bot that answers for the user, null without one. A hidden one counts as none: then a page sends nothing about it either. */
-    public static TL_account.connectedBots connected(int account, TL_account.connectedBots all) {
+    public static TLGen_account_ConnectedBots connected(int account, TLGen_account_ConnectedBots all) {
         if (all == null || isComplete(account)) return all;
-        final TL_account.connectedBots some = new TL_account.connectedBots();
+        final TLGen_account_ConnectedBots some = new TLGen_account_ConnectedBots();
         some.connected_bots = shown(account, all.connected_bots, one -> one.bot_id);
         return some;
     }
@@ -224,14 +224,14 @@ public final class LockLists {
     }
 
     private static void deleteCalls(int account, boolean forAll, Set<Long> kept, int before) {
-        final TLRPC.TL_messages_search request = new TLRPC.TL_messages_search();
-        request.peer = new TLRPC.TL_inputPeerEmpty();
-        request.filter = new TLRPC.TL_inputMessagesFilterPhoneCalls();
+        final TLMethod_messages_search request = new TLMethod_messages_search();
+        request.peer = new TLGen_InputPeer_inputPeerEmpty();
+        request.filter = new TLGen_MessagesFilter_inputMessagesFilterPhoneCalls();
         request.q = "";
         request.limit = 100;
         request.offset_id = before;
         ConnectionsManager.getInstance(account).sendRequest(request, (answer, error) -> AndroidUtilities.runOnUIThread(() -> {
-            final ArrayList<TLRPC.Message> calls = answer instanceof TLRPC.messages_Messages ? ((TLRPC.messages_Messages) answer).messages : new ArrayList<>();
+            final ArrayList<TLRPC.Message> calls = answer instanceof TLGen_messages_Messages ? ((TLGen_messages_Messages) answer).messages : new ArrayList<>();
             if (calls.isEmpty()) return;
             final ArrayList<Integer> ids = new ArrayList<>();
             for (TLRPC.Message call : calls) if (Collections.disjoint(kept, named(call))) ids.add(call.id);
@@ -244,8 +244,8 @@ public final class LockLists {
     private static List<Long> named(TLRPC.Message call) {
         final List<Long> all = new ArrayList<>();
         all.add(MessageObject.getDialogId(call));
-        if (call.action instanceof TLRPC.TL_messageActionConferenceCall) {
-            for (TLRPC.Peer one : ((TLRPC.TL_messageActionConferenceCall) call.action).other_participants) all.add(DialogObject.getPeerDialogId(one));
+        if (call.action instanceof TLGen_MessageAction_messageActionConferenceCall) {
+            for (TLGen_Peer one : ((TLGen_MessageAction_messageActionConferenceCall) call.action).other_participants) all.add(DialogObject.getPeerDialogId(one));
         }
         return all;
     }
@@ -253,7 +253,7 @@ public final class LockLists {
     // people
 
     /** The contacts to choose from; the open section hides nobody there. */
-    public static ArrayList<TLRPC.TL_contact> people(int account) {
+    public static ArrayList<TLGen_Contact> people(int account) {
         return shown(account, ContactsController.getInstance(account).contacts, c -> c.user_id);
     }
 
@@ -263,7 +263,7 @@ public final class LockLists {
     }
 
     /** The contacts that Telegram writes into the address book of the phone. */
-    public static ArrayList<TLRPC.TL_contact> written(int account) {
+    public static ArrayList<TLGen_Contact> written(int account) {
         return Locks.without(ContactsController.getInstance(account).contacts, c -> c.user_id, id -> isUnwritten(account, id));
     }
 
@@ -282,7 +282,7 @@ public final class LockLists {
 
     public static BirthdayController.BirthdayState birthdays(int account, BirthdayController.BirthdayState all) {
         if (isComplete(account)) return all;
-        final BirthdayController.BirthdayState some = BirthdayController.BirthdayState.from(new TL_account.contactBirthdays());
+        final BirthdayController.BirthdayState some = BirthdayController.BirthdayState.from(new TLGen_contacts_ContactBirthdays());
         some.yesterday.addAll(shown(account, all.yesterday, u -> u.id));
         some.today.addAll(shown(account, all.today, u -> u.id));
         some.tomorrow.addAll(shown(account, all.tomorrow, u -> u.id));

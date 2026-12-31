@@ -6,8 +6,7 @@ import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.RequestDelegateTimestamp;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
-import org.telegram.tgnet.tl.TL_phone;
+import org.telegram.tlgen.*;
 
 /**
  * The app does not tell the server how it is used. The collectors are switched off where they start; this is the
@@ -22,12 +21,12 @@ public final class NoReports {
     }
 
     public static boolean isReport(TLObject r) {
-        return r instanceof TLRPC.TL_messages_reportReadMetrics     // how long each post was looked at
-                || r instanceof TLRPC.TL_messages_reportFeedEvents  // opened links, media and channels
-                || r instanceof TLRPC.TL_messages_reportMusicListen // what was played and for how long
-                || r instanceof TLRPC.TL_help_saveAppLog            // push timing, Premium pages, phone model
-                || r instanceof TL_account.reportSimBindDiagnostics // SIM, network, background time
-                || r instanceof TL_phone.saveCallDebug || r instanceof TL_phone.saveCallLog;
+        return r instanceof TLMethod_messages_reportReadMetrics     // how long each post was looked at
+                || r instanceof TLMethod_messages_reportFeedEvents  // opened links, media and channels
+                || r instanceof TLMethod_messages_reportMusicListen // what was played and for how long
+                || r instanceof TLMethod_help_saveAppLog            // push timing, Premium pages, phone model
+                || r instanceof TLMethod_account_reportSimBindDiagnostics // SIM, network, background time
+                || r instanceof TLMethod_phone_saveCallDebug || r instanceof TLMethod_phone_saveCallLog;
     }
 
     /** Answers a report with an error instead of sending it: the code that made it must not wait or try again. */

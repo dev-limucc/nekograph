@@ -4,6 +4,7 @@ import static org.telegram.messenger.LocaleController.getString;
 
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Cells.TextCell;
 
@@ -22,7 +23,7 @@ public final class ShownMembers {
     /** Only for a big group. Telegram knows a part of its members, so the server is asked for those who fit. */
     private final List<TLRPC.ChatParticipant> loaded = new ArrayList<>();
     private final Set<Long> known = new HashSet<>();
-    private TLRPC.ChatFull group;
+    private TLGen_ChatFull group;
     private int kind = PeopleFilter.ALL, offset, wanted, round;
     private boolean loading, end;
 
@@ -35,7 +36,7 @@ public final class ShownMembers {
         row.setTextAndValueAndIcon(getString(R.string.NekoPfMembers), PeopleFilter.name(kind), R.drawable.msg_groups, divider);
     }
 
-    public void ask(TLRPC.ChatFull info, Runnable done) {
+    public void ask(TLGen_ChatFull info, Runnable done) {
         PeopleFilter.pick(page, getString(R.string.NekoPfMembers), PeopleFilter.OF_MEMBERS, kind, chosen -> {
             group = info;
             kind = chosen;
@@ -52,12 +53,12 @@ public final class ShownMembers {
     }
 
     /** What the media tab gets: the group as it is, or a copy with only those who fit, already in the right order. */
-    public TLRPC.ChatFull of(TLRPC.ChatFull info, List<Integer> order) {
+    public TLGen_ChatFull of(TLGen_ChatFull info, List<Integer> order) {
         if (!isOn(info)) return info;
         group = info;
-        final TLRPC.ChatFull shown = new TLRPC.TL_channelFull();
+        final TLGen_ChatFull shown = new TLGen_ChatFull_channelFull();
         shown.id = info.id;
-        shown.participants = new TLRPC.TL_chatParticipants();
+        shown.participants = new TLGen_ChatParticipants_chatParticipants();
         final List<TLRPC.ChatParticipant> all = isBig() ? loaded : info.participants.participants, fitting = shown.participants.participants;
         if (isBig() || order.size() != all.size()) fitting.addAll(all);
         else for (int place : order) fitting.add(all.get(place));
@@ -65,12 +66,12 @@ public final class ShownMembers {
         return shown;
     }
 
-    public ArrayList<Integer> order(TLRPC.ChatFull info, ArrayList<Integer> order) {
+    public ArrayList<Integer> order(TLGen_ChatFull info, ArrayList<Integer> order) {
         return isOn(info) ? new ArrayList<>() : order;
     }
 
     /** The rows of the profile itself. @return how many there are */
-    public int fill(TLRPC.ChatFull info, List<Integer> order, List<TLRPC.ChatParticipant> people, List<Integer> places) {
+    public int fill(TLGen_ChatFull info, List<Integer> order, List<TLRPC.ChatParticipant> people, List<Integer> places) {
         people.addAll(of(info, order).participants.participants);
         if (isOn(info)) for (int i = 0; i < people.size(); i++) places.add(i);
         else if (order != null) places.addAll(order);
@@ -94,12 +95,12 @@ public final class ShownMembers {
         return loaded.removeIf(member -> member.user_id == person);
     }
 
-    private boolean isOn(TLRPC.ChatFull info) {
+    private boolean isOn(TLGen_ChatFull info) {
         return kind != PeopleFilter.ALL && info != null && info.participants != null;
     }
 
     private boolean isBig() {
-        return group instanceof TLRPC.TL_channelFull && group.participants_count > Members.PART;
+        return group instanceof TLGen_ChatFull_channelFull && group.participants_count > Members.PART;
     }
 
     private void more() {

@@ -25,8 +25,7 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_update;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ChatActivity;
@@ -67,34 +66,34 @@ public final class ToastNotice {
     }
 
     /** Every update of the server, before Telegram applies it. */
-    public static void update(int account, TLRPC.Update update) {
+    public static void update(int account, TLGen_Update update) {
         if (types.get() == 0 || account != UserConfig.selectedAccount || Accounts.isQuiet(account)) return;
-        if (update instanceof TL_update.TL_updateUserTyping) typing(account, ((TL_update.TL_updateUserTyping) update).user_id, 0);
-        else if (update instanceof TL_update.TL_updateChatUserTyping) typing(account, -((TL_update.TL_updateChatUserTyping) update).chat_id, 0);
-        else if (update instanceof TL_update.TL_updateChannelUserTyping) {
-            final TL_update.TL_updateChannelUserTyping u = (TL_update.TL_updateChannelUserTyping) update;
+        if (update instanceof TLGen_Update_updateUserTyping) typing(account, ((TLGen_Update_updateUserTyping) update).user_id, 0);
+        else if (update instanceof TLGen_Update_updateChatUserTyping) typing(account, -((TLGen_Update_updateChatUserTyping) update).chat_id, 0);
+        else if (update instanceof TLGen_Update_updateChannelUserTyping) {
+            final TLGen_Update_updateChannelUserTyping u = (TLGen_Update_updateChannelUserTyping) update;
             typing(account, -u.channel_id, u.top_msg_id);
-        } else if (update instanceof TL_update.TL_updateUserStatus) status(account, (TL_update.TL_updateUserStatus) update);
-        else if (update instanceof TL_update.TL_updateReadHistoryOutbox) {
-            final TLRPC.Peer peer = ((TL_update.TL_updateReadHistoryOutbox) update).peer;
-            if (peer instanceof TLRPC.TL_peerUser) tell(account, READ, peer.user_id, R.string.NekoSpRead);
+        } else if (update instanceof TLGen_Update_updateUserStatus) status(account, (TLGen_Update_updateUserStatus) update);
+        else if (update instanceof TLGen_Update_updateReadHistoryOutbox) {
+            final TLGen_Peer peer = ((TLGen_Update_updateReadHistoryOutbox) update).peer;
+            if (peer instanceof TLGen_Peer_peerUser) tell(account, READ, peer.user_id, R.string.NekoSpRead);
         }
     }
 
-    private static void status(int account, TL_update.TL_updateUserStatus update) {
-        final TLRPC.User user = MessagesController.getInstance(account).getUser(update.user_id);
+    private static void status(int account, TLGen_Update_updateUserStatus update) {
+        final TLGen_User user = MessagesController.getInstance(account).getUser(update.user_id);
         if (!UserObject.isContact(user)) return;
         final int now = ConnectionsManager.getInstance(account).getCurrentTime();
         final boolean was = user.status != null && user.status.expires > now;
-        final boolean is = update.status instanceof TLRPC.TL_userStatusOnline && update.status.expires > now;
+        final boolean is = update.status instanceof TLGen_UserStatus_userStatusOnline && update.status.expires > now;
         if (is && !was) tell(account, ONLINE, user.id, R.string.NekoSpOnline);
-        else if (was && update.status instanceof TLRPC.TL_userStatusOffline) tell(account, OFFLINE, user.id, R.string.NekoSpOffline);
+        else if (was && update.status instanceof TLGen_UserStatus_userStatusOffline) tell(account, OFFLINE, user.id, R.string.NekoSpOffline);
     }
 
     private static void tell(int account, int type, long person, int text) {
         if ((types.get() & type) == 0) return;
         AndroidUtilities.runOnUIThread(() -> {
-            final TLRPC.User user = MessagesController.getInstance(account).getUser(person);
+            final TLGen_User user = MessagesController.getInstance(account).getUser(person);
             if (user == null || user.self || user.bot || !wanted(account, person) || type == READ && isOpen(person)) return;
             show(formatString(text, name(account, person)));
         });

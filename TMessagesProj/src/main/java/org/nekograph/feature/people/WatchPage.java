@@ -16,7 +16,7 @@ import org.nekograph.feature.lock.Locks;
 import org.nekograph.feature.select.PeopleActions;
 import org.nekograph.settings.NekoSettingsActivity;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.ChatActivity;
@@ -105,7 +105,7 @@ public final class WatchPage extends ManagePage<Long> {
 
     @Override
     protected void bind(ManageCell cell, Long person, boolean divider) {
-        final TLRPC.User user = getMessagesController().getUser(person);
+        final TLGen_User user = getMessagesController().getUser(person);
         cell.setChat(currentAccount, person, user == null ? "" : formatUserStatus(currentAccount, user), true, divider);
         cell.setGear(!tracked);
     }

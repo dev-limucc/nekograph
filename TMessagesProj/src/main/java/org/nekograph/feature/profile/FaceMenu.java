@@ -13,7 +13,7 @@ import org.nekograph.feature.select.PeopleActions;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.ItemOptions;
 
@@ -29,8 +29,8 @@ public final class FaceMenu {
 
     public static boolean show(BaseFragment page, View holder, long opened) {
         final long dialog = ChatFace.peer(page.getCurrentAccount(), opened);
-        final TLRPC.User user = page.getMessagesController().getUser(dialog);
-        final TLRPC.Chat chat = page.getMessagesController().getChat(-dialog);
+        final TLGen_User user = page.getMessagesController().getUser(dialog);
+        final TLGen_Chat chat = page.getMessagesController().getChat(-dialog);
         if (user == null && chat == null) return false;
         final String number = String.valueOf(Math.abs(dialog)), name = ChatFace.name(page.getCurrentAccount(), dialog).toString();
         final int center = user != null ? user.photo == null ? 0 : user.photo.dc_id : chat.photo == null ? 0 : chat.photo.dc_id;
@@ -53,7 +53,7 @@ public final class FaceMenu {
     }
 
     /** Telegram tells members when they joined and everybody else when the chat was made. */
-    private static String since(TLRPC.Chat chat) {
+    private static String since(TLGen_Chat chat) {
         return formatString(chat.creator || ChatObject.isNotInChat(chat) ? R.string.NekoFaceCreated : R.string.NekoFaceJoined, LocaleController.formatDateTime(chat.date, true));
     }
 }

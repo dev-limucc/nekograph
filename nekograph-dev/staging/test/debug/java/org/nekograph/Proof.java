@@ -60,6 +60,7 @@ import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -91,7 +92,7 @@ public final class Proof {
         boolean holds() throws Exception;
     }
 
-    private static final Class<?>[] SENDS = {TLRPC.TL_messages_sendMessage.class, TLRPC.TL_messages_sendMedia.class, TLRPC.TL_messages_sendMultiMedia.class};
+    private static final Class<?>[] SENDS = {TLRPC.TL_messages_sendMessage.class, TLRPC.TL_messages_sendMedia.class, TLMethod_messages_sendMultiMedia.class};
     /** The number of the last request that sends() has named. */
     private static int told;
 
@@ -500,7 +501,7 @@ public final class Proof {
         for (Map.Entry<Integer, Object> e : new TreeMap<>(waiting(account)).entrySet()) {
             if (e.getKey() <= told) continue;
             told = e.getKey();
-            for (Class<?> kind : SENDS) if (SaveTest.caught(e.getValue(), kind) != null) names.append(kind.getName().replaceFirst(".*TL_messages_send", "")).append(' ');
+            for (Class<?> kind : SENDS) if (SaveTest.caught(e.getValue(), kind) != null) names.append(kind.getName().replaceFirst(".*_messages_send", "")).append(' ');
         }
         return names.toString();
     }

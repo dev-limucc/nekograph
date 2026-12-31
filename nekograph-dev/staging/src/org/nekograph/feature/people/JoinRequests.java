@@ -5,7 +5,7 @@ import static org.telegram.messenger.LocaleController.getString;
 import org.nekograph.design.Ask;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -33,11 +33,11 @@ public final class JoinRequests {
     }
 
     private static void answer(BaseFragment page, long chatId, boolean accept) {
-        final TLRPC.TL_messages_hideAllChatJoinRequests req = new TLRPC.TL_messages_hideAllChatJoinRequests();
+        final TLMethod_messages_hideAllChatJoinRequests req = new TLMethod_messages_hideAllChatJoinRequests();
         req.approved = accept;
         req.peer = page.getMessagesController().getInputPeer(-chatId);
         page.getConnectionsManager().sendRequest(req, (response, error) -> {
-            if (response instanceof TLRPC.Updates) page.getMessagesController().processUpdates((TLRPC.Updates) response, false);
+            if (response instanceof TLGen_Updates) page.getMessagesController().processUpdates((TLGen_Updates) response, false);
             AndroidUtilities.runOnUIThread(() -> {
                 if (error == null) page.finishFragment();
                 else BulletinFactory.of(page).showForError(error);

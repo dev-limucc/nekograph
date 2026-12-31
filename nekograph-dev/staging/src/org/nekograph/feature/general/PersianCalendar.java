@@ -7,7 +7,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.time.FastDateFormat;
-import org.telegram.tgnet.tl.TL_account;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Components.NumberPicker;
 
 import java.util.Calendar;
@@ -47,7 +47,7 @@ public final class PersianCalendar extends GregorianCalendar {
     }
 
     /** A birthday as this calendar says it. One without a year is looked up in the present year, as the profile does. */
-    public static TL_account.TL_birthday shown(TL_account.TL_birthday birthday) {
+    public static TLGen_Birthday shown(TLGen_Birthday birthday) {
         if (!on.on() || birthday == null) return birthday;
         final Calendar usual = Calendar.getInstance();
         usual.set(birthday.year > 0 ? birthday.year : usual.get(YEAR), birthday.month - 1, birthday.day);
@@ -55,23 +55,23 @@ public final class PersianCalendar extends GregorianCalendar {
     }
 
     /** What the wheels of a birthday say, as Telegram keeps it. Wheels that were not moved change nothing. */
-    public static TL_account.TL_birthday chosen(TL_account.TL_birthday wheels, TL_account.TL_birthday before) {
+    public static TLGen_Birthday chosen(TLGen_Birthday wheels, TLGen_Birthday before) {
         if (!on.on()) return wheels;
-        final TL_account.TL_birthday shown = shown(before);
+        final TLGen_Birthday shown = shown(before);
         if (shown != null && shown.day == wheels.day && shown.month == wheels.month && shown.year == wheels.year) return before;
         final Calendar date = new PersianCalendar(), usual = Calendar.getInstance();
         final int present = usual.get(YEAR), year = wheels.year > 0 ? wheels.year : present - 621;
         date.set(year, wheels.month - 1, wheels.day);
-        final TL_account.TL_birthday chosen = birthday(usual, date, wheels.flags);
+        final TLGen_Birthday chosen = birthday(usual, date, wheels.flags);
         // its last months lie in the next usual year
         if (wheels.year > 0 || usual.get(YEAR) == present) return chosen;
         date.set(year - 1, wheels.month - 1, wheels.day);
         return birthday(usual, date, wheels.flags);
     }
 
-    private static TL_account.TL_birthday birthday(Calendar in, Calendar date, int flags) {
+    private static TLGen_Birthday birthday(Calendar in, Calendar date, int flags) {
         in.setTimeInMillis(date.getTimeInMillis());
-        final TL_account.TL_birthday birthday = new TL_account.TL_birthday();
+        final TLGen_Birthday birthday = new TLGen_Birthday();
         birthday.flags = flags;
         birthday.day = in.get(DAY_OF_MONTH);
         birthday.month = in.get(MONTH) + 1;

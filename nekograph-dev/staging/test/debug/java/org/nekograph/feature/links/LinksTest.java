@@ -17,6 +17,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_keyboard;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.Components.URLSpanReplacement;
 
@@ -82,14 +83,14 @@ public final class LinksTest {
     }
 
     private static String got(String... ids) {
-        final TLRPC.TL_messages_botResults all = new TLRPC.TL_messages_botResults();
+        final TLGen_messages_BotResults_botResults all = new TLGen_messages_BotResults_botResults();
         for (String id : ids) {
-            final TLRPC.TL_botInlineResult one = new TLRPC.TL_botInlineResult();
+            final TLGen_BotInlineResult_botInlineResult one = new TLGen_BotInlineResult_botInlineResult();
             one.id = id;
-            one.send_message = new TLRPC.TL_botInlineMessageText();
+            one.send_message = new TLGen_BotInlineMessage_botInlineMessageText();
             all.results.add(one);
         }
-        final TLRPC.BotInlineResult taken = VideoLinks.video(all);
+        final TLGen_BotInlineResult taken = VideoLinks.video(all);
         return taken == null ? null : taken.id;
     }
 
@@ -174,7 +175,7 @@ public final class LinksTest {
         keys.rows.add(row);
         newest.reply_markup = keys;
         newest.flags |= 64;
-        final TLRPC.TL_messages_messages list = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages list = new TLGen_messages_Messages_messages();
         list.messages.addAll(Arrays.asList(newest, older));
         MessagesStorage.getInstance(account).putMessages(list, CHAT, -1, 0, false, 0, 0);
         return Arrays.asList(new MessageObject(account, older, false, false), new MessageObject(account, newest, false, false));

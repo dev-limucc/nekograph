@@ -33,6 +33,7 @@ import org.telegram.messenger.voip.VoIPPreNotificationService;
 import org.telegram.messenger.voip.VoIPService;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.GroupCallActivity;
 import org.telegram.ui.LaunchActivity;
@@ -55,8 +56,8 @@ final class CallerTest {
 
     static void names() throws Exception {
         final VoIPService call = of(UI, VoIPService::new);
-        final TLRPC.User person = user(USED, PERSON);
-        final TLRPC.Chat group = MessagesController.getInstance(USED).getChat(-GROUP);
+        final TLGen_User person = user(USED, PERSON);
+        final TLGen_Chat group = MessagesController.getInstance(USED).getChat(-GROUP);
         final String hidden = getString(R.string.NekoHiddenName);
         both("The page of a call and its notification name neither a hidden person nor a hidden group", "Person 2, Person 2, " + group.title + ", " + group.title, String.join(", ", hidden, hidden, hidden, hidden),
                 () -> named(call, USED, person) + ", " + named(call, USED, group));
@@ -91,10 +92,10 @@ final class CallerTest {
         hide(USED, GROUP, on);
     }
 
-    private static void details(TLRPC.User person, TLRPC.Chat group) {
-        final TLRPC.User shown = Caller.inside(USED, person), friend = user(USED, FRIEND);
+    private static void details(TLGen_User person, TLGen_Chat group) {
+        final TLGen_User shown = Caller.inside(USED, person), friend = user(USED, FRIEND);
         is("A hidden person has no number and no photo there, and is the same object each time", "null null true", shown.phone + " " + (shown.photo instanceof TLRPC.TL_userProfilePhotoEmpty ? "null" : "a photo") + " " + (shown == Caller.inside(USED, person)));
-        final TLRPC.Chat same = Caller.inside(USED, group);
+        final TLGen_Chat same = Caller.inside(USED, group);
         is("A hidden group keeps its kind and the rights of the user", "true true", (ChatObject.isMegagroup(same) == ChatObject.isMegagroup(group)) + " " + (ChatObject.canManageCalls(same) == ChatObject.canManageCalls(group)));
         is("Who is not hidden stays himself", true, Caller.inside(USED, friend) == friend && Caller.outside(USED, friend) == friend);
         LockSettings.fakeName.setText(USED, "Mom");
@@ -103,7 +104,7 @@ final class CallerTest {
     }
 
     /** The same person in the second account, which gets hidden. */
-    private static void accounts(VoIPService call, TLRPC.User friend) throws Exception {
+    private static void accounts(VoIPService call, TLGen_User friend) throws Exception {
         final String app = getString(R.string.AppName), named = "Person 1, Person 1, in use Person 1, Person 1", neutral = app + ", " + app + ", in use Person 1, " + app;
         final Callable<String> look = () -> of(UI, () -> {
             final String unseen = named(call, SECOND, friend);
@@ -120,13 +121,13 @@ final class CallerTest {
         in(UI, () -> HiddenAccounts.notify.set(0));
     }
 
-    private static TLRPC.User user(int account, long id) {
+    private static TLGen_User user(int account, long id) {
         return MessagesController.getInstance(account).getUser(id);
     }
 
     /** The name on the page of a call with this person or in this group, and the one in its notification. */
     private static String named(VoIPService call, int account, TLObject who) throws Exception {
-        final boolean person = who instanceof TLRPC.User;
+        final boolean person = who instanceof TLGen_User;
         set(call, "currentAccount", account);
         set(call, "user", person ? who : null);
         set(call, "chat", person ? null : who);
@@ -134,13 +135,13 @@ final class CallerTest {
     }
 
     /** A voice chat of this group, or a call of these people. */
-    private static boolean hasFaces(VoIPService call, TLRPC.Chat group, long... people) throws Exception {
+    private static boolean hasFaces(VoIPService call, TLGen_Chat group, long... people) throws Exception {
         set(call, "currentAccount", USED);
         set(call, "user", null);
         set(call, "chat", group);
         call.groupCall = new ChatObject.Call();
         for (long id : people) {
-            final TLRPC.TL_groupCallParticipant one = new TLRPC.TL_groupCallParticipant();
+            final TLGen_GroupCallParticipant_groupCallParticipant one = new TLGen_GroupCallParticipant_groupCallParticipant();
             one.peer = MessagesController.getInstance(USED).getPeer(id);
             call.groupCall.sortedParticipants.add(one);
         }
@@ -149,7 +150,7 @@ final class CallerTest {
 
     /** The name and the number in the notification of a call that rings; it is not shown. */
     private static String rung(long person) throws Exception {
-        final TLRPC.User user = user(USED, person);
+        final TLGen_User user = user(USED, person);
         user.phone = NUMBER;
         final Notification ringing = (Notification) call(VoIPPreNotificationService.class, "makeNotification", ApplicationLoader.applicationContext, USED, person, 1L, false);
         user.phone = null;
@@ -193,7 +194,7 @@ final class CallerTest {
     /** A voice chat runs in a group that gets hidden. Its chat is open and waits for the code, then it is given. */
     static void voice() throws Exception {
         final VoIPService call = of(UI, VoIPService::new);
-        final TLRPC.Chat group = MessagesController.getInstance(USED).getChat(-GROUP);
+        final TLGen_Chat group = MessagesController.getInstance(USED).getChat(-GROUP);
         final String shown = of(UI, () -> opens(call, group));
         in(UI, () -> {
             hide(USED, GROUP, true);
@@ -212,7 +213,7 @@ final class CallerTest {
     }
 
     /** Whether a tap on the bar opens the page of this voice chat, and whether another call from there would ring. The bars must not see the call. */
-    private static String opens(VoIPService call, TLRPC.Chat group) throws Exception {
+    private static String opens(VoIPService call, TLGen_Chat group) throws Exception {
         set(call, "currentAccount", USED);
         set(call, "chat", group);
         set(call, "sharedInstance", call);

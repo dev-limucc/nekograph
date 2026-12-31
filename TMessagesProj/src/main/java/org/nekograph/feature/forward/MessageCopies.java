@@ -28,7 +28,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_iv;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.poll.PollSendParams;
 
@@ -110,13 +110,13 @@ public final class MessageCopies {
      * @param sent what the forwarding has put into the chat, {@code rows} the same as the server knows it
      * @return whether the messages are sent as new ones instead
      */
-    public boolean refused(int account, TLRPC.TL_error error, TLRPC.TL_messages_forwardMessages request, List<MessageObject> messages, ArrayList<MessageObject> sent, List<TLRPC.Message> rows, long chat) {
+    public boolean refused(int account, TLRPC.TL_error error, TLMethod_messages_forwardMessages request, List<MessageObject> messages, ArrayList<MessageObject> sent, List<TLRPC.Message> rows, long chat) {
         if (!Protection.saving.on() || !"CHAT_FORWARDS_RESTRICTED".equals(error.text)) return false;
         final long channel = request.from_peer.channel_id;
         final List<MessageObject> again = new ArrayList<>();
         for (MessageObject m : messages) {
-            final TLRPC.Peer from = m.messageOwner.peer_id;
-            if (!request.id.contains(m.getRealId()) || (from instanceof TLRPC.TL_peerChannel ? from.channel_id : 0) != channel) continue;
+            final TLGen_Peer from = m.messageOwner.peer_id;
+            if (!request.id.contains(m.getRealId()) || (from instanceof TLGen_Peer_peerChannel ? from.channel_id : 0) != channel) continue;
             m.wasProtected = true;
             again.add(m);
         }
@@ -198,7 +198,7 @@ public final class MessageCopies {
 
     /** Of a long article there can be only the beginning here, and its pictures belong to its chat. */
     private static boolean isText(MessageObject m, boolean secret) {
-        final TL_iv.RichMessage rich = m.messageOwner.rich_message;
+        final TLGen_RichMessage rich = m.messageOwner.rich_message;
         if (rich != null) return !secret && !rich.part && rich.photos.isEmpty() && rich.documents.isEmpty();
         final TLRPC.MessageMedia media = m.messageOwner.media;
         return !TextUtils.isEmpty(m.messageOwner.message) && (media == null || media instanceof TLRPC.TL_messageMediaEmpty || media instanceof TLRPC.TL_messageMediaWebPage);
@@ -240,7 +240,7 @@ public final class MessageCopies {
         final MessagesController chats = MessagesController.getInstance(account);
         if (DialogObject.isEncryptedDialog(chat)) return 0;
         if (chat < 0) return chats.getChat(-chat) == null ? 0 : SendMessagesHelper.canSendMessageToChat(chats.getChat(-chat), m);
-        final TLRPC.UserFull person = chats.getUserFull(chat);
+        final TLGen_UserFull person = chats.getUserFull(chat);
         return person == null || !person.voice_messages_forbidden ? 0 : m.isVoice() ? VOICE_DENIED : m.isRoundVideo() ? ROUND_DENIED : 0;
     }
 
@@ -393,18 +393,18 @@ public final class MessageCopies {
 
     /** For the sender: a message is taken back that waits in the request of an album. @return whether nothing is left of it */
     public static boolean withdraw(int account, int id, List<MessageObject> album, List<?> paths, List<?> sources, TLObject request) {
-        if (album == null || !(request instanceof TLRPC.TL_messages_sendMultiMedia)) return false;
+        if (album == null || !(request instanceof TLMethod_messages_sendMultiMedia)) return false;
         int at = 0;
         while (at < album.size() && album.get(at).getId() != id) at++;
         if (at == album.size()) return false;
         album.remove(at);
-        ((TLRPC.TL_messages_sendMultiMedia) request).multi_media.remove(at);
+        ((TLMethod_messages_sendMultiMedia) request).multi_media.remove(at);
         if (at < paths.size()) paths.remove(at);
         if (at < sources.size()) sources.remove(at);
         if (album.isEmpty() || at < album.size()) return album.isEmpty();
         // when the app starts again an album is sent as soon as its last one is known
         final MessageObject last = album.get(at - 1);
-        final TLRPC.TL_messages_messages changed = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages changed = new TLGen_messages_Messages_messages();
         last.messageOwner.params.put("final", "1");
         changed.messages.add(last.messageOwner);
         MessagesStorage.getInstance(account).putMessages(changed, last.getDialogId(), -2, 0, false, last.scheduled ? ChatActivity.MODE_SCHEDULED : ChatActivity.MODE_DEFAULT, 0);
@@ -471,7 +471,7 @@ public final class MessageCopies {
     private SendMessageParams text(int account, MessageObject m, long chat, HashMap<String, String> params) {
         final TLRPC.Message message = m.messageOwner;
         if (message.rich_message != null) return SendMessageParams.ofRichMessage(message.rich_message, chat, topic, topic, null, params, notify, date, repeat);
-        final TLRPC.TL_messageMediaWebPage link = preview && message.media instanceof TLRPC.TL_messageMediaWebPage && message.media.webpage instanceof TLRPC.TL_webPage ? (TLRPC.TL_messageMediaWebPage) message.media : null;
+        final TLRPC.TL_messageMediaWebPage link = preview && message.media instanceof TLRPC.TL_messageMediaWebPage && message.media.webpage instanceof TLGen_WebPage_webPage ? (TLRPC.TL_messageMediaWebPage) message.media : null;
         final SendMessageParams p = SendMessageParams.of(message.message, chat, topic, topic, link == null ? null : link.webpage, preview, styles(account, message), null, params, notify, date, repeat, null, false);
         p.mediaWebPage = link;
         p.invert_media = message.invert_media;
@@ -490,19 +490,19 @@ public final class MessageCopies {
             name.user_id = MessagesController.getInstance(account).getInputUser(((TLRPC.TL_messageEntityMentionName) e).user_id);
             name.offset = e.offset;
             name.length = e.length;
-            if (name.user_id != null && !(name.user_id instanceof TLRPC.TL_inputUserEmpty)) styles.add(name);
+            if (name.user_id != null && !(name.user_id instanceof TLGen_InputUser_inputUserEmpty)) styles.add(name);
         }
         return styles;
     }
 
-    private static TLRPC.User person(TLRPC.MessageMedia media) {
-        final TLRPC.User user = new TLRPC.TL_userContact_old2();
+    private static TLGen_User person(TLRPC.MessageMedia media) {
+        final TLGen_User user = new TLRPC.TL_userContact_old2();
         user.id = media.user_id;
         user.phone = media.phone_number;
         user.first_name = media.first_name;
         user.last_name = media.last_name;
         if (TextUtils.isEmpty(media.vcard)) return user;
-        final TLRPC.RestrictionReason card = new TLRPC.RestrictionReason();
+        final TLGen_RestrictionReason card = new TLGen_RestrictionReason();
         card.platform = card.reason = "";
         card.text = media.vcard;
         user.restriction_reason.add(card);

@@ -15,6 +15,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.DialogsActivity;
 
 import java.util.ArrayList;
@@ -164,26 +165,26 @@ public final class Tabs {
     }
 
     /** The rows of a tab above the archive. */
-    public static ArrayList<TLRPC.Dialog> archived(int account, int index) {
+    public static ArrayList<TLGen_Dialog> archived(int account, int index) {
         final MessagesController mc = MessagesController.getInstance(account);
         final ArrayList<DialogFilter> tabs = mc.getDialogFilters();
         return index < 0 || index >= tabs.size() || tabs.get(index).isDefault() ? mc.getDialogs(1) : members(account, tabs.get(index), true);
     }
 
     /** The chats that a tab shows, in the main list or above the archive, which knows no categories. */
-    static ArrayList<TLRPC.Dialog> chats(int account, DialogFilter tab, boolean archive) {
-        final ArrayList<TLRPC.Dialog> out = tab.isDefault() ? new ArrayList<>(MessagesController.getInstance(account).getDialogs(archive ? 1 : 0)) : members(account, tab, archive);
-        out.removeIf(d -> !(d instanceof TLRPC.TL_dialog) || !archive && !Categories.shows(account, d.id));
+    static ArrayList<TLGen_Dialog> chats(int account, DialogFilter tab, boolean archive) {
+        final ArrayList<TLGen_Dialog> out = tab.isDefault() ? new ArrayList<>(MessagesController.getInstance(account).getDialogs(archive ? 1 : 0)) : members(account, tab, archive);
+        out.removeIf(d -> !(d instanceof TLGen_Dialog_dialog) || !archive && !Categories.shows(account, d.id));
         return out;
     }
 
-    private static ArrayList<TLRPC.Dialog> members(int account, DialogFilter tab, boolean archive) {
+    private static ArrayList<TLGen_Dialog> members(int account, DialogFilter tab, boolean archive) {
         final AccountInstance me = AccountInstance.getInstance(account);
         final MessagesController mc = me.getMessagesController();
         final int flags = tab.flags;
         if (archive) tab.flags &= ~MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED;
-        final ArrayList<TLRPC.Dialog> out = new ArrayList<>();
-        for (TLRPC.Dialog d : archive ? mc.getDialogs(1) : mc.getAllDialogs()) {
+        final ArrayList<TLGen_Dialog> out = new ArrayList<>();
+        for (TLGen_Dialog d : archive ? mc.getDialogs(1) : mc.getAllDialogs()) {
             if (tab.includesDialog(me, person(mc, d.id), d)) out.add(d);
         }
         tab.flags = flags;
@@ -193,10 +194,10 @@ public final class Tabs {
     }
 
     /** Tabs of the archive and categories show a list made from another one. A pinned chat that is dragged there has to move in that one too. */
-    public static void pinMoved(int account, ArrayList<TLRPC.Dialog> shown, int type, int folder, TLRPC.Dialog from, TLRPC.Dialog to) {
+    public static void pinMoved(int account, ArrayList<TLGen_Dialog> shown, int type, int folder, TLGen_Dialog from, TLGen_Dialog to) {
         final MessagesController mc = MessagesController.getInstance(account);
         final DialogFilter tab = folder == 1 ? null : type == DialogsActivity.DIALOGS_TYPE_FOLDER1 ? mc.selectedDialogFilter[0] : type == DialogsActivity.DIALOGS_TYPE_FOLDER2 ? mc.selectedDialogFilter[1] : null;
-        final ArrayList<TLRPC.Dialog> source = tab == null ? mc.getDialogs(folder) : tab.dialogs;
+        final ArrayList<TLGen_Dialog> source = tab == null ? mc.getDialogs(folder) : tab.dialogs;
         final int a = source.indexOf(from), b = source.indexOf(to);
         if (source != shown && a >= 0 && b >= 0) Collections.swap(source, a, b);
     }
@@ -374,11 +375,11 @@ public final class Tabs {
     }
 
     /** filter == null: the main list. Pinned chats stay on top, then the unread ones; inside each part nothing moves. */
-    public static void sort(int account, DialogFilter filter, ArrayList<TLRPC.Dialog> dialogs) {
+    public static void sort(int account, DialogFilter filter, ArrayList<TLGen_Dialog> dialogs) {
         unreadUp(account, filter == null ? MAIN : key(filter), dialogs, filter == null ? d -> d.pinned : d -> filter.pinnedDialogs.indexOfKey(d.id) >= 0);
     }
 
-    private static void unreadUp(int account, String tab, ArrayList<TLRPC.Dialog> dialogs, Predicate<TLRPC.Dialog> pinned) {
+    private static void unreadUp(int account, String tab, ArrayList<TLGen_Dialog> dialogs, Predicate<TLGen_Dialog> pinned) {
         if (unreadFirst.getText(account).isEmpty() || !set(unreadFirst, account).contains(tab)) return;
         final MessagesController mc = MessagesController.getInstance(account);
         Collections.sort(dialogs, Comparator.comparingInt(d -> pinned.test(d) ? 0 : d.unread_mark || mc.getDialogUnreadCount(d) > 0 ? 1 : 2));

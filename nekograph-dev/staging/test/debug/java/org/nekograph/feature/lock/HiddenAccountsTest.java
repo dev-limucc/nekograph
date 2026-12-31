@@ -75,6 +75,7 @@ import org.telegram.messenger.TelegramMediaSession;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.Components.AlertsCreator;
@@ -185,7 +186,7 @@ public final class HiddenAccountsTest {
         final MessagesController first = MessagesController.getInstance(USED);
         for (int a : ALL) {
             final MessagesController mc = MessagesController.getInstance(a);
-            for (TLRPC.User one : new TLRPC.User[]{first.getUser(FRIEND), first.getUser(PERSON), UserConfig.getInstance(a).getCurrentUser()}) mc.putUser(one, false);
+            for (TLGen_User one : new TLGen_User[]{first.getUser(FRIEND), first.getUser(PERSON), UserConfig.getInstance(a).getCurrentUser()}) mc.putUser(one, false);
         }
     }
 
@@ -333,10 +334,10 @@ public final class HiddenAccountsTest {
 
     /** Without an address nothing is sent. The first thing to press on the sheet is the choice of the account. */
     private static String loginSheet() throws Exception {
-        final TLRPC.TL_urlAuthResultRequest asks = new TLRPC.TL_urlAuthResultRequest();
+        final TLGen_UrlAuthResult_urlAuthResultRequest asks = new TLGen_UrlAuthResult_urlAuthResultRequest();
         asks.domain = "example.com";
         asks.bot = MessagesController.getInstance(USED).getUser(FRIEND);
-        in(UI, () -> OAuthSheet.handle(false, USED, new TLRPC.TL_messages_requestUrlAuth(), asks));
+        in(UI, () -> OAuthSheet.handle(false, USED, new TLMethod_messages_requestUrlAuth(), asks));
         final BottomSheet sheet = (BottomSheet) SaveTest.field(OAuthSheet.class, "showing");
         final View choice = AwayTest.button(sheet.getContainerView());
         String names = NOTHING;
@@ -663,7 +664,7 @@ public final class HiddenAccountsTest {
     }
 
     private static void contact(int account, long person) {
-        final TLRPC.TL_contact one = new TLRPC.TL_contact();
+        final TLGen_Contact one = new TLGen_Contact();
         one.user_id = person;
         ContactsController.getInstance(account).contacts.add(one);
     }
@@ -695,7 +696,7 @@ public final class HiddenAccountsTest {
 
     /** The launcher asks before it takes a shortcut. Its name comes back from the database. */
     private static void pin() {
-        final TLRPC.User friend = MessagesController.getInstance(SECOND).getUser(FRIEND);
+        final TLGen_User friend = MessagesController.getInstance(SECOND).getUser(FRIEND);
         MessagesStorage.getInstance(SECOND).putUsersAndChats(Collections.singletonList(friend), null, false, true);
         MediaDataController.getInstance(SECOND).installShortcut(FRIEND, MediaDataController.SHORTCUT_TYPE_USER_OR_CHAT);
     }

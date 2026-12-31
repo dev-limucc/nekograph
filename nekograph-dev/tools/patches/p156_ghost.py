@@ -13,8 +13,8 @@ x.after(NET, '''                        if (finalResponse != null) {
                             finalResponse.freeResources();
                         }
 ''', f'                        {GHOST}Ghost.answered(currentAccount, object, finalError); // NEKO:GH2\n')
-x.before(MC, '                            getMessagesStorage().overwriteChannel(channelId, (TLRPC.TL_updates_channelDifferenceTooLong) res, newDialogType, ',
-         f'                            {GHOST}Ghost.keepRead(channelFinal, res.dialog, inboxValue); // NEKO:GH3\n')
+x.before(MC, '                            getMessagesStorage().overwriteChannel(channelId, (TLGen_updates_ChannelDifference_channelDifferenceTooLong) res, newDialogType, ',
+         f'                            {GHOST}Ghost.keepRead(channelFinal, ((TLGen_updates_ChannelDifference_channelDifferenceTooLong) res).dialog, inboxValue); // NEKO:GH3\n')
 x.sub(P + 'ui/ProfileActivity.java', 'newString2 = LocaleController.getString(R.string.Online);', f'newString2 = {GHOST}Ghost.ownStatus(); // NEKO:GH4', 2)
 
 # ---- stories: the larger number of the read ones wins

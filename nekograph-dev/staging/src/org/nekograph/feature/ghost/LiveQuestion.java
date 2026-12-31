@@ -8,8 +8,8 @@ import android.content.Context;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
-import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_stories;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Stories.PeerStoriesView;
 import org.telegram.ui.Stories.StoryViewer;
@@ -27,7 +27,7 @@ public final class LiveQuestion {
     }
 
     /** @return whether the viewer must not join now; open is the dialog that it shows */
-    public static boolean asks(StoryViewer viewer, Dialog open, Context context, long author, TL_stories.StoryItem story, TLRPC.InputGroupCall call) {
+    public static boolean asks(StoryViewer viewer, Dialog open, Context context, long author, TL_stories.StoryItem story, TLGen_InputGroupCall call) {
         if (!Ghost.hidesStories() || call == null || story.out || author == UserConfig.getInstance(viewer.currentAccount).getClientUserId()) return false;
         final String live = viewer.currentAccount + "_" + author + "_" + call.id;
         if (joined.contains(live)) return false;

@@ -31,8 +31,7 @@ import org.telegram.messenger.voip.VoIPService;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
-import org.telegram.tgnet.tl.TL_update;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.ChatUsersActivity;
@@ -82,8 +81,8 @@ public final class People4Test {
         return test.proof.run();
     }
 
-    private static TLRPC.User person(int who) {
-        final TLRPC.TL_user u = new TLRPC.TL_user();
+    private static TLGen_User person(int who) {
+        final TLGen_User_user u = new TLGen_User_user();
         u.id = FIRST + who;
         u.access_hash = 1 + who;
         u.first_name = NAMES[who];
@@ -92,8 +91,8 @@ public final class People4Test {
         return u;
     }
 
-    private TLRPC.TL_channel channel(long id, String title, boolean group) {
-        final TLRPC.TL_channel c = new TLRPC.TL_channel();
+    private TLGen_Chat_channel channel(long id, String title, boolean group) {
+        final TLGen_Chat_channel c = new TLGen_Chat_channel();
         c.id = c.access_hash = id;
         c.title = title;
         c.photo = new TLRPC.TL_chatPhotoEmpty();
@@ -120,7 +119,7 @@ public final class People4Test {
 
     /** Nobody has read the chats of that account yet: whoever is no contact stands only in Telegram's database. */
     private void notOpen() {
-        final TLRPC.User ann = person(ANN);
+        final TLGen_User ann = person(ANN);
         final MessagesController other = MessagesController.getInstance(OTHER);
         proof.then(0, () -> {
             MessagesStorage.getInstance(OTHER).putUsersAndChats(Collections.singletonList(ann), null, true, true);
@@ -132,9 +131,9 @@ public final class People4Test {
 
     /** The server says it to that account. */
     private static void online(int who) {
-        final TL_update.TL_updateUserStatus online = new TL_update.TL_updateUserStatus();
+        final TLGen_Update_updateUserStatus online = new TLGen_Update_updateUserStatus();
         online.user_id = FIRST + who;
-        online.status = new TLRPC.TL_userStatusOnline();
+        online.status = new TLGen_UserStatus_userStatusOnline();
         online.status.expires = ConnectionsManager.getInstance(OTHER).getCurrentTime() + 300;
         Utilities.stageQueue.postRunnable(() -> MessagesController.getInstance(OTHER).processUpdateArray(new ArrayList<>(Collections.singletonList(online)), null, null, false, 0));
     }
@@ -172,7 +171,7 @@ public final class People4Test {
 
     /** The same person is a special contact in both accounts; the first notice is tapped after the second has come. */
     private void twice() {
-        final TLRPC.User ann = person(ANN);
+        final TLGen_User ann = person(ANN);
         proof.then(0, () -> {
             mc.putUser(ann, false);
             SpecialNotice.show(account, ann, PersonEvents.ONLINE, "");
@@ -205,7 +204,7 @@ public final class People4Test {
     /** Only the bots are wanted while the first part of all members is still on its way. */
     private void members() {
         proof.then(0, () -> {
-            final TLRPC.TL_channelFull full = new TLRPC.TL_channelFull();
+            final TLGen_ChatFull_channelFull full = new TLGen_ChatFull_channelFull();
             full.id = GROUP;
             full.participants_count = channel(GROUP, "Group 311", true).participants_count = 150;
             final Bundle args = new Bundle();
@@ -214,29 +213,29 @@ public final class People4Test {
             final ChatUsersActivity members = new ChatUsersActivity(args);
             members.setInfo(full);
             open(members);
-        }).then(OPENS, () -> Proof.that(asked() instanceof TLRPC.TL_channelParticipantsRecent && Check.press(page.getSimpleActionBar().getMenu(), getString(R.string.NekoPfMembers)), "the members are asked for, and there is a filter", asked()))
+        }).then(OPENS, () -> Proof.that(asked() instanceof TLGen_ChannelParticipantsFilter_channelParticipantsRecent && Check.press(page.getSimpleActionBar().getMenu(), getString(R.string.NekoPfMembers)), "the members are asked for, and there is a filter", asked()))
                 .then(MOVES, () -> Proof.tap(getString(R.string.NekoPfBots)))
-                .until(LONGEST, () -> asked() instanceof TLRPC.TL_channelParticipantsBots)
+                .until(LONGEST, () -> asked() instanceof TLGen_ChannelParticipantsFilter_channelParticipantsBots)
                 .then(0, () -> {
-                    Proof.that(asked() instanceof TLRPC.TL_channelParticipantsBots, "another kind is asked for at once, not picked out of what was asked before", asked());
-                    final TLRPC.TL_channels_channelParticipants answer = new TLRPC.TL_channels_channelParticipants();
+                    Proof.that(asked() instanceof TLGen_ChannelParticipantsFilter_channelParticipantsBots, "another kind is asked for at once, not picked out of what was asked before", asked());
+                    final TLGen_channels_ChannelParticipants_channelParticipants answer = new TLGen_channels_ChannelParticipants_channelParticipants();
                     final TLRPC.TL_channelParticipant robot = new TLRPC.TL_channelParticipant();
-                    robot.peer = new TLRPC.TL_peerUser();
+                    robot.peer = new TLGen_Peer_peerUser();
                     robot.peer.user_id = FIRST + ROBOT;
                     answer.count = 1;
                     answer.participants.add(robot);
                     answer.users.add(person(ROBOT));
-                    Proof.answer(account, TLRPC.TL_channels_getParticipants.class, answer);
+                    Proof.answer(account, TLMethod_channels_getParticipants.class, answer);
                 }).until(LONGEST, () -> texts().contains("|Robot|"))
                 .then(0, () -> {
                     Check.shows("and that answer is shown", texts(), "|Robot|", true);
-                    Proof.forget(account, TLRPC.TL_channels_getParticipants.class);
+                    Proof.forget(account, TLMethod_channels_getParticipants.class);
                 });
         close();
     }
 
-    private TLRPC.ChannelParticipantsFilter asked() throws Exception {
-        final Map.Entry<Integer, TLRPC.TL_channels_getParticipants> newest = Proof.asked(account, TLRPC.TL_channels_getParticipants.class);
+    private TLGen_ChannelParticipantsFilter asked() throws Exception {
+        final Map.Entry<Integer, TLMethod_channels_getParticipants> newest = Proof.asked(account, TLMethod_channels_getParticipants.class);
         return newest == null ? null : newest.getValue().filter;
     }
 
@@ -268,28 +267,28 @@ public final class People4Test {
     private void finder() {
         proof.then(MOVES, () -> open(new FinderPage()))
                 .then(OPENS, () -> ((EditText) Proof.find(page.getFragmentView(), v -> v instanceof EditText)).setText("name_for_sale"))
-                .until(LONGEST, () -> Proof.asked(account, TL_account.checkUsername.class) != null)
-                .then(0, () -> Proof.refuse(account, TL_account.checkUsername.class, 400, "USERNAME_PURCHASE_AVAILABLE"))
+                .until(LONGEST, () -> Proof.asked(account, TLMethod_account_checkUsername.class) != null)
+                .then(0, () -> Proof.refuse(account, TLMethod_account_checkUsername.class, 400, "USERNAME_PURCHASE_AVAILABLE"))
                 .then(MOVES, () -> Check.shows("a username that is for sale belongs to nobody", texts(), "|" + getString(R.string.NekoFinderNothing) + "|", true));
         close();
     }
 
     private void ghost() {
         proof.then(0, () -> Ghost.on.set(true));
-        leaves("what tells nobody that I am here", new TLRPC.TL_help_getConfig(), false);
-        leaves("all mentions of a chat are read", new TLRPC.TL_messages_readMentions(), true);
-        leaves("all reactions", new TLRPC.TL_messages_readReactions(), true);
-        leaves("all votes", new TLRPC.TL_messages_readPollVotes(), true);
+        leaves("what tells nobody that I am here", new TLMethod_help_getConfig(), false);
+        leaves("all mentions of a chat are read", new TLMethod_messages_readMentions(), true);
+        leaves("all reactions", new TLMethod_messages_readReactions(), true);
+        leaves("all votes", new TLMethod_messages_readPollVotes(), true);
         proof.then(0, () -> Ghost.on.set(false));
     }
 
     /** The account says that it is offline once a second at most. */
     private void leaves(String after, TLObject request, boolean offline) {
         proof.then(1100, () -> {
-            Proof.forget(account, TL_account.updateStatus.class);
+            Proof.forget(account, TLMethod_account_updateStatus.class);
             Utilities.stageQueue.postRunnable(() -> Ghost.answered(account, request, null));
         }).then(MOVES, () -> {
-            final Map.Entry<Integer, TL_account.updateStatus> told = Proof.asked(account, TL_account.updateStatus.class);
+            final Map.Entry<Integer, TLMethod_account_updateStatus> told = Proof.asked(account, TLMethod_account_updateStatus.class);
             Check.same("ghost mode goes offline again after: " + after, offline, told != null && told.getValue().offline);
         });
     }
@@ -347,7 +346,7 @@ public final class People4Test {
         m.peer_id = m.from_id = MessagesController.getInstance(OTHER).getPeer(m.dialog_id);
         m.media = new TLRPC.TL_messageMediaEmpty();
         m.flags = 256;
-        final TLRPC.TL_messages_messages all = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages all = new TLGen_messages_Messages_messages();
         all.messages.add(m);
         MessagesStorage.getInstance(OTHER).putMessages(all, m.dialog_id, -1, 0, false, 0, 0);
         sql("REPLACE INTO dialogs(did, date, unread_count, last_mid, last_mid_i) VALUES(" + m.dialog_id + ", " + m.date + ", 1, " + m.id + ", 0)");

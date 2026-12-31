@@ -11,6 +11,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 
@@ -50,7 +51,7 @@ public final class Outgoing {
     }
 
     /** The preview of a typed link would bring back what the link has lost. */
-    public static TLRPC.WebPage preview(TLRPC.WebPage page) {
+    public static TLGen_WebPage preview(TLGen_WebPage page) {
         if (page != null) page.url = CleanLinks.link(page.url);
         return page;
     }

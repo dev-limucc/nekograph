@@ -16,6 +16,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.ChatActivityEnterView;
@@ -41,11 +42,11 @@ public final class TickTest {
     public static String before(int account, long dialog) {
         Tick.hidden.set(0);
         // without the one who writes them the cells do not look whether something has changed
-        final TLRPC.TL_user me = new TLRPC.TL_user();
+        final TLGen_User_user me = new TLGen_User_user();
         me.id = UserConfig.getInstance(account).getClientUserId();
         me.first_name = "Me";
         MessagesController.getInstance(account).putUser(me, false);
-        final TLRPC.TL_messages_messages list = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages list = new TLGen_messages_Messages_messages();
         for (int kind = KINDS.length - 1; kind >= 0; kind--) list.messages.add(own(account, dialog, kind));
         MessagesStorage.getInstance(account).putMessages(list, dialog, -1, 0, false, 0, 0);
         MessagesController.getInstance(account).dialogs_dict.get(dialog).top_message = FIRST + KINDS.length - 1;
@@ -116,7 +117,7 @@ public final class TickTest {
         m.date = 1766700000 + kind;
         m.dialog_id = dialog;
         m.peer_id = MessagesController.getInstance(account).getPeer(dialog);
-        m.from_id = new TLRPC.TL_peerUser();
+        m.from_id = new TLGen_Peer_peerUser();
         m.from_id.user_id = UserConfig.getInstance(account).getClientUserId();
         m.out = true;
         m.flags |= 2;

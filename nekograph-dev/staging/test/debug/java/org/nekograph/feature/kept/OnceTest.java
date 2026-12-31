@@ -15,6 +15,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.SecretMediaViewer;
 
 import java.util.Arrays;
@@ -26,8 +27,8 @@ public final class OnceTest {
 
     private static final String[] NAMES = {"photo", "video", "round video", "voice message"};
     /** What the other side would hear of. */
-    private static final List<Class<? extends TLObject>> SIGNS = Arrays.asList(TLRPC.TL_messages_readMessageContents.class, TLRPC.TL_channels_readMessageContents.class,
-            TLRPC.TL_messages_sendScreenshotNotification.class, TLRPC.TL_messages_sendMessage.class, TLRPC.TL_messages_sendMedia.class, TLRPC.TL_messages_sendEncryptedService.class);
+    private static final List<Class<? extends TLObject>> SIGNS = Arrays.asList(TLMethod_messages_readMessageContents.class, TLMethod_channels_readMessageContents.class,
+            TLMethod_messages_sendScreenshotNotification.class, TLRPC.TL_messages_sendMessage.class, TLRPC.TL_messages_sendMedia.class, TLMethod_messages_sendEncryptedService.class);
 
     private OnceTest() {
     }

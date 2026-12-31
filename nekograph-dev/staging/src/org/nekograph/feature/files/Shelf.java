@@ -11,6 +11,7 @@ import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -134,7 +135,7 @@ final class Shelf {
     }
 
     private void ask(List<MessageObject> found, int at, boolean first) {
-        final TLRPC.TL_messages_search search = ServerMessages.ofMember(account, dialog, member, kind.onServer.get(), place.id == Integer.MAX_VALUE ? 0 : place.id, PAGE);
+        final TLMethod_messages_search search = ServerMessages.ofMember(account, dialog, member, kind.onServer.get(), place.id == Integer.MAX_VALUE ? 0 : place.id, PAGE);
         search.q = query;
         ServerMessages.load(account, dialog, search, got -> MediaFile.disk.postRunnable(() -> {
             final List<TLRPC.Message> fitting = new ArrayList<>(got);

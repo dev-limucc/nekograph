@@ -10,8 +10,8 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLObject;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.TLMethod;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 
 import java.util.function.IntFunction;
@@ -43,11 +43,11 @@ final class Walk {
     }
 
     /** before makes the request for what is older than a message, 0 for the newest. take answers whether to go on; then comes done, or refused when Telegram gives an error. */
-    void go(long dialog, IntFunction<TLObject> before, Predicate<TLRPC.messages_Messages> take, Runnable done, Runnable refused) {
+    void go(long dialog, IntFunction<TLMethod<?>> before, Predicate<TLGen_messages_Messages> take, Runnable done, Runnable refused) {
         load(dialog, 0, before, take, done, refused);
     }
 
-    private void load(long dialog, int from, IntFunction<TLObject> before, Predicate<TLRPC.messages_Messages> take, Runnable done, Runnable refused) {
+    private void load(long dialog, int from, IntFunction<TLMethod<?>> before, Predicate<TLGen_messages_Messages> take, Runnable done, Runnable refused) {
         request = ServerMessages.load(page.getCurrentAccount(), dialog, before.apply(from), ConnectionsManager.RequestFlagDoNotWaitFloodWait, got -> {
             if (over) return;
             final int last = got.messages.isEmpty() ? 0 : got.messages.get(got.messages.size() - 1).id;

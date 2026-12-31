@@ -16,7 +16,7 @@ x.after(A, '                        params.scheduleDate = org.nekograph.Hook.for
 x.sub(A, 'withSound, org.nekograph.Hook.forwardDate(this), 0, replyTopMsg, video_timestamp,', 'withSound, org.nekograph.Hook.forwardDate(this), org.nekograph.Hook.forwardRepeat(this), replyTopMsg, video_timestamp,')
 x.sub(A, '        if (listAdapter.dialogs.isEmpty()) {\n            NotificationCenter', '        if (listAdapter.dialogs.isEmpty() || org.nekograph.Hook.isForwardSheet(this)) { // NEKO:RO2\n            NotificationCenter')
 x.after(A, '    public void didReceivedNotification(int id, int account, Object... args) {\n        if (id == NotificationCenter.dialogsNeedReload) {\n', '            if (org.nekograph.Hook.forwardLoaded(this)) return; // NEKO:RO2\n')
-x.after(A, '            org.nekograph.Hook.forwardChats(ShareAlert.this, dialogs); // NEKO:FW7\n', '            for (TLRPC.Dialog d : dialogs) dialogsMap.put(d.id, d); // NEKO:RO2\n')
+x.after(A, '            org.nekograph.Hook.forwardChats(ShareAlert.this, dialogs); // NEKO:FW7\n', '            for (TLGen_Dialog d : dialogs) dialogsMap.put(d.id, d); // NEKO:RO2\n')
 x.sub(A, '    private int hasPoll;\n', '    protected int hasPoll; // NEKO:RO3\n    protected boolean hasInvoice;\n')
 x.sub(A, 'DialogObject.isEncryptedDialog(dialog.id) && (hasPoll != 0)) {', 'DialogObject.isEncryptedDialog(dialog.id) && (hasPoll != 0 || hasInvoice)) { // NEKO:RO3')
 # the topics of a group: our header is higher and shows more, and the row of the group need not be there any more

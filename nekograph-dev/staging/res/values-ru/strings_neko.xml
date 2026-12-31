@@ -850,7 +850,7 @@
     <string name="NekoVoiceQuality768">768 кбит/с</string>
     <string name="NekoVoiceQuality256">256 кбит/с</string>
     <string name="NekoVoiceQuality128">128 кбит/с</string>
-    <string name="NekoVoiceQualityInfo">Чем ниже качество, тем меньше файл. Для него работает старый рекордер, без шумоподавления.</string>
+    <string name="NekoVoiceQualityInfo">Чем ниже качество, тем меньше файл: от голоса остаются только низкие тона.</string>
     <string name="NekoNoiseSuppression">Шумоподавление</string>
     <string name="NekoFiles">Менеджер файлов</string>
     <string name="NekoFilesPhotos">Фото</string>

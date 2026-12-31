@@ -13,6 +13,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.GroupCreateActivity;
@@ -69,7 +70,7 @@ public final class HeaderMenu {
 
     HeaderMenu(ChatActivity chat, ActionBarMenuItem menu) {
         this.chat = chat;
-        final TLRPC.Chat c = chat.getCurrentChat();
+        final TLGen_Chat c = chat.getCurrentChat();
         if (c != null && ChatObject.canAddUsers(c)) put(menu, "add_member");
         if (ChatObject.isChannelAndNotMegaGroup(c)) discuss = put(menu, "discuss");
         if (LeaveGroup.isBasic(c)) leave = put(menu, "leave");
@@ -85,7 +86,7 @@ public final class HeaderMenu {
 
     /** Before each opening; the list has the entries that were not laid out yet. */
     private void arrange(List<ActionBarMenuItem.Item> list) {
-        final TLRPC.ChatFull info = chat.getCurrentChatInfo();
+        final TLGen_ChatFull info = chat.getCurrentChatInfo();
         if (discuss != null) discuss.setVisibility(info != null && info.linked_chat_id != 0 ? View.VISIBLE : View.GONE);
         if (leave != null) leave.setVisibility(LeaveGroup.canLeave(chat.getCurrentChat()) ? View.VISIBLE : View.GONE);
         if (pinned != null) pinned.setVisibility(MessagesController.getNotificationsSettings(chat.getCurrentAccount()).contains(pinKey()) ? View.VISIBLE : View.GONE);
@@ -118,8 +119,8 @@ public final class HeaderMenu {
     }
 
     static boolean click(ChatActivity chat, int id) {
-        final TLRPC.Chat c = chat.getCurrentChat();
-        final TLRPC.ChatFull info = chat.getCurrentChatInfo();
+        final TLGen_Chat c = chat.getCurrentChat();
+        final TLGen_ChatFull info = chat.getCurrentChatInfo();
         switch (id) {
             case ADD_MEMBER:
                 addMember(chat, c, info);
@@ -138,7 +139,7 @@ public final class HeaderMenu {
         return false;
     }
 
-    private static void addMember(ChatActivity chat, TLRPC.Chat c, TLRPC.ChatFull info) {
+    private static void addMember(ChatActivity chat, TLGen_Chat c, TLGen_ChatFull info) {
         final Bundle args = new Bundle();
         args.putBoolean("addToGroup", true);
         args.putLong("chatId", c.id);

@@ -13,6 +13,7 @@ import org.telegram.tgnet.NativeByteBuffer;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_stories;
+import org.telegram.tlgen.*;
 import org.telegram.ui.LaunchActivity;
 
 import java.io.File;
@@ -27,10 +28,10 @@ public final class ProtectedTest {
     /** Text, photo here, photo missing, video here, file missing, place, contact. whole = the chat is protected, else only its messages. */
     public static void fill(int account, long dialog, boolean whole) throws Exception {
         final MessagesController mc = MessagesController.getInstance(account);
-        final TLRPC.Chat chat = mc.getChat(-dialog);
+        final TLGen_Chat chat = mc.getChat(-dialog);
         if (chat != null) chat.noforwards = whole;
         missing.clear();
-        final TLRPC.TL_messages_messages list = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages list = new TLGen_messages_Messages_messages();
         for (int i = 9; i >= 1; i--) {
             final TLRPC.Message m = TestReceiver.message(account, i).messageOwner;
             m.id = i;
@@ -58,7 +59,7 @@ public final class ProtectedTest {
                 missing.add(doc);
             } else if (i == 6) {
                 m.media = new TLRPC.TL_messageMediaGeo();
-                m.media.geo = new TLRPC.TL_geoPoint();
+                m.media.geo = new TLGen_GeoPoint_geoPoint();
                 m.media.geo.lat = 41.3;
                 m.media.geo._long = 69.2;
             } else if (i == 7) {
@@ -74,7 +75,7 @@ public final class ProtectedTest {
             list.messages.add(m);
         }
         MessagesStorage.getInstance(account).putMessages(list, dialog, -1, 0, false, 0, 0);
-        final TLRPC.Dialog d = mc.dialogs_dict.get(dialog);
+        final TLGen_Dialog d = mc.dialogs_dict.get(dialog);
         if (d != null) d.top_message = 9;
     }
 

@@ -8,6 +8,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.Collections;
 import java.util.List;
@@ -48,12 +49,12 @@ public final class Protection {
     public static boolean isProtected(MessageObject m) {
         if (isLost(m)) return true;
         final MessagesController chats = MessagesController.getInstance(m.currentAccount);
-        final TLRPC.Chat chat = chats.getChat(-m.getDialogId());
+        final TLGen_Chat chat = chats.getChat(-m.getDialogId());
         if (chat != null) {
-            final TLRPC.Chat now = chat.migrated_to == null ? null : chats.getChat(chat.migrated_to.channel_id);
+            final TLGen_Chat now = chat.migrated_to == null ? null : chats.getChat(chat.migrated_to.channel_id);
             return chat.noforwards || now != null && now.noforwards;
         }
-        final TLRPC.UserFull user = chats.getUserFull(m.getDialogId());
+        final TLGen_UserFull user = chats.getUserFull(m.getDialogId());
         return user != null && (user.noforwards_peer_enabled || user.noforwards_my_enabled);
     }
 

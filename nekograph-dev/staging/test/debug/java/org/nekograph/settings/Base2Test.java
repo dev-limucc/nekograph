@@ -34,7 +34,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_update;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
@@ -178,7 +178,7 @@ public final class Base2Test {
         final FileUploadOperation upload = new FileUploadOperation(account, file.getPath(), false, 0, ConnectionsManager.FileTypeFile);
         upload.setDelegate(new FileUploadOperation.FileUploadOperationDelegate() {
             @Override
-            public void didFinishUploadingFile(FileUploadOperation operation, TLRPC.InputFile inputFile, TLRPC.InputEncryptedFile inputEncryptedFile, byte[] key, byte[] iv) {
+            public void didFinishUploadingFile(FileUploadOperation operation, TLGen_InputFile inputFile, TLGen_InputEncryptedFile inputEncryptedFile, byte[] key, byte[] iv) {
             }
 
             @Override
@@ -321,9 +321,9 @@ public final class Base2Test {
         proof.then(0, () -> {
             General.notify.set(4);
             Watch.setSpecial(account, PERSON, PersonEvents.ONLINE);
-            final TL_update.TL_updateUserStatus news = new TL_update.TL_updateUserStatus();
+            final TLGen_Update_updateUserStatus news = new TLGen_Update_updateUserStatus();
             news.user_id = PERSON;
-            news.status = new TLRPC.TL_userStatusOnline();
+            news.status = new TLGen_UserStatus_userStatusOnline();
             news.status.expires = ConnectionsManager.getInstance(account).getCurrentTime() + 300;
             Utilities.stageQueue.postRunnable(() -> MessagesController.getInstance(account).processUpdateArray(new ArrayList<>(Collections.singletonList(news)), null, null, false, 0));
         }).until(6000, () -> shown(account) != null).then(0, () -> {

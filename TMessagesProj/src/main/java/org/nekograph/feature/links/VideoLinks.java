@@ -20,7 +20,7 @@ import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.BulletinFactory;
@@ -165,12 +165,12 @@ public final class VideoLinks {
 
     /** Whether a bot's video can go there without a price. */
     private static boolean isAllowed(AccountInstance account, long to) {
-        final TLRPC.Chat c = account.getMessagesController().getChat(-to);
+        final TLGen_Chat c = account.getMessagesController().getChat(-to);
         return (c == null || ChatObject.canSendStickers(c) && ChatObject.canSendVideo(c)) && account.getMessagesController().getSendPaidMessagesStars(to) <= 0;
     }
 
     private interface Answer {
-        void got(TLRPC.User bot, TLRPC.BotInlineResult result);
+        void got(TLGen_User bot, TLGen_BotInlineResult result);
     }
 
     private static void ask(AccountInstance account, String link, long to, Answer answer) {
@@ -183,25 +183,25 @@ public final class VideoLinks {
         };
         AndroidUtilities.runOnUIThread(() -> once.got(null, null), TIMEOUT);
         controller.getUserNameResolver().resolve(BOT, id -> {
-            final TLRPC.User bot = id == null ? null : controller.getUser(id);
+            final TLGen_User bot = id == null ? null : controller.getUser(id);
             if (bot == null || !bot.bot) {
                 once.got(null, null);
                 return;
             }
-            final TLRPC.TL_messages_getInlineBotResults request = new TLRPC.TL_messages_getInlineBotResults();
+            final TLMethod_messages_getInlineBotResults request = new TLMethod_messages_getInlineBotResults();
             request.bot = controller.getInputUser(bot);
             request.peer = controller.getInputPeer(to);
             request.query = link;
             request.offset = "";
             account.getConnectionsManager().sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() ->
-                    once.got(bot, response instanceof TLRPC.messages_BotResults ? video((TLRPC.messages_BotResults) response) : null)), ConnectionsManager.RequestFlagFailOnServerErrors);
+                    once.got(bot, response instanceof TLGen_messages_BotResults ? video((TLGen_messages_BotResults) response) : null)), ConnectionsManager.RequestFlagFailOnServerErrors);
         });
     }
 
     /** A ready video first, then one the bot loads now. Notes, sound and "too large" cards are not videos. */
-    static TLRPC.BotInlineResult video(TLRPC.messages_BotResults all) {
-        TLRPC.BotInlineResult best = null;
-        for (TLRPC.BotInlineResult r : all.results) {
+    static TLGen_BotInlineResult video(TLGen_messages_BotResults all) {
+        TLGen_BotInlineResult best = null;
+        for (TLGen_BotInlineResult r : all.results) {
             r.query_id = all.query_id;
             if (r.id == null || r.send_message == null) continue;
             final String id = r.id.toLowerCase(Locale.ROOT);
@@ -211,7 +211,7 @@ public final class VideoLinks {
         return best;
     }
 
-    private static void post(BaseFragment page, AccountInstance account, TLRPC.User bot, TLRPC.BotInlineResult result, long to, MessageObject reply, MessageObject topic, ChatActivity.ReplyQuote quote, boolean notify, SendMessageChatArguments place, long person) {
+    private static void post(BaseFragment page, AccountInstance account, TLGen_User bot, TLGen_BotInlineResult result, long to, MessageObject reply, MessageObject topic, ChatActivity.ReplyQuote quote, boolean notify, SendMessageChatArguments place, long person) {
         final HashMap<String, String> params = new HashMap<>();
         params.put("id", result.id);
         params.put("query_id", String.valueOf(result.query_id));

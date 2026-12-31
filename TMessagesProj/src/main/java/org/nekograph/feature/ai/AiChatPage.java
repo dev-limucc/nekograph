@@ -34,6 +34,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -496,9 +497,9 @@ public final class AiChatPage extends BaseFragment {
         m.flags = 259;
         m.out = out;
         m.media = new TLRPC.TL_messageMediaEmpty();
-        m.from_id = new TLRPC.TL_peerUser();
+        m.from_id = new TLGen_Peer_peerUser();
         m.from_id.user_id = out ? getUserConfig().getClientUserId() : 0;
-        m.peer_id = new TLRPC.TL_peerUser();
+        m.peer_id = new TLGen_Peer_peerUser();
         return new MessageObject(currentAccount, m, true, false);
     }
 

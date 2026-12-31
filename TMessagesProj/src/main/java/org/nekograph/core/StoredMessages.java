@@ -9,6 +9,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.NativeByteBuffer;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -192,7 +193,7 @@ public final class StoredMessages {
         final String where = " FROM unread_push_messages WHERE is_reaction=0 AND mid IN(" + TextUtils.join(",", ids) + ")";
         final Set<Long> chats = new HashSet<>();
         final List<TLRPC.Message> found = list(account, "SELECT data, mid, uid, date, topicId, fm" + where + (chat == 0 ? "" : " AND uid=" + chat), ids.size(), (m, row) -> {
-            if (chat == 0 && m.peer_id instanceof TLRPC.TL_peerChannel) return false;
+            if (chat == 0 && m.peer_id instanceof TLGen_Peer_peerChannel) return false;
             chats.add(m.dialog_id);
             complete(m, row.longValue(4));
             // the same: it only says that something has happened

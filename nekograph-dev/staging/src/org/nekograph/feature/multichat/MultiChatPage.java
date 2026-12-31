@@ -44,6 +44,7 @@ import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.ChatActivityTopPanelLayout;
 import org.telegram.ui.Components.CombinedDrawable;
@@ -305,7 +306,7 @@ public abstract class MultiChatPage extends ChatActivity {
     protected final List<MessageObject> shown() {
         final List<MessageObject> result = new ArrayList<>();
         for (MessageObject m : messages) {
-            if (m.contentType == 0 && m.messageOwner.realId != 0) result.add(m);
+            if (m.contentType == ChatItemType.MESSAGE && m.messageOwner.realId != 0) result.add(m);
         }
         return result;
     }
@@ -413,7 +414,7 @@ public abstract class MultiChatPage extends ChatActivity {
         final LinearLayout box = new LinearLayout(getContext());
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(10), dp(4), dp(10), dp(6));
-        box.setBackground(Theme.createServiceDrawable(dp(6), box, contentView, getThemedPaint(Theme.key_paint_chatActionBackground)));
+        box.setBackground(Theme.createServiceDrawable(dp(6), box, contentView, getResourceProvider()));
         final RLottieImageView duck = new RLottieImageView(getContext());
         duck.setAnimation(R.raw.utyan_gallery, 120, 120);
         duck.setAutoRepeat(true);
@@ -580,12 +581,12 @@ public abstract class MultiChatPage extends ChatActivity {
         if (MessageActions.canSave(real)) menu.add(SAVE, R.drawable.msg_download, R.string.SaveToDownloads);
         if (MessageActions.hasFiles(this, one)) menu.add(SHARE, R.drawable.msg_shareout, R.string.ShareFile);
         menu.add(FORWARD, R.drawable.msg_forward, R.string.Forward);
-        if (!secret && message.contentType == 0 && message.canForwardMessage() && !MessageActions.isProtected(this, real)) menu.add(SPECIAL, R.drawable.neko_forward_special, R.string.NekoSf);
+        if (!secret && message.contentType == ChatItemType.MESSAGE && message.canForwardMessage() && !MessageActions.isProtected(this, real)) menu.add(SPECIAL, R.drawable.neko_forward_special, R.string.NekoSf);
         if (canDelete()) menu.add(DELETE, R.drawable.msg_delete, R.string.Delete);
         if (canQueue() && DownloadAdder.canAddAny(real)) menu.add(QUEUE, R.drawable.neko_download_manager, R.string.NekoDmAdd);
         if (!MessageMenu.fileName(message).isEmpty()) menu.add(COPY_NAME, R.drawable.msg_copy, R.string.NekoCopyFileName);
         // an earlier text has no id of its own
-        if (message.contentType == 0 && message.getRealId() > 0) menu.add(DETAILS, R.drawable.msg_info, R.string.NekoDetails);
+        if (message.contentType == ChatItemType.MESSAGE && message.getRealId() > 0) menu.add(DETAILS, R.drawable.msg_info, R.string.NekoDetails);
     }
 
     /** D2 */

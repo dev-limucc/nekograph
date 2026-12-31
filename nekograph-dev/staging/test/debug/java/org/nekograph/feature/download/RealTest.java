@@ -36,9 +36,9 @@ import org.telegram.messenger.SendMessagesHelper.SendMessageParams;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.Vector;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble;
@@ -86,7 +86,7 @@ public final class RealTest {
      * 20 what others see of us in Ghost mode while we do this and that, 21 the same after a start
      */
     public static String run(int account, int part) {
-        final TLRPC.User me = UserConfig.getInstance(account).getCurrentUser();
+        final TLGen_User me = UserConfig.getInstance(account).getCurrentUser();
         final Proof proof = new Proof("real");
         final boolean real = me != null && me.id / 1000 != 880_000 && ApplicationLoader.isNetworkOnline();
         proof.then(0, () -> Proof.that(real, "somebody is logged in and there is a network", me == null ? "nobody" : "made up, or no network"));
@@ -174,22 +174,22 @@ public final class RealTest {
         if (now - asked > BETWEEN) {
             asked = now;
             ConnectionsManager.getInstance(account).sendRequest(planned ? plan(account, chat) : history(account, chat), (answer, error) -> AndroidUtilities.runOnUIThread(() -> {
-                if (answer instanceof TLRPC.messages_Messages) got = messages(account, chat, ((TLRPC.messages_Messages) answer).messages);
+                if (answer instanceof TLGen_messages_Messages) got = messages(account, chat, ((TLGen_messages_Messages) answer).messages);
                 else Proof.say("the server says " + (error == null ? "nothing" : error.text));
             }));
         }
         return got.size() >= wanted;
     }
 
-    private static TLObject history(int account, long chat) {
-        final TLRPC.TL_messages_getHistory all = new TLRPC.TL_messages_getHistory();
+    private static org.telegram.tgnet.TLMethod<?> history(int account, long chat) {
+        final TLMethod_messages_getHistory all = new TLMethod_messages_getHistory();
         all.peer = MessagesController.getInstance(account).getInputPeer(chat);
         all.limit = 60;
         return all;
     }
 
-    private static TLObject plan(int account, long chat) {
-        final TLRPC.TL_messages_getScheduledHistory all = new TLRPC.TL_messages_getScheduledHistory();
+    private static org.telegram.tgnet.TLMethod<?> plan(int account, long chat) {
+        final TLMethod_messages_getScheduledHistory all = new TLMethod_messages_getScheduledHistory();
         all.peer = MessagesController.getInstance(account).getInputPeer(chat);
         return all;
     }
@@ -269,14 +269,14 @@ public final class RealTest {
                     : SendMessageParams.of(SaveTest.local(account, i), null, path, to, null, null, SaveTest.NAMES[i], null, null, new HashMap<>(), true, 0, 0, 0, null, null, false));
         }
         final TLRPC.TL_messageMediaGeo place = new TLRPC.TL_messageMediaGeo();
-        place.geo = new TLRPC.TL_geoPoint();
+        place.geo = new TLGen_GeoPoint_geoPoint();
         place.geo.lat = 41.3111;
         place.geo._long = 69.2797;
         if (!there.contains("place")) sender.sendMessage(SendMessageParams.of(place, to, null, null, null, null, true, 0, 0));
         if (!there.contains("dice")) sender.sendMessage(SendMessageParams.of(DICE, to, null, null, null, true, null, null, null, true, 0, 0, null, false));
         final TLRPC.TL_messageMediaPoll poll = new TLRPC.TL_messageMediaPoll();
-        poll.results = new TLRPC.TL_pollResults();
-        poll.poll = new TLRPC.TL_poll();
+        poll.results = new TLGen_PollResults_pollResults();
+        poll.poll = new TLGen_Poll_poll();
         poll.poll.question.text = "Tea or coffee?";
         for (String text : new String[]{"Tea", "Coffee"}) {
             final TLRPC.TL_pollAnswer answer = new TLRPC.TL_pollAnswer();
@@ -445,7 +445,7 @@ public final class RealTest {
                     sender.sendMessage(answer);
                     final ReactionsLayoutInBubble.VisibleReaction thumb = ReactionsLayoutInBubble.VisibleReaction.fromEmojicon("\uD83D\uDC4D");
                     sender.sendReaction(got.get(0), new ArrayList<>(Collections.singletonList(thumb)), thumb, false, false, LaunchActivity.getLastFragment(), null);
-                    final TLRPC.TL_messages_updatePinnedMessage pin = new TLRPC.TL_messages_updatePinnedMessage();
+                    final TLMethod_messages_updatePinnedMessage pin = new TLMethod_messages_updatePinnedMessage();
                     pin.peer = chats.getInputPeer(to);
                     pin.id = got.get(0).getId();
                     pin.silent = true;
@@ -557,12 +557,12 @@ public final class RealTest {
                 .until(longest, () -> {
                     if (System.currentTimeMillis() - asked > BETWEEN) {
                         asked = System.currentTimeMillis();
-                        final TLRPC.TL_users_getUsers me = new TLRPC.TL_users_getUsers();
-                        me.id.add(new TLRPC.TL_inputUserSelf());
+                        final TLMethod_users_getUsers me = new TLMethod_users_getUsers();
+                        me.id.add(new TLGen_InputUser_inputUserSelf());
                         server.sendRequest(me, (answer, error) -> {
                             if (!(answer instanceof Vector)) return;
-                            final TLRPC.UserStatus status = ((TLRPC.User) ((Vector<?>) answer).objects.get(0)).status;
-                            now[0] = status instanceof TLRPC.TL_userStatusOnline;
+                            final TLGen_UserStatus status = ((TLGen_User) ((Vector<?>) answer).objects.get(0)).status;
+                            now[0] = status instanceof TLGen_UserStatus_userStatusOnline;
                             said[0] = status == null ? "nothing" : status.getClass().getSimpleName() + " " + (status.expires - server.getCurrentTime()) + " s";
                         });
                     }
@@ -592,14 +592,14 @@ public final class RealTest {
         proof.then(0, () -> TestReceiver.open(account, to));
         watch(proof, account, 9, "a chat is opened", 0);
         proof.then(0, () -> {
-            final TLRPC.TL_messages_saveDraft draft = new TLRPC.TL_messages_saveDraft();
+            final TLMethod_messages_saveDraft draft = new TLMethod_messages_saveDraft();
             draft.peer = chats.getInputPeer(to);
             draft.message = "Draft of the test";
             server.sendRequest(draft, null);
         });
         watch(proof, account, 9, "a draft is saved", 0);
         proof.then(0, () -> {
-            final TLRPC.TL_messages_saveDraft none = new TLRPC.TL_messages_saveDraft();
+            final TLMethod_messages_saveDraft none = new TLMethod_messages_saveDraft();
             none.peer = chats.getInputPeer(to);
             none.message = "";
             server.sendRequest(none, null);
@@ -637,13 +637,13 @@ public final class RealTest {
                     final long time = System.currentTimeMillis();
                     if (time - asked > BETWEEN && time - start[0] < seconds * 1000L) {
                         asked = time;
-                        final TLRPC.TL_users_getUsers me = new TLRPC.TL_users_getUsers();
-                        me.id.add(new TLRPC.TL_inputUserSelf());
+                        final TLMethod_users_getUsers me = new TLMethod_users_getUsers();
+                        me.id.add(new TLGen_InputUser_inputUserSelf());
                         server.sendRequest(me, (answer, error) -> {
                             if (!(answer instanceof Vector)) return;
-                            final TLRPC.UserStatus status = ((TLRPC.User) ((Vector<?>) answer).objects.get(0)).status;
+                            final TLGen_UserStatus status = ((TLGen_User) ((Vector<?>) answer).objects.get(0)).status;
                             answers[0]++;
-                            now[0] = status instanceof TLRPC.TL_userStatusOnline;
+                            now[0] = status instanceof TLGen_UserStatus_userStatusOnline;
                             if (now[0]) online[0]++;
                             else if (status != null) {
                                 last[0] = status.expires;

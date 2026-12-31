@@ -22,8 +22,8 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
-import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_stories;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -95,7 +95,7 @@ public final class ViewerMenu {
     public static void show(ActionBarMenuItem menu, boolean picture, int account, long owner, boolean forward) {
         menu.setSubItemShown(QR, picture);
         menu.setSubItemShown(TEXT, picture);
-        final TLRPC.User user = MessagesController.getInstance(account).getUser(owner);
+        final TLGen_User user = MessagesController.getInstance(account).getUser(owner);
         menu.setSubItemShown(CONTACT, picture && user != null && !TextUtils.isEmpty(user.phone));
         menu.setSubItemShown(ForwardMenu.SPECIAL, forward);
     }

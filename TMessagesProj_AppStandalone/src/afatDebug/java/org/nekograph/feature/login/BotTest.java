@@ -14,7 +14,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.NativeByteBuffer;
 import org.telegram.tgnet.TLObject;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.LoginActivity;
@@ -65,23 +65,23 @@ public final class BotTest {
                     LaunchActivity.getLastFragment().finishFragment();
                     askWhatWasMissed();
                 })
-                .until(3000, () -> Proof.asked(PERSON, TLRPC.TL_updates_getDifference.class) != null && Proof.asked(BOT, TLRPC.TL_updates_getDifference.class) != null)
+                .until(3000, () -> Proof.asked(PERSON, TLMethod_updates_getDifference.class) != null && Proof.asked(BOT, TLMethod_updates_getDifference.class) != null)
                 .then(0, () -> {
                     Proof.that(isWaiting(PERSON) && isWaiting(BOT), "both accounts ask what they missed", isWaiting(PERSON) + " " + isWaiting(BOT));
-                    for (int a : new int[]{PERSON, BOT}) Proof.refuse(a, TLRPC.TL_updates_getDifference.class, 500, "MADE_UP");
+                    for (int a : new int[]{PERSON, BOT}) Proof.refuse(a, TLMethod_updates_getDifference.class, 500, "MADE_UP");
                 })
                 .then(900, () -> {
-                    Proof.that(!isWaiting(BOT) && Proof.asked(BOT, TLRPC.TL_updates_getState.class) != null, "refused: the bot goes on from now", isWaiting(BOT));
-                    Proof.that(!isWaiting(PERSON) && Proof.asked(PERSON, TLRPC.TL_updates_getState.class) == null, "refused: a person's account skips nothing", isWaiting(PERSON));
+                    Proof.that(!isWaiting(BOT) && Proof.asked(BOT, TLMethod_updates_getState.class) != null, "refused: the bot goes on from now", isWaiting(BOT));
+                    Proof.that(!isWaiting(PERSON) && Proof.asked(PERSON, TLMethod_updates_getState.class) == null, "refused: a person's account skips nothing", isWaiting(PERSON));
                     askWhatWasMissed();
                 })
-                .until(3000, () -> Proof.asked(PERSON, TLRPC.TL_updates_getDifference.class) != null && Proof.asked(BOT, TLRPC.TL_updates_getDifference.class) != null)
+                .until(3000, () -> Proof.asked(PERSON, TLMethod_updates_getDifference.class) != null && Proof.asked(BOT, TLMethod_updates_getDifference.class) != null)
                 .then(0, () -> {
-                    for (int a : new int[]{PERSON, BOT}) garble(a, TLRPC.TL_updates_getDifference.class);
+                    for (int a : new int[]{PERSON, BOT}) garble(a, TLMethod_updates_getDifference.class);
                 })
                 .then(900, () -> {
-                    Proof.that(!isWaiting(BOT) && Proof.asked(BOT, TLRPC.TL_updates_getState.class) != null, "an answer nobody can read: the bot goes on from now", isWaiting(BOT));
-                    Proof.that(Proof.asked(PERSON, TLRPC.TL_updates_getState.class) == null, "an answer nobody can read: a person's account is left as it was", "asked");
+                    Proof.that(!isWaiting(BOT) && Proof.asked(BOT, TLMethod_updates_getState.class) != null, "an answer nobody can read: the bot goes on from now", isWaiting(BOT));
+                    Proof.that(Proof.asked(PERSON, TLMethod_updates_getState.class) == null, "an answer nobody can read: a person's account is left as it was", "asked");
                     for (int a : new int[]{PERSON, BOT}) {
                         rest(a);
                         MediaDataController.getInstance(a).loadFeaturedStickers(false, false);
@@ -89,10 +89,10 @@ public final class BotTest {
                     }
                 })
                 .then(900, () -> {
-                    Proof.that(Proof.asked(BOT, TLRPC.TL_messages_getFeaturedStickers.class) == null && Proof.asked(PERSON, TLRPC.TL_messages_getFeaturedStickers.class) != null, "only a person asks for popular stickers", "wrong");
-                    Proof.that(Proof.asked(BOT, TLRPC.TL_messages_getDialogs.class) == null && Proof.asked(BOT, TLRPC.TL_messages_getPinnedDialogs.class) == null, "a bot does not ask for its chat list", "asked");
-                    Proof.that(Proof.asked(PERSON, TLRPC.TL_messages_getDialogs.class) != null && Proof.asked(PERSON, TLRPC.TL_messages_getPinnedDialogs.class) != null, "a person does", "not asked");
-                    Proof.that(Proof.asked(BOT, TLRPC.TL_updates_getState.class) != null, "too much was missed: the bot goes on from now", "not asked");
+                    Proof.that(Proof.asked(BOT, TLMethod_messages_getFeaturedStickers.class) == null && Proof.asked(PERSON, TLMethod_messages_getFeaturedStickers.class) != null, "only a person asks for popular stickers", "wrong");
+                    Proof.that(Proof.asked(BOT, TLMethod_messages_getDialogs.class) == null && Proof.asked(BOT, TLMethod_messages_getPinnedDialogs.class) == null, "a bot does not ask for its chat list", "asked");
+                    Proof.that(Proof.asked(PERSON, TLMethod_messages_getDialogs.class) != null && Proof.asked(PERSON, TLMethod_messages_getPinnedDialogs.class) != null, "a person does", "not asked");
+                    Proof.that(Proof.asked(BOT, TLMethod_updates_getState.class) != null, "too much was missed: the bot goes on from now", "not asked");
                 })
                 .run();
     }
@@ -106,11 +106,11 @@ public final class BotTest {
         final MessagesController mc = MessagesController.getInstance(account);
         mc.gettingDifference = mc.updatingState = false;
         ((boolean[]) SaveTest.field(MediaDataController.getInstance(account), "loadingFeaturedStickers"))[0] = false;
-        Proof.forget(account, TLRPC.TL_updates_getState.class);
-        Proof.forget(account, TLRPC.TL_updates_getDifference.class);
-        Proof.forget(account, TLRPC.TL_messages_getDialogs.class);
-        Proof.forget(account, TLRPC.TL_messages_getPinnedDialogs.class);
-        Proof.forget(account, TLRPC.TL_messages_getFeaturedStickers.class);
+        Proof.forget(account, TLMethod_updates_getState.class);
+        Proof.forget(account, TLMethod_updates_getDifference.class);
+        Proof.forget(account, TLMethod_messages_getDialogs.class);
+        Proof.forget(account, TLMethod_messages_getPinnedDialogs.class);
+        Proof.forget(account, TLMethod_messages_getFeaturedStickers.class);
     }
 
     private static void askWhatWasMissed() throws Exception {

@@ -21,7 +21,7 @@ import org.nekograph.feature.general.StatusDot;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.AvatarDrawable;
@@ -39,7 +39,7 @@ public final class ManageCell extends FrameLayout {
     /** Whose picture it is, 0 for none. */
     public long dialog;
     /** The person as they were, when the picture is one of that time. */
-    public TLRPC.User past;
+    public TLGen_User past;
     private int account;
     private CounterView counter;
     private boolean divider;
@@ -139,7 +139,7 @@ public final class ManageCell extends FrameLayout {
         ChatFace.show(avatar, account, dialog);
     }
 
-    public void setPast(TLRPC.User then) {
+    public void setPast(TLGen_User then) {
         past = then;
         avatar.setForUserOrChat(then, new AvatarDrawable(then));
     }

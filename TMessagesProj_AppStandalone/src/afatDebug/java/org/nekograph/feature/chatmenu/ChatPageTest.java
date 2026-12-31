@@ -28,6 +28,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_keyboard;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.ChatActionCell;
@@ -79,8 +80,8 @@ public final class ChatPageTest {
         mc.getChat(SUPER).creator = false;
         mc.putChat(MenuTest.group(OLD, false), false);
         Proof.put(chat, "mergeDialogId", -OLD);
-        Proof.forget(account, TLRPC.TL_messages_search.class);
-        Proof.forget(account, TLRPC.TL_channels_deleteMessages.class);
+        Proof.forget(account, TLMethod_messages_search.class);
+        Proof.forget(account, TLMethod_channels_deleteMessages.class);
         return new Proof("chatpage")
                 .then(0, () -> MenuTest.choose(chat, "delete_mine"))
                 .then(AWAY_MS, () -> Proof.press(AlertDialog.BUTTON_POSITIVE))
@@ -90,46 +91,46 @@ public final class ChatPageTest {
                     final TLRPC.TL_messageService joined = new TLRPC.TL_messageService();
                     joined.id = 2;
                     joined.out = true;
-                    joined.action = new TLRPC.TL_messageActionChatJoinedByLink();
-                    Proof.answer(account, TLRPC.TL_messages_search.class, found(own(message(account, 8, -SUPER, "Mine")), joined));
+                    joined.action = new TLGen_MessageAction_messageActionChatJoinedByLink();
+                    Proof.answer(account, TLMethod_messages_search.class, found(own(message(account, 8, -SUPER, "Mine")), joined));
                 })
-                .until(3000, () -> Proof.asked(account, TLRPC.TL_channels_deleteMessages.class) != null)
-                .then(0, () -> Check.same("the note that I joined is left out, with it the server refuses them all", "[8]", Proof.asked(account, TLRPC.TL_channels_deleteMessages.class).getValue().id))
+                .until(3000, () -> Proof.asked(account, TLMethod_channels_deleteMessages.class) != null)
+                .then(0, () -> Check.same("the note that I joined is left out, with it the server refuses them all", "[8]", Proof.asked(account, TLMethod_channels_deleteMessages.class).getValue().id))
                 .until(3000, () -> search(account) != null)
-                .then(0, () -> Proof.answer(account, TLRPC.TL_messages_search.class, found()))
+                .then(0, () -> Proof.answer(account, TLMethod_messages_search.class, found()))
                 .until(3000, () -> search(account) != null)
                 .then(0, () -> {
                     Check.same("then those from before the group was upgraded", OLD, search(account) == null ? "not asked for" : search(account).peer.chat_id);
-                    if (search(account) != null) Proof.refuse(account, TLRPC.TL_messages_search.class, 400, "CHAT_ID_INVALID");
+                    if (search(account) != null) Proof.refuse(account, TLMethod_messages_search.class, 400, "CHAT_ID_INVALID");
                 })
                 .then(AWAY_MS, () -> {
                     Proof.that(Proof.note().contains(formatString(R.string.NekoMineDone, 1)), "who was not in that one gets no error, the note counts what is gone", Proof.note());
-                    Proof.forget(account, TLRPC.TL_messages_getHistory.class);
+                    Proof.forget(account, TLMethod_messages_getHistory.class);
                     Jump.first(chat);
                 })
                 .until(3000, () -> history(account, 1) != null)
                 .then(0, () -> {
                     Check.same("the first message is looked for where the group began", OLD + " -1", history(account, 1) == null ? "not asked for" : history(account, 1).peer.chat_id + " " + history(account, 1).add_offset);
-                    if (history(account, 1) != null) Proof.answer(account, TLRPC.TL_messages_getHistory.class, found());
+                    if (history(account, 1) != null) Proof.answer(account, TLMethod_messages_getHistory.class, found());
                 })
                 .then(AWAY_MS, () -> {
-                    final TLRPC.TL_channelFull info = new TLRPC.TL_channelFull();
+                    final TLGen_ChatFull_channelFull info = new TLGen_ChatFull_channelFull();
                     info.id = SUPER;
                     info.migrated_from_chat_id = OLD;
                     mc.putChatFull(info);
-                    Proof.forget(account, TLRPC.TL_messages_getHistory.class);
+                    Proof.forget(account, TLMethod_messages_getHistory.class);
                     ChatExport.ask(chat, -SUPER);
                 })
                 .then(AWAY_MS, () -> Proof.press(AlertDialog.BUTTON_POSITIVE))
                 .until(3000, () -> history(account, 100) != null)
                 .then(0, () -> {
                     Check.same("saving the chat begins with what the group was before", OLD, history(account, 100).peer.chat_id);
-                    Proof.refuse(account, TLRPC.TL_messages_getHistory.class, 400, "CHAT_ID_INVALID");
+                    Proof.refuse(account, TLMethod_messages_getHistory.class, 400, "CHAT_ID_INVALID");
                 })
                 .until(3000, () -> history(account, 100) != null)
                 .then(0, () -> {
                     Check.same("who may not read that still gets the rest", SUPER, history(account, 100) == null ? "not asked for" : history(account, 100).peer.channel_id);
-                    if (history(account, 100) != null) Proof.refuse(account, TLRPC.TL_messages_getHistory.class, 400, "CHAT_ID_INVALID");
+                    if (history(account, 100) != null) Proof.refuse(account, TLMethod_messages_getHistory.class, 400, "CHAT_ID_INVALID");
                 })
                 .then(AWAY_MS, () -> {
                     Proof.that(Proof.note().contains(getString(R.string.NekoExportFailed)), "when that is refused too, it says so", Proof.note());
@@ -146,18 +147,18 @@ public final class ChatPageTest {
                     final StringBuilder saved = new StringBuilder();
                     new ChatHtml(account, saved, "").add(answer);
                     Proof.that(saved.indexOf("\"#o4\"") > 0, "in the saved page an answer to a message from before the upgrade leads there", saved);
-                    Proof.forget(account, TLRPC.TL_messages_search.class);
+                    Proof.forget(account, TLMethod_messages_search.class);
                     Proof.show(new PartOfChat(-SUPER, PERSON));
                 })
                 .until(3000, () -> search(account) != null)
                 .then(0, () -> {
                     Check.same("what a member wrote: first in the group as it is now", SUPER, search(account).peer.channel_id);
-                    Proof.answer(account, TLRPC.TL_messages_search.class, found());
+                    Proof.answer(account, TLMethod_messages_search.class, found());
                 })
                 .until(3000, () -> search(account) != null)
                 .then(0, () -> {
                     Check.same("then in what it was before", OLD, search(account) == null ? "not asked for" : search(account).peer.chat_id);
-                    if (search(account) != null) Proof.answer(account, TLRPC.TL_messages_search.class, found(message(account, 1, -OLD, SMALL)));
+                    if (search(account) != null) Proof.answer(account, TLMethod_messages_search.class, found(message(account, 1, -OLD, SMALL)));
                 })
                 .until(3000, () -> small() != null)
                 .then(0, () -> {
@@ -168,7 +169,7 @@ public final class ChatPageTest {
                 .then(AWAY_MS, () -> {
                     // the old part is not known yet: without its number it is never loaded
                     mc.getChatFull(SUPER).migrated_from_chat_id = 0;
-                    mc.getChat(OLD).migrated_to = new TLRPC.TL_inputChannel();
+                    mc.getChat(OLD).migrated_to = new TLGen_InputChannel_inputChannel();
                     mc.getChat(OLD).migrated_to.channel_id = SUPER;
                     MessageActions.goTo(chat, -OLD, 4);
                 })
@@ -199,19 +200,19 @@ public final class ChatPageTest {
         return Proof.find(LaunchActivity.getLastFragment().getFragmentView(), v -> v instanceof ChatMessageCell && ((ChatMessageCell) v).getMessageObject() != null && SMALL.contentEquals(((ChatMessageCell) v).getMessageObject().messageText));
     }
 
-    private static TLRPC.TL_messages_search search(int account) throws Exception {
-        final var asked = Proof.asked(account, TLRPC.TL_messages_search.class);
+    private static TLMethod_messages_search search(int account) throws Exception {
+        final var asked = Proof.asked(account, TLMethod_messages_search.class);
         return asked == null ? null : asked.getValue();
     }
 
     /** The newest one with this limit: the chat itself asks for other numbers. */
-    private static TLRPC.TL_messages_getHistory history(int account, int limit) throws Exception {
-        final var asked = Proof.asked(account, TLRPC.TL_messages_getHistory.class);
+    private static TLMethod_messages_getHistory history(int account, int limit) throws Exception {
+        final var asked = Proof.asked(account, TLMethod_messages_getHistory.class);
         return asked == null || asked.getValue().limit != limit ? null : asked.getValue();
     }
 
-    private static TLRPC.TL_messages_messages found(TLRPC.Message... messages) {
-        final TLRPC.TL_messages_messages found = new TLRPC.TL_messages_messages();
+    private static TLGen_messages_Messages_messages found(TLRPC.Message... messages) {
+        final TLGen_messages_Messages_messages found = new TLGen_messages_Messages_messages();
         Collections.addAll(found.messages, messages);
         return found;
     }
@@ -227,7 +228,7 @@ public final class ChatPageTest {
         m.date = DATE;
         m.dialog_id = dialog;
         m.peer_id = MessagesController.getInstance(account).getPeer(dialog);
-        m.from_id = new TLRPC.TL_peerUser();
+        m.from_id = new TLGen_Peer_peerUser();
         m.from_id.user_id = PERSON;
         m.flags |= 256;
         m.message = text;
@@ -289,8 +290,8 @@ public final class ChatPageTest {
                 .run();
     }
 
-    private static TLRPC.User person(long id, String name) {
-        final TLRPC.TL_user user = new TLRPC.TL_user();
+    private static TLGen_User person(long id, String name) {
+        final TLGen_User_user user = new TLGen_User_user();
         user.id = id;
         user.first_name = name;
         user.flags |= 2;
@@ -311,7 +312,7 @@ public final class ChatPageTest {
     /** What stands at the bottom of a chat, what comes after its end, and what loads by itself. */
     private static String bottom(int account) {
         final MessagesController mc = MessagesController.getInstance(account);
-        final TLRPC.Chat channel = mc.getChat(CHANNEL);
+        final TLGen_Chat channel = mc.getChat(CHANNEL);
         final String direct = "|" + getString(R.string.ChannelOpenDirect) + "|";
         return new Proof("chatpage")
                 .then(300, () -> {
@@ -346,12 +347,12 @@ public final class ChatPageTest {
                 })
                 .then(250, () -> {
                     // the made-up list does not mark its channels
-                    for (TLRPC.Dialog d : mc.getAllDialogs()) if (ChatObject.isChannelAndNotMegaGroup(mc.getChat(-d.id))) d.flags |= 1;
+                    for (TLGen_Dialog d : mc.getAllDialogs()) if (ChatObject.isChannelAndNotMegaGroup(mc.getChat(-d.id))) d.flags |= 1;
                     final MessagesController.DialogFilter shown = mc.selectedDialogFilter[0];
                     for (MessagesController.DialogFilter tab : new ArrayList<>(mc.getDialogFilters())) {
                         if (!(tab instanceof LocalTab) || ((LocalTab) tab).type != LocalTab.Type.CHANNEL) continue;
                         mc.selectDialogFilter(tab, 0);
-                        final TLRPC.Dialog next = ChatPullingDownDrawable.getNextUnreadDialog(-CHANNEL, 0, tab.id);
+                        final TLGen_Dialog next = ChatPullingDownDrawable.getNextUnreadDialog(-CHANNEL, 0, tab.id);
                         Proof.that(next != null && next.unread_count > 0, "a channel opened from our own tab: pulling at its end leads to the next unread one", next);
                     }
                     mc.selectDialogFilter(shown, 0);
@@ -402,7 +403,7 @@ public final class ChatPageTest {
         final TL_keyboard.TL_keyboardButton button = new TL_keyboard.TL_keyboardButton();
         button.text = "One";
         button.type = new TL_keyboard.TL_buttonTypeDefault();
-        final TL_keyboard.KeyboardButtonRow row = new TL_keyboard.KeyboardButtonRow();
+        final TLGen_KeyboardButtonRow row = new TLGen_KeyboardButtonRow();
         row.buttons.add(button);
         final TLRPC.TL_replyKeyboardMarkup keys = new TLRPC.TL_replyKeyboardMarkup();
         keys.rows.add(row);
@@ -449,7 +450,7 @@ public final class ChatPageTest {
     private static String dates(int account) {
         final int count = 40;
         TestReceiver.fill(account, MEMBER, count);
-        final TLRPC.TL_messages_messages days = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages days = new TLGen_messages_Messages_messages();
         for (int i = count; i > 0; i--) {
             final TLRPC.TL_message m = message(account, i, MEMBER, "Message " + i);
             m.date = DATE - (count - i) * 30_000;

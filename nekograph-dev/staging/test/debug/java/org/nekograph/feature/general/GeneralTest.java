@@ -6,7 +6,6 @@ import android.app.Activity;
 import android.content.ContentResolver;
 import android.database.Cursor;
 import android.graphics.Bitmap;
-import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -34,14 +33,13 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.LocaleController;
-import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
 import org.telegram.tgnet.tl.TL_stories;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.CalendarActivity;
@@ -58,7 +56,6 @@ import org.telegram.ui.ThemePreviewActivity;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
-import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
@@ -75,7 +72,7 @@ public final class GeneralTest {
 
     private static float left, right;
     private static int jump;
-    private static TL_account.TL_birthday saved;
+    private static TLGen_Birthday saved;
 
     private GeneralTest() {
     }
@@ -94,7 +91,7 @@ public final class GeneralTest {
         proof.then(0, () -> PersianCalendar.on.set(true))
                 .then(1200, () -> {
                     Check.same("the first day of the Persian year 1404", "01.01.1404 Farvardin 1404", dates(spring));
-                    final TL_account.TL_birthday shown = PersianCalendar.shown(birthday(21, 3, 1990));
+                    final TLGen_Birthday shown = PersianCalendar.shown(birthday(21, 3, 1990));
                     Check.same("a birthday goes over to it and back, also without a year", "1.1.1369 21.3.1990 1.9.0",
                             text(shown) + " " + text(PersianCalendar.chosen(shown, null)) + " " + text(PersianCalendar.chosen(PersianCalendar.shown(birthday(1, 9, 0)), null)));
                     PersianCalendar.on.set(false);
@@ -104,10 +101,10 @@ public final class GeneralTest {
                     final StringBuilder rates = new StringBuilder();
                     for (int i = 0; i < 3; i++) {
                         Voice.quality.set(i);
-                        rates.append(Hook.voiceRate()).append(' ').append(Hook.newRecorder(true)).append(' ').append(Hook.newRecorder(false)).append(' ');
+                        rates.append(Voice.recorded()).append(' ').append(high() > 6000 ? "high" : "low").append(' ');
                     }
                     Voice.quality.reset(account);
-                    Check.same("each quality of a voice message has its rate, the new recorder only the best one", "48000 true false 16000 false false 8000 false false ", rates);
+                    Check.same("each quality of a voice message has its rate: a tone of 6 kHz stays unless the rate is 8000", "48000 high 16000 high 8000 low ", rates);
                     General.boostUpload.set(false);
                     final String off = Hook.fastUpload(false) + " " + Hook.fastUpload(true);
                     General.boostUpload.set(true);
@@ -123,7 +120,6 @@ public final class GeneralTest {
                     Check.same("by date snow falls on the first day of the year, fireworks on that of the Persian one", "2 3 0",
                             Holiday.of(new GregorianCalendar(2027, Calendar.JANUARY, 1, 12, 0).getTimeInMillis()) + " " + Holiday.of(spring) + " " + Holiday.of(spring + 86_400_000));
                 })
-                .then(0, () -> Check.same("the recorder makes a voice message of the right length at each rate", "1 1200, 1 1200, 1 1200", recorded(48_000) + ", " + recorded(16_000) + ", " + recorded(8_000)))
                 .then(0, () -> {
                     final String rest = rest(48_000) + " " + rest(16_000) + " " + rest(8_000);
                     SettingsRegistry.find("voice").setting.reset(account);
@@ -135,25 +131,19 @@ public final class GeneralTest {
         return (short) (8000 * Math.sin(2 * Math.PI * 400 * at / rate));
     }
 
-    /** What Telegram's old recorder makes of 1.2 seconds of a tone, without a microphone: whether it is a voice message, and its length to a fifth of a second. */
-    private static String recorded(int rate) throws Exception {
-        final MediaController recorder = MediaController.getInstance();
-        final Method start = MediaController.class.getDeclaredMethod("startRecord", String.class, int.class), write = MediaController.class.getDeclaredMethod("writeFrame", ByteBuffer.class, int.class), stop = MediaController.class.getDeclaredMethod("stopRecord");
-        for (Method one : new Method[]{start, write, stop}) one.setAccessible(true);
-        final ByteBuffer frame = ByteBuffer.allocateDirect(1920).order(ByteOrder.nativeOrder());
-        for (int i = 0; i < 960; i++) frame.putShort(tone(i, rate));
-        final File file = new File(ApplicationLoader.applicationContext.getCacheDir(), "rate.ogg");
-        boolean taken = (int) start.invoke(recorder, file.getPath(), rate) != 0;
-        for (int i = 0; i < rate / 800; i++) taken &= (int) write.invoke(recorder, frame, 1920) != 0;
-        stop.invoke(recorder);
-        if (!taken) return "refused";
-        final MediaMetadataRetriever reader = new MediaMetadataRetriever();
-        reader.setDataSource(file.getPath());
-        final int length = Integer.parseInt(reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
-        reader.release();
-        final int kind = MediaController.isOpusFile(file.getPath());
-        file.delete();
-        return kind + " " + Math.round(length / 200f) * 200;
+    /** How loud a tone of 6 kHz still is in a voice message, as Telegram's recorder hands it over: 48 kHz. */
+    private static int high() {
+        final Setting voice = SettingsRegistry.find("voice").setting;
+        final int kind = voice.get(), rate = 48_000;
+        voice.set(0);
+        final ByteBuffer sound = ByteBuffer.allocateDirect(rate / 5 * 2).order(ByteOrder.nativeOrder());
+        for (int i = 0; i < rate / 5; i++) sound.putShort((short) (10_000 * Math.sin(2 * Math.PI * 6000 * i / rate)));
+        sound.rewind();
+        Voice.MESSAGE.change(sound, rate / 5 * 2, rate);
+        int loudest = 0;
+        for (int i = rate / 10; i < rate / 5; i++) loudest = Math.max(loudest, Math.abs(sound.getShort(i * 2)));
+        voice.set(kind);
+        return loudest;
     }
 
     /** The loudest that a voice without an echo still says a tenth of a second after the word. */
@@ -171,8 +161,8 @@ public final class GeneralTest {
         return loudest;
     }
 
-    private static TL_account.TL_birthday birthday(int day, int month, int year) {
-        final TL_account.TL_birthday birthday = new TL_account.TL_birthday();
+    private static TLGen_Birthday birthday(int day, int month, int year) {
+        final TLGen_Birthday birthday = new TLGen_Birthday();
         birthday.day = day;
         birthday.month = month;
         birthday.year = year;
@@ -180,7 +170,7 @@ public final class GeneralTest {
         return birthday;
     }
 
-    private static String text(TL_account.TL_birthday birthday) {
+    private static String text(TLGen_Birthday birthday) {
         return birthday == null ? "none" : birthday.day + "." + birthday.month + "." + birthday.year;
     }
 

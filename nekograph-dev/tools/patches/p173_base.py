@@ -38,21 +38,20 @@ p.after(ALERTS, '        monthPicker.setOnScrollListener(onScrollListener);\n', 
 for year, persian, times in (('2024', '1403', 1), ('yearPicker.getValue()', 'yearPicker.getValue()', 2)):
     LENGTH = 'YearMonth.of(' + year + ', 1 + monthPicker.getValue()).lengthOfMonth()'
     p.sub(ALERTS, 'dayPicker.setMaxValue(' + LENGTH + ');', 'dayPicker.setMaxValue(org.nekograph.Hook.monthLength(' + persian + ', monthPicker.getValue(), ' + LENGTH + ')); // NEKO:RB4', times)
-p.sub(ALERTS, '        TL_account.TL_birthday currentBirthday,\n', '        TL_account.TL_birthday savedBirthday, // NEKO:RB1\n')
-p.before(ALERTS, '        if (currentBirthday != null) {\n', '        final TL_account.TL_birthday currentBirthday = org.nekograph.Hook.birthdayShown(savedBirthday); // NEKO:RB1\n')
+p.sub(ALERTS, '        TLGen_Birthday currentBirthday,\n', '        TLGen_Birthday savedBirthday, // NEKO:RB1\n')
+p.before(ALERTS, '        if (currentBirthday != null) {\n', '        final TLGen_Birthday currentBirthday = org.nekograph.Hook.birthdayShown(savedBirthday); // NEKO:RB1\n')
 p.sub(ALERTS, 'whenSelectedBirthday.run(b);', 'whenSelectedBirthday.run(org.nekograph.Hook.birthdayChosen(b, savedBirthday)); // NEKO:RB1')
 # and the card in a chat that suggests one
 SUGGESTED = UI + 'Components/SuggestBirthdayActionLayout.java'
-p.after(SUGGESTED, '        birthday = action.birthday;\n', '        final TL_account.TL_birthday shown = org.nekograph.Hook.birthdayShown(birthday); // NEKO:RB1\n')
+p.after(SUGGESTED, '        birthday = action.birthday;\n', '        final TLGen_Birthday shown = org.nekograph.Hook.birthdayShown(birthday); // NEKO:RB1\n')
 for part, then in ('day', ', 11'), ('month - 1', ')'), ('year', ', 11'):
     p.sub(SUGGESTED, 'action.birthday.' + part + then, 'shown.' + part + ' /* NEKO:RB1 */' + then)
 p.sub(SUGGESTED, 'return getString(months[month]);', 'return org.nekograph.Hook.month(month, getString(months[month])); // NEKO:RB2')
 # faster upload: the connections of Premium
 p.sub(MESSENGER + 'FileUploadOperation.java', 'uploadConnectionsCount = AccountInstance.getInstance(currentAccount).getUserConfig().isPremium() ?', 'uploadConnectionsCount = org.nekograph.Hook.fastUpload(AccountInstance.getInstance(currentAccount).getUserConfig().isPremium()) /* NEKO:RB5 */ ?')
-# the quality of voice messages: the old recorder takes any rate, the new one only the best
-MEDIA = MESSENGER + 'MediaController.java'
-p.sub(MEDIA, '        if (shouldUseAudioRecorderV2(currentAccount)) {\n            startRecordingV2(', '        if (org.nekograph.Hook.newRecorder(shouldUseAudioRecorderV2(currentAccount))) { // NEKO:RB6\n            startRecordingV2(')
-p.sub(MEDIA, '            AutoDeleteMediaTask.lockFile(recordingAudioFile);\n            try {\n                if (startRecord(', '            AutoDeleteMediaTask.lockFile(recordingAudioFile);\n            sampleRate = org.nekograph.Hook.voiceRate(); // NEKO:RB6\n            try {\n                if (startRecord(')
+# the quality of voice messages needs no hook since Telegram 13.5.0: its only recorder has one rate, VoiceBand works in NEKO:VC4
+# after the questions for rights Telegram 13.5.0 asks Google for the phone number: that part is cut out here (p01), what is left of it has this name
+p.sub(UI + 'LoginActivity.java', '            ((PhoneView) views[currentViewNum]).requestFpnv();\n', '            ((PhoneView) views[currentViewNum]).requestAutoPasskey(); // NEKO:RB21\n')
 # streaming of MKV files and of all videos: for everybody, as in Telegraph
 DATA = UI + 'DataSettingsActivity.java'
 p.sub(DATA, '        if (BuildVars.DEBUG_VERSION) {\n            enableMkvRow = rowCount++;', '        if (org.nekograph.Hook.STREAM_ROWS) { // NEKO:RB7\n            enableMkvRow = rowCount++;')
@@ -61,7 +60,7 @@ for beta, name in (('Show MKV as Video', 'NekoStreamMkv'), ('Stream All Videos',
 # stories that save themselves
 p.after(UI + 'Stories/PeerStoriesView.java', '        public void checkSendView() {\n', '            if (isActive && storyItem != null && allowScreenshots()) org.nekograph.Hook.storySeen(currentAccount, dialogId, storyItem); // NEKO:RB8\n')
 # the login: where the code comes
-p.after(UI + 'LoginActivity.java', '            if (currentType == AUTH_TYPE_FLASH_CALL) {\n                codeFieldContainer.setVisibility(GONE);\n            }\n', '            if (activityMode == MODE_LOGIN && currentType != AUTH_TYPE_FRAGMENT_SMS) org.nekograph.Hook.loginCodeView(this); // NEKO:RB9\n')
+p.after(UI + 'LoginActivity.java', '            if (currentType == AUTH_TYPE_FLASH_CALL || isSimBindAutoOnly()) {\n                codeFieldContainer.setVisibility(GONE);\n            }\n', '            if (activityMode == MODE_LOGIN && currentType != AUTH_TYPE_FRAGMENT_SMS) org.nekograph.Hook.loginCodeView(this); // NEKO:RB9\n')
 # the page transition of Telegram X: the lower page goes along, no round corners, a lighter shade, no shrinking page
 LAYOUT = UI + 'ActionBar/ActionBarLayout.java'
 p.after(LAYOUT, '                progress = value / containerView.getMeasuredWidth();\n            }\n', '            org.nekograph.Hook.pageUnder(containerViewBack, progress); // NEKO:RB10\n')
@@ -96,7 +95,7 @@ p.after(THEME, '            changeUserColor = rowCount++;\n', '            looks
 p.before(THEME, '            } else if (position == changeUserColor) {\n                presentFragment(', '            } else if (' + LOOKS + 'has(looksRow, position)) { // NEKO:RB19\n                ' + LOOKS + 'open(this, view, position - looksRow);\n')
 p.sub(THEME, '                    if (position == backgroundRow || position == listBackgroundRow) { // NEKO:RB15\n', '                    if (' + LOOKS + 'has(looksRow, position)) { // NEKO:RB19\n                        ' + LOOKS + 'bind(cell, position - looksRow);\n                    } else if (position == backgroundRow || position == listBackgroundRow) { // NEKO:RB15\n')
 p.sub(THEME, '|| position == listBackgroundRow /* NEKO:RB15 */ || position == editThemeRow', '|| position == listBackgroundRow /* NEKO:RB15 */ || ' + LOOKS + 'has(looksRow, position) /* NEKO:RB19 */ || position == editThemeRow')
-p.after(UI + 'PeerColorActivity.java', '        public void set(TLRPC.User user) {\n', '            needDivider = true; // NEKO:RB19\n')
+p.after(UI + 'PeerColorActivity.java', '        public void set(TLGen_User user) {\n', '            needDivider = true; // NEKO:RB19\n')
 p.before(UI + 'Cells/ThemePreviewMessagesCell.java', '        // inside a section the preview has no shadow edge\n', '        org.nekograph.Hook.chatEffect(this, this, canvas); // NEKO:RB19\n')
 # its menu: a theme from a file
 FILE = 'org.nekograph.feature.general.ThemeFile.'

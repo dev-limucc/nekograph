@@ -16,7 +16,7 @@ import org.telegram.messenger.MessagesController.DialogFilter;
 import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AlertsCreator;
@@ -52,13 +52,13 @@ public final class TabMenu {
     private TabMenu() {
     }
 
-    public static ItemOptions show(DialogsActivity f, View tab, DialogFilter filter, Runnable reorder, Utilities.Callback<DialogFilter> delete, Utilities.Callback<ArrayList<TLRPC.Dialog>> read) {
+    public static ItemOptions show(DialogsActivity f, View tab, DialogFilter filter, Runnable reorder, Utilities.Callback<DialogFilter> delete, Utilities.Callback<ArrayList<TLGen_Dialog>> read) {
         final int account = f.getCurrentAccount();
         final MessagesController mc = f.getMessagesController();
         final boolean main = filter.isDefault(), folder = !main && !(filter instanceof LocalTab), archive = f.isArchive();
-        final ArrayList<TLRPC.Dialog> dialogs = Tabs.chats(account, filter, archive);
+        final ArrayList<TLGen_Dialog> dialogs = Tabs.chats(account, filter, archive);
         boolean unread = false;
-        for (TLRPC.Dialog d : dialogs) unread |= mc.isDialogUnreadForList(d);
+        for (TLGen_Dialog d : dialogs) unread |= mc.isDialogUnreadForList(d);
         final ItemOptions menu = ItemOptions.makeOptions(f, tab).setScrimViewBackground(new Pill(f.getThemedColor(Theme.key_actionBarDefaultSubmenuBackground)));
         for (ItemSet.Item item : SET.resolve().get(0)) {
             final String label = getString(item.title);
@@ -131,14 +131,14 @@ public final class TabMenu {
         BulletinFactory.of(f).createSimpleBulletin(R.raw.chats_infotip, getString(R.string.NekoTabMainHidden), getString(R.string.Settings), () -> NekoSettingsActivity.open(f, Tabs.noMain)).show();
     }
 
-    private static ArrayList<Long> ids(ArrayList<TLRPC.Dialog> dialogs) {
+    private static ArrayList<Long> ids(ArrayList<TLGen_Dialog> dialogs) {
         final ArrayList<Long> ids = new ArrayList<>();
-        for (TLRPC.Dialog d : dialogs) ids.add(d.id);
+        for (TLGen_Dialog d : dialogs) ids.add(d.id);
         return ids;
     }
 
-    private static void unmute(DialogsActivity f, ArrayList<TLRPC.Dialog> dialogs) {
-        for (TLRPC.Dialog d : dialogs) {
+    private static void unmute(DialogsActivity f, ArrayList<TLGen_Dialog> dialogs) {
+        for (TLGen_Dialog d : dialogs) {
             NotificationsController.getInstance(f.getCurrentAccount()).setDialogNotificationsSettings(d.id, 0, NotificationsController.SETTING_MUTE_UNMUTE);
         }
         BulletinFactory.createMuteBulletin(f, false, dialogs.size(), null).show();
@@ -150,7 +150,7 @@ public final class TabMenu {
 
     private static boolean hasNothingToShare(DialogsActivity f, DialogFilter filter) {
         for (long id : filter.alwaysShow) {
-            final TLRPC.Chat chat = id < 0 ? f.getMessagesController().getChat(-id) : null;
+            final TLGen_Chat chat = id < 0 ? f.getMessagesController().getChat(-id) : null;
             if (chat != null && FilterCreateActivity.canAddToFolder(chat) && !Locks.isHidden(f.getCurrentAccount(), id)) return false;
         }
         return true;

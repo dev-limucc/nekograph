@@ -21,7 +21,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.FilterTabsView;
 import org.telegram.ui.Components.ItemOptions;
@@ -120,7 +120,7 @@ public final class TabsRestTest {
                     Check.same("what was set for a deleted folder does not wait for the next one with its number", "secret,f2 user all |",
                             Tabs.hidden.getText(account) + " " + Tabs.unreadFirst.getText(account) + " " + Tabs.order.getText(account) + " " + ForwardSheet.lastTab.getText(account) + "|");
                     Tabs.hidden.setText(account, "secret,f7,f2");
-                    final TLRPC.TL_dialogFilter work = new TLRPC.TL_dialogFilter();
+                    final TLGen_DialogFilter_dialogFilter work = new TLGen_DialogFilter_dialogFilter();
                     work.id = 2;
                     FolderIcons.loaded(account, Collections.singletonList(work));
                 })

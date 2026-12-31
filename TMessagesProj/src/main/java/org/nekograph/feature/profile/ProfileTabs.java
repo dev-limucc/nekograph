@@ -9,7 +9,7 @@ import org.nekograph.feature.files.FilesPage;
 import org.nekograph.items.ItemSet;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ChatUsersActivity;
 import org.telegram.ui.Components.ScrollSlidingTextTabStrip;
@@ -122,7 +122,7 @@ public final class ProfileTabs {
     }
 
     /** A held tab opens what it shows on a page of its own: the file manager with this chat, or all members. */
-    public static boolean open(BaseFragment page, long dialog, int tab, TLRPC.ChatFull chat) {
+    public static boolean open(BaseFragment page, long dialog, int tab, TLGen_ChatFull chat) {
         if (page == null) return false;
         if (tab != SharedMediaLayout.TAB_GROUPUSERS) return FilesPage.open(page, dialog, tab);
         final Bundle args = new Bundle();

@@ -2,19 +2,19 @@ package org.nekograph.feature.lock;
 
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.UserConfig;
-import org.telegram.tgnet.tl.TL_stories;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Stories.StoriesViewPager;
 
 import java.util.ArrayList;
 
 /** The stories of one row of circles. Telegram works on all of them and shows only {@link #shown}. UI thread. */
-public final class StoryList extends ArrayList<TL_stories.PeerStories> {
+public final class StoryList extends ArrayList<TLGen_PeerStories> {
 
-    private ArrayList<TL_stories.PeerStories> shown;
+    private ArrayList<TLGen_PeerStories> shown;
     private int changes, marks;
 
     /** Without those of hidden chats, unless their section is open. It is asked while frames are drawn, so it is made anew only after a change. */
-    public ArrayList<TL_stories.PeerStories> shown(int account) {
+    public ArrayList<TLGen_PeerStories> shown(int account) {
         if (LockLists.isComplete(account)) return this;
         if (shown == null || changes != modCount || marks != Vault.HIDDEN.changes) {
             changes = modCount;
@@ -32,7 +32,7 @@ public final class StoryList extends ArrayList<TL_stories.PeerStories> {
 
     /** Before Android 8 sorting a list of an own class sets the elements one by one, which modCount does not count. */
     @Override
-    public TL_stories.PeerStories set(int index, TL_stories.PeerStories one) {
+    public TLGen_PeerStories set(int index, TLGen_PeerStories one) {
         shown = null;
         return super.set(index, one);
     }

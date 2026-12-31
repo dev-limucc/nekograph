@@ -1,6 +1,6 @@
 """Puts the official files back to the commit BASE of app/, the last one without the patches from p153 on, and applies the patches to them again, in the order of their numbers. python tools/again.py <first number> ; a copy of what was there before goes to logs/again.diff"""
 import pathlib, re, subprocess, sys
-first = int(sys.argv[1]); app = pathlib.Path('app'); BASE = '8964bdbf'; ELSEWHERE = {163}
+first = int(sys.argv[1]); app = pathlib.Path('app'); BASE = '1afcb5ef'; ELSEWHERE = {163}
 OFFICIAL = ['TMessagesProj/src/main/java/org/telegram', 'TMessagesProj/src/main/java/androidx', 'TMessagesProj/src/main/res', 'TMessagesProj/src/main/AndroidManifest.xml', 'TMessagesProj/config', 'TMessagesProj/build.gradle', 'TMessagesProj/proguard-rules.pro', 'TMessagesProj/jni']
 def git(*a): return subprocess.run(['git', '-C', 'app', *a], capture_output=True, text=True, encoding='utf-8', errors='replace', check=True).stdout
 there = [x for x in OFFICIAL if (app / x).exists()]

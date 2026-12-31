@@ -27,6 +27,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.ChatActivityEnterView;
@@ -81,7 +82,7 @@ public final class ChatBars implements NotificationCenter.NotificationCenterDele
 
     /** Null when this chat has no bars. */
     public static ChatBars attach(ChatActivity page, FrameLayout content, Theme.ResourcesProvider colors, BlurredBackgroundDrawableViewFactory glass, BlurredBackgroundColorProvider round, Runnable panelChanged) {
-        final TLRPC.Chat chat = page.getCurrentChat();
+        final TLGen_Chat chat = page.getCurrentChat();
         final boolean group = members.on() && chat != null && !ChatObject.isChannelAndNotMegaGroup(chat) && page.getDialogId() != 0 && page.getChatMode() == 0;
         if (page.isInsideContainer || page.isInPreviewMode() || page instanceof MultiChatPage && ((MultiChatPage) page).isPlain() || !recent.on() && !group && leftIcon(page) == 0) return null;
         return new ChatBars(page, content, colors, glass, round, panelChanged, group);
@@ -252,16 +253,16 @@ public final class ChatBars implements NotificationCenter.NotificationCenterDele
             pins = pinned(account);
             if (recentFilter == DEFAULT) ids.addAll(pins);
             int left = count.get();
-            for (TLRPC.Dialog d : mc.getAllDialogs()) {
+            for (TLGen_Dialog d : mc.getAllDialogs()) {
                 if (left == 0) break;
-                if (d instanceof TLRPC.TL_dialogFolder || d.id == self || !fits(d) || !ids.add(d.id)) continue;
+                if (d instanceof TLGen_Dialog_dialogFolder || d.id == self || !fits(d) || !ids.add(d.id)) continue;
                 left--;
             }
             ids.removeIf(id -> Locks.sealed(account, id));
             return new ArrayList<>(ids);
         }
 
-        private boolean fits(TLRPC.Dialog d) {
+        private boolean fits(TLGen_Dialog d) {
             if (recentFilter == ADMIN) return ChatKind.isAdmin(account, d.id);
             final int kind = ChatKind.of(account, d.id);
             if (recentFilter != DEFAULT) return (kindOf[recentFilter] & kind) != 0;
@@ -306,7 +307,7 @@ public final class ChatBars implements NotificationCenter.NotificationCenterDele
             }
             all.addAll(known);
             for (long id : all) {
-                final TLRPC.User user = mc.getUser(id);
+                final TLGen_User user = mc.getUser(id);
                 if (user == null || UserObject.isUserSelf(user) || UserObject.isDeleted(user) || !fits(user)) continue;
                 ids.add(id);
                 if (ids.size() == memberCount.get()) break;
@@ -314,7 +315,7 @@ public final class ChatBars implements NotificationCenter.NotificationCenterDele
             return new ArrayList<>(ids);
         }
 
-        private boolean fits(TLRPC.User user) {
+        private boolean fits(TLGen_User user) {
             switch (memberFilter) {
                 case 1:
                     return user.bot;
@@ -334,7 +335,7 @@ public final class ChatBars implements NotificationCenter.NotificationCenterDele
         private List<Long> known() {
             if (loadedMembers != null) return loadedMembers;
             final List<Long> ids = new ArrayList<>();
-            final TLRPC.ChatFull info = page.getCurrentChatInfo();
+            final TLGen_ChatFull info = page.getCurrentChatInfo();
             if (info != null && info.participants != null) {
                 for (TLRPC.ChatParticipant p : info.participants.participants) ids.add(p.user_id);
             }
@@ -358,7 +359,7 @@ public final class ChatBars implements NotificationCenter.NotificationCenterDele
         @Override
         public void onHold(long id) {
             final ChatActivityEnterView input = page.getChatActivityEnterView();
-            final TLRPC.User user = mc.getUser(id);
+            final TLGen_User user = mc.getUser(id);
             if (input == null || input.getVisibility() != View.VISIBLE || input.getEditField() == null || user == null) return;
             final String username = UserObject.getPublicUsername(user);
             final SpannableString mention = new SpannableString((username != null ? "@" + username : UserObject.getFirstName(user, false)) + " ");

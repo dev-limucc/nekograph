@@ -13,10 +13,12 @@ x.sub(MC, '''            Integer mid = mids.get(a);
 ''', f'''            Integer mid = mids.get(a);
             if (arrayList != null && arrayList.contains(mid) || {KEPT}isGone(currentAccount, dialogId, mid, mode)) {{ // NEKO:RI1
 ''')
-x.after(MC, '''        arrayList.addAll(result);
+x.after(MC, '''            req.id = getInputMessages(result);
+            request = req;
+        }
         getConnectionsManager().sendRequest(request, (response, error) -> {
             if (error == null) {
-                TLRPC.messages_Messages messagesRes = (TLRPC.messages_Messages) response;
+                TLGen_messages_Messages messagesRes = (TLGen_messages_Messages) response;
 ''', f'''                {KEPT}onReload(currentAccount, messagesRes.messages, dialogId, mode); // NEKO:RI2
 ''')
 

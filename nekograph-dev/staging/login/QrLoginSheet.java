@@ -18,7 +18,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.R;
 import org.telegram.messenger.TelegramQRCodeWriter;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
@@ -33,7 +33,7 @@ import java.util.HashMap;
 public class QrLoginSheet extends BottomSheet implements QrLoginSession.Listener {
 
     public interface Callback {
-        void onAuthorized(TLRPC.TL_auth_authorization authorization);
+        void onAuthorized(TLGen_auth_Authorization_authorization authorization);
         void onPasswordNeeded();
     }
 
@@ -127,7 +127,7 @@ public class QrLoginSheet extends BottomSheet implements QrLoginSession.Listener
     }
 
     @Override
-    public void onAuthorized(TLRPC.TL_auth_authorization authorization) {
+    public void onAuthorized(TLGen_auth_Authorization_authorization authorization) {
         dismiss();
         callback.onAuthorized(authorization);
     }

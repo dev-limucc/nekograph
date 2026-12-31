@@ -15,7 +15,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -114,7 +114,7 @@ public final class Categories {
         final MessagesController mc = MessagesController.getInstance(account);
         int n = 0;
         for (long chat : chats(account, id)) {
-            final TLRPC.Dialog d = mc.dialogs_dict.get(chat);
+            final TLGen_Dialog d = mc.dialogs_dict.get(chat);
             if (d != null && mc.isDialogMuted(chat, 0) == muted) n += d.unread_count;
         }
         return n;
@@ -216,25 +216,25 @@ public final class Categories {
 
     private static final ArrayList<?>[] sources = new ArrayList<?>[6];
     @SuppressWarnings("unchecked")
-    private static final ArrayList<TLRPC.Dialog>[] results = new ArrayList[6];
+    private static final ArrayList<TLGen_Dialog>[] results = new ArrayList[6];
     private static int next;
 
     /**
      * The chats of the list that belong to the active category. The chat list asks many times for each frame and compares what it gets,
      * so the same list object comes back as long as its content is the same.
      */
-    public static ArrayList<TLRPC.Dialog> filter(int account, ArrayList<TLRPC.Dialog> source) {
+    public static ArrayList<TLGen_Dialog> filter(int account, ArrayList<TLGen_Dialog> source) {
         int slot = -1;
         for (int i = 0; i < sources.length; i++) if (sources[i] == source) slot = i;
-        final ArrayList<TLRPC.Dialog> old = slot < 0 ? null : results[slot];
+        final ArrayList<TLGen_Dialog> old = slot < 0 ? null : results[slot];
         final int id = active(account);
         final Set<Long> only = id >= 0 ? chats(account, id) : null;
-        ArrayList<TLRPC.Dialog> fresh = null;
+        ArrayList<TLGen_Dialog> fresh = null;
         int n = 0;
         for (int i = 0, size = source.size(); i < size; i++) {
-            final TLRPC.Dialog d = source.get(i);
+            final TLGen_Dialog d = source.get(i);
             // the row of the archive stays: the list counts on its place
-            final boolean chat = d instanceof TLRPC.TL_dialog || d instanceof TLRPC.TL_dialogCommunity;
+            final boolean chat = d instanceof TLGen_Dialog_dialog || d instanceof TLGen_Dialog_dialogCommunity;
             if (chat && !(only != null ? only.contains(d.id) : !isCategorized(account, d.id))) continue;
             if (fresh == null && (old == null || n >= old.size() || old.get(n) != d)) {
                 fresh = new ArrayList<>();

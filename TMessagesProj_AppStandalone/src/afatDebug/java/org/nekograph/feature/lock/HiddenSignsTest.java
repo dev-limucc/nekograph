@@ -41,6 +41,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.support.LongSparseIntArray;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BottomSheetTabs;
 import org.telegram.ui.Components.AudioPlayerAlert;
 import org.telegram.ui.DialogsActivity;
@@ -116,8 +117,8 @@ final class HiddenSignsTest {
 
     /** The chats that the server is told to be read. */
     private static TreeSet<Long> read(int account) throws Exception {
-        final Class<TLRPC.TL_messages_readHistory> people = TLRPC.TL_messages_readHistory.class;
-        final Class<TLRPC.TL_channels_readHistory> channels = TLRPC.TL_channels_readHistory.class;
+        final Class<TLMethod_messages_readHistory> people = TLMethod_messages_readHistory.class;
+        final Class<TLMethod_channels_readHistory> channels = TLMethod_channels_readHistory.class;
         asked(people);
         asked(channels);
         in(UI, () -> MessagesStorage.getInstance(account).readAllDialogs(0));
@@ -134,7 +135,7 @@ final class HiddenSignsTest {
     private static void community(int account) throws Exception {
         final MessagesController mc = MessagesController.getInstance(account);
         final DialogsActivity page = (DialogsActivity) LaunchActivity.getLastFragment();
-        final TLRPC.TL_community town = new TLRPC.TL_community();
+        final TLGen_Chat_community town = new TLGen_Chat_community();
         town.id = TOWN;
         town.title = "Town";
         town.photo = new TLRPC.TL_chatPhotoEmpty();
@@ -149,7 +150,7 @@ final class HiddenSignsTest {
         final Callable<String> row = () -> {
             mc.sortDialogs(null);
             final List<Long> chats = new ArrayList<>();
-            for (TLRPC.Dialog one : mc.getDialogsByCommunity(TOWN)) chats.add(one.id);
+            for (TLGen_Dialog one : mc.getDialogsByCommunity(TOWN)) chats.add(one.id);
             return mc.dialogs_dict.get(-TOWN).unread_count + " of " + chats;
         };
         both(account, "The row of a community counts and names none of them", "3 of " + ids(FRIEND), "3 of " + ids(FRIEND, PERSON), row);

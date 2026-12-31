@@ -128,7 +128,7 @@ sub(D, '!messagesController.dialogs_dict.containsKey(user.id) && meetRequestPeer
 sub(D, '!messagesController.dialogs_dict.containsKey(-chat.id) && meetRequestPeerRequirements(bot, chat)) {', '!messagesController.dialogs_dict.containsKey(-chat.id) && meetRequestPeerRequirements(bot, chat) && !Locks.sealed(currentAccount, -chat.id)) { // NEKO:HE9')
 for page in 'bots/BotBiometrySettings', 'PrivacySettingsActivity':
     sub(U + page + '.java', 'biometryBots.addAll(bots);', 'biometryBots.addAll(LockLists.shown(currentAccount, bots, bot -> bot.user.id)); // NEKO:HE11')
-sub(S, 'TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(session.bot_id);', 'TLRPC.User user = Locks.sealed(currentAccount, session.bot_id) ? null : MessagesController.getInstance(currentAccount).getUser(session.bot_id); // NEKO:HE11')
+sub(S, 'TLGen_User user = MessagesController.getInstance(currentAccount).getUser(session.bot_id);', 'TLGen_User user = Locks.sealed(currentAccount, session.bot_id) ? null : MessagesController.getInstance(currentAccount).getUser(session.bot_id); // NEKO:HE11')
 sub(S, '''            } else {
                 name = "";
             }
@@ -138,8 +138,8 @@ sub(S, '''            } else {
                 imageView.setImageDrawable(avatarDrawable); // NEKO:HE11
             }
 ''')
-sub(W, 'TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(authorization.bot_id);', 'TLRPC.User user = Locks.sealed(currentAccount, authorization.bot_id) ? null : MessagesController.getInstance(currentAccount).getUser(authorization.bot_id); // NEKO:HE11')
-sub(U + 'ChatEditActivity.java', '                    TLRPC.Chat chat = getMessagesController().getChat(info.linked_chat_id);\n', '                    TLRPC.Chat chat = Locks.sealed(currentAccount, -info.linked_chat_id) ? null : getMessagesController().getChat(info.linked_chat_id); // NEKO:HE12\n')
+sub(W, 'TLGen_User user = MessagesController.getInstance(currentAccount).getUser(authorization.bot_id);', 'TLGen_User user = Locks.sealed(currentAccount, authorization.bot_id) ? null : MessagesController.getInstance(currentAccount).getUser(authorization.bot_id); // NEKO:HE11')
+sub(U + 'ChatEditActivity.java', '                    TLGen_Chat chat = getMessagesController().getChat(info.linked_chat_id);\n', '                    TLGen_Chat chat = Locks.sealed(currentAccount, -info.linked_chat_id) ? null : getMessagesController().getChat(info.linked_chat_id); // NEKO:HE12\n')
 
 # ---- the row of a locked chat says to TalkBack what it shows
 R = U + 'Cells/DialogCell.java'
@@ -159,14 +159,14 @@ sub(R, '''        if (encryptedChat == null) {
 MESSAGES = 'MessagesController.getInstance(currentAccount)'
 V, J, B = U + 'Components/ChatActivityEnterView.java', U + 'Components/JoinCallAlert.java', U + 'Stars/StarsReactionsSheet.java'
 sub(V, 'isChannel, defPeer, delegate.getSendAsPeers(), (recyclerView, senderView, peer) -> {', 'isChannel, defPeer, LockLists.senders(currentAccount, delegate.getSendAsPeers(), defPeer) /* NEKO:HE14 */, (recyclerView, senderView, peer) -> {')
-sub(V, 'TLRPC.Chat chat = controller.getChat(peer.channel_id);', 'TLRPC.Chat chat = LockLists.sender(currentAccount, controller.getChat(peer.channel_id)); // NEKO:HE14')
+sub(V, 'TLGen_Chat chat = controller.getChat(peer.channel_id);', 'TLGen_Chat chat = LockLists.sender(currentAccount, controller.getChat(peer.channel_id)); // NEKO:HE14')
 sub(V, '|| delegate.getSendAsPeers().peers.size() > 1)\n', '|| LockLists.senders(currentAccount, delegate.getSendAsPeers(), defPeer).peers.size() > 1) // NEKO:HE14\n')
-sub(V, f'TLRPC.Chat ch = {MESSAGES}.getChat(defPeer.channel_id);', f'TLRPC.Chat ch = LockLists.sender(currentAccount, {MESSAGES}.getChat(defPeer.channel_id)); // NEKO:HE14')
-sub(U + 'Components/SenderSelectPopup.java', '                    TLRPC.Chat chat = messagesController.getChat(-peerId);\n', '                    TLRPC.Chat chat = LockLists.sender(currentAccount, messagesController.getChat(-peerId)); // NEKO:HE14\n')
+sub(V, f'TLGen_Chat ch = {MESSAGES}.getChat(defPeer.channel_id);', f'TLGen_Chat ch = LockLists.sender(currentAccount, {MESSAGES}.getChat(defPeer.channel_id)); // NEKO:HE14')
+sub(U + 'Components/SenderSelectPopup.java', '                    TLGen_Chat chat = messagesController.getChat(-peerId);\n', '                    TLGen_Chat chat = LockLists.sender(currentAccount, messagesController.getChat(-peerId)); // NEKO:HE14\n')
 before(U + 'Components/SenderSelectPopup.java', '''                        senderView.avatar.setAvatar(chat);
 ''', '                        if (LockLists.isUnseen(currentAccount, peerId)) senderView.subtitle.setText(""); // NEKO:HE14\n')
-sub(J, 'TL_phone.joinAsPeers res = (TL_phone.joinAsPeers) response;', 'TL_phone.joinAsPeers res = (TL_phone.joinAsPeers) response; res.peers = LockLists.speakers(accountInstance.getCurrentAccount(), did, res.peers); // NEKO:HE14', 2)
-sub(J, f'TLRPC.Chat peerChat = {MESSAGES}.getChat(-did);', f'TLRPC.Chat peerChat = LockLists.sender(currentAccount, {MESSAGES}.getChat(-did)); // NEKO:HE14')
+sub(J, 'TLGen_phone_JoinAsPeers res = (TLGen_phone_JoinAsPeers) response;', 'TLGen_phone_JoinAsPeers res = (TLGen_phone_JoinAsPeers) response; res.peers = LockLists.speakers(accountInstance.getCurrentAccount(), did, res.peers); // NEKO:HE14', 2)
+sub(J, f'TLGen_Chat peerChat = {MESSAGES}.getChat(-did);', f'TLGen_Chat peerChat = LockLists.sender(currentAccount, {MESSAGES}.getChat(-did)); // NEKO:HE14')
 for sheet in J, U + 'Components/CreateGroupCallBottomSheet.java':
     sub(sheet, f'object = {MESSAGES}.getChat(-did);', f'object = LockLists.sender(currentAccount, {MESSAGES}.getChat(-did)); // NEKO:HE14')
     sub(sheet, 'status = null;', 'status = LockLists.isUnseen(currentAccount, did) ? "" : null; // NEKO:HE14')
@@ -178,7 +178,7 @@ sub(U + 'GroupCallActivity.java', '''getChat(-peerId);
             accountSelectCell.setObject(LockLists.sender(accountInstance.getCurrentAccount(), object)); // NEKO:HE14
 ''')
 STORIES = f'{MESSAGES}.getStoriesController().sendAs'
-for peers, chosen in ('List<TLRPC.InputPeer> sendAs = ', 'selectedPeer'), ('this.peers = ', 'selected'), ('                peers = ', 'selectedPeer'):
+for peers, chosen in ('List<TLGen_InputPeer> sendAs = ', 'selectedPeer'), ('this.peers = ', 'selected'), ('                peers = ', 'selectedPeer'):
     sub(E, f'{peers}{STORIES};', f'{peers}LockLists.senders(currentAccount, {STORIES}, DialogObject::getPeerDialogId, DialogObject.getPeerDialogId({chosen})); // NEKO:HE14')
 sub(E, 'items.add(ItemInner.asChat(chat, false).asSendAs());', 'items.add(ItemInner.asChat(LockLists.sender(currentAccount, chat), false).asSendAs()); // NEKO:HE14', 2)
 for peer in 'chat_id', 'channel_id':
@@ -187,11 +187,11 @@ OWN = 'BotStarsController.getInstance(currentAccount).getAdminedChannels()'
 for chats in 'chats', 'objects':
     sub(B, f'final ArrayList<TLObject> {chats} = {OWN};', f'final ArrayList<TLObject> {chats} = LockLists.senders(currentAccount, {OWN}, DialogObject::getDialogId, peer); // NEKO:HE14')
 sub(B, 'i.addChat(obj, did == peer', 'i.addChat(LockLists.sender(currentAccount, obj) /* NEKO:HE14 */, did == peer')
-sub(B, f'TLRPC.Chat _chat = {MESSAGES}.getChat(-peer);', f'TLRPC.Chat _chat = LockLists.sender(currentAccount, {MESSAGES}.getChat(-peer)); // NEKO:HE14')
-sub(B, f'TLRPC.Chat chat = {MESSAGES}.getChat(-did);', f'TLRPC.Chat chat = LockLists.sender(currentAccount, {MESSAGES}.getChat(-did)); // NEKO:HE14', 2)
-sub(U + 'Stories/LiveCommentsView.java', f'final TLRPC.Chat chat = {MESSAGES}.getChat(-message.dialogId);', f'final TLRPC.Chat chat = LockLists.sender(currentAccount, {MESSAGES}.getChat(-message.dialogId)); // NEKO:HE14')
+sub(B, f'TLGen_Chat _chat = {MESSAGES}.getChat(-peer);', f'TLGen_Chat _chat = LockLists.sender(currentAccount, {MESSAGES}.getChat(-peer)); // NEKO:HE14')
+sub(B, f'TLGen_Chat chat = {MESSAGES}.getChat(-did);', f'TLGen_Chat chat = LockLists.sender(currentAccount, {MESSAGES}.getChat(-did)); // NEKO:HE14', 2)
+sub(U + 'Stories/LiveCommentsView.java', f'final TLGen_Chat chat = {MESSAGES}.getChat(-message.dialogId);', f'final TLGen_Chat chat = LockLists.sender(currentAccount, {MESSAGES}.getChat(-message.dialogId)); // NEKO:HE14')
 sub(U + 'Stories/LiveCommentsView.java', 'name.append(DialogObject.getName(currentAccount, message.dialogId));', 'name.append(LockLists.isUnseen(currentAccount, message.dialogId) ? Locks.shownName(currentAccount, message.dialogId, null) : DialogObject.getName(currentAccount, message.dialogId)); // NEKO:HE14')
-sub(U + 'Cells/ChatMessageCell.java', f'TLRPC.Chat chat = {MESSAGES}.getChat(messageObject.sendAsPeer.channel_id);', f'TLRPC.Chat chat = LockLists.sender(currentAccount, {MESSAGES}.getChat(messageObject.sendAsPeer.channel_id)); // NEKO:HE14')
+sub(U + 'Cells/ChatMessageCell.java', f'TLGen_Chat chat = {MESSAGES}.getChat(messageObject.sendAsPeer.channel_id);', f'TLGen_Chat chat = LockLists.sender(currentAccount, {MESSAGES}.getChat(messageObject.sendAsPeer.channel_id)); // NEKO:HE14')
 
 # ---- lists of all channels, and of groups to leave
 sub(U + 'Stars/BotStarsController.java', '''            list.addAll(adminedChannels);
@@ -209,9 +209,9 @@ sub(U + 'Stars/BotStarsController.java', '''            list.addAll(adminedChann
 ''')
 sub(U + 'Components/Premium/LimitReachedBottomSheet.java', 'chats.addAll(res.chats);', 'chats.addAll(LockLists.shown(currentAccount, res.chats, one -> -one.id)); // NEKO:HE14')
 for page in 'ChatEditTypeActivity', 'ChannelCreateActivity':
-    sub(U + page + '.java', 'TLRPC.TL_messages_chats res = (TLRPC.TL_messages_chats) response;', 'TLRPC.TL_messages_chats res = (TLRPC.TL_messages_chats) response; res.chats = LockLists.shown(currentAccount, res.chats, one -> -one.id); // NEKO:HE14')
+    sub(U + page + '.java', 'TLGen_messages_Chats_chats res = (TLGen_messages_Chats_chats) response;', 'TLGen_messages_Chats_chats res = (TLGen_messages_Chats_chats) response; res.chats = LockLists.shown(currentAccount, res.chats, one -> -one.id); // NEKO:HE14')
 for page in 'Components/Premium/LimitReachedBottomSheet', 'TooManyCommunitiesActivity':
-    after(U + page + '.java', '                final TLRPC.TL_messages_inactiveChats chats = (TLRPC.TL_messages_inactiveChats) response;\n', '                LockLists.dropInactive(currentAccount, chats); // NEKO:HE14\n')
+    after(U + page + '.java', '                final TLGen_messages_InactiveChats chats = (TLGen_messages_InactiveChats) response;\n', '                LockLists.dropInactive(currentAccount, chats); // NEKO:HE14\n')
 
 # ---- the channel that a person shows in his profile
 I = U + 'UserInfoActivity.java'
@@ -237,11 +237,11 @@ sub(Q, '''        if (c.hasSubscriptions()) {
             for (int i = 0; i < c.subscriptions.size(); ++i) {
                 items.add(StarsSubscriptionView.Factory.asSubscription(c.subscriptions.get(i)));
             }
-''', '''        final ArrayList<TL_stars.StarsSubscription> nekoSubscriptions = LockLists.shown(currentAccount, c.subscriptions, one -> DialogObject.getPeerDialogId(one.peer)); // NEKO:HE15
+''', '''        final ArrayList<TLGen_StarsSubscription> nekoSubscriptions = LockLists.shown(currentAccount, c.subscriptions, one -> DialogObject.getPeerDialogId(one.peer)); // NEKO:HE15
         if (nekoSubscriptions.isEmpty() && c.hasSubscriptions()) c.loadSubscriptions(); // NEKO:HE15
         if (c.hasSubscriptions() && !nekoSubscriptions.isEmpty()) { // NEKO:HE15
             items.add(UItem.asHeader(getString(R.string.StarMySubscriptions)));
-            for (TL_stars.StarsSubscription one : nekoSubscriptions) { // NEKO:HE15
+            for (TLGen_StarsSubscription one : nekoSubscriptions) { // NEKO:HE15
                 items.add(StarsSubscriptionView.Factory.asSubscription(one)); // NEKO:HE15
             }
 ''')
@@ -264,10 +264,10 @@ Y = U + 'Stories/SelfStoryViewsPage.java'
 sub(Y, 'return isChannel ? reactions.size() : views.size();', 'return isChannel ? LockLists.reactors(currentAccount, reactions).size() : LockLists.viewers(currentAccount, views).size(); // NEKO:HE16')
 sub(Y, 'if (currentModel.getCount() < 20 && currentModel.getCount() < serverItem.views.views_count && !currentModel.loading && !currentModel.hasNext) {',
     'if (currentModel.views.size() + currentModel.reactions.size() < Math.min(20, serverItem.views.views_count) && !currentModel.loading && !currentModel.hasNext) { // NEKO:HE16')
-for kind, all, who in ('StoryReaction', 'reactions', 'reactors'), ('StoryView', 'views', 'viewers'):
+for kind, all, who in ('TL_stories.StoryReaction', 'reactions', 'reactors'), ('TLGen_StoryView', 'views', 'viewers'):
     sub(Y, f'''                            for (int i = 0; i < model.{all}.size(); i++) {{
                                 items.add(new Item(USER_ITEM, model.{all}.get(i)));
-''', f'''                            for (TL_stories.{kind} one : LockLists.{who}(currentAccount, model.{all})) {{ // NEKO:HE16
+''', f'''                            for ({kind} one : LockLists.{who}(currentAccount, model.{all})) {{ // NEKO:HE16
                                 items.add(new Item(USER_ITEM, one)); // NEKO:HE16
 ''')
 for deep in ' ' * 28, ' ' * 16:
@@ -316,9 +316,9 @@ sub(F, '''            if (messageObject.getSavedDialogId() >= 0) {
 
 # ---- the bot that answers for a business
 BOT = U + 'Business/BusinessChatbotController.java'
-sub(BOT, '''    public TL_account.connectedBots getValue() {
+sub(BOT, '''    public TLGen_account_ConnectedBots getValue() {
         return value;
-''', '''    public TL_account.connectedBots getValue() {
+''', '''    public TLGen_account_ConnectedBots getValue() {
         return LockLists.connected(currentAccount, value); // NEKO:HE18
 ''')
 sub(BOT, 'callbacks.get(i).run(value);', 'callbacks.get(i).run(getValue()); // NEKO:HE18')
@@ -516,19 +516,19 @@ sub(GIFT, '''getUserOrChat(DialogObject.getPeerDialogId(savedStarGift.from_id)) 
 sub(GIFT, '''            if (savedStarGift.message != null && !TextUtils.isEmpty(savedStarGift.message.text) && !refunded) {
                 tableView.addFullRow(savedStarGift.message.text, savedStarGift.message.entities);''', '''            if (message != null && !TextUtils.isEmpty(message.text) && !refunded) { // NEKO:HE25
                 tableView.addFullRow(message.text, message.entities);''')
-sub(GIFT, 'details = findAttribute(gift.attributes, TL_stars.starGiftAttributeOriginalDetails.class);', 'details = LockLists.details(currentAccount, findAttribute(gift.attributes, TL_stars.starGiftAttributeOriginalDetails.class)); // NEKO:HE25')
+sub(GIFT, 'details = findAttribute(gift.attributes, TLGen_StarGiftAttribute_starGiftAttributeOriginalDetails.class);', 'details = LockLists.details(currentAccount, findAttribute(gift.attributes, TLGen_StarGiftAttribute_starGiftAttributeOriginalDetails.class)); // NEKO:HE25')
 sub(GIFT, 'if (gift == null || gift.from_id == null || !(gift.gift instanceof', 'if (gift == null || gift.from_id == null || LockLists.isUnseen(currentAccount, gift.from_id) /* NEKO:HE25 */ || !(gift.gift instanceof')
 sub(GIFT, 'DialogObject.getPeerDialogId(savedStarGift.from_id) : UserObject.ANONYMOUS;', 'LockLists.giver(currentAccount, savedStarGift.from_id) : UserObject.ANONYMOUS; // NEKO:HE25')
 PROGRAMS = U + 'bots/ChannelAffiliateProgramsFragment.java'
-sub(PROGRAMS, '        if (!connectedBots.bots.isEmpty() || connectedBots.count > 0) {\n', '''        final ArrayList<TL_payments.connectedBotStarRef> nekoBots = LockLists.shown(currentAccount, connectedBots.bots, one -> one.bot_id); // NEKO:HE25
+sub(PROGRAMS, '        if (!connectedBots.bots.isEmpty() || connectedBots.count > 0) {\n', '''        final ArrayList<TLGen_ConnectedBotStarRef> nekoBots = LockLists.shown(currentAccount, connectedBots.bots, one -> one.bot_id); // NEKO:HE25
         if (!nekoBots.isEmpty() || connectedBots.bots.isEmpty() && connectedBots.count > 0) {
 ''')
 sub(PROGRAMS, '''i < connectedBots.bots.size(); ++i) {
-                TL_payments.connectedBotStarRef bot = connectedBots.bots.get(i);''', '''i < nekoBots.size(); ++i) { // NEKO:HE25
-                TL_payments.connectedBotStarRef bot = nekoBots.get(i);''')
+                TLGen_ConnectedBotStarRef bot = connectedBots.bots.get(i);''', '''i < nekoBots.size(); ++i) { // NEKO:HE25
+                TLGen_ConnectedBotStarRef bot = nekoBots.get(i);''')
 # ---- the end of another call leaves the one that rings alone; and where the connection is lost while it rings, it stops when the caller has given up
-sub('TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java', """                                if (call instanceof TL_phone.TL_phoneCallDiscarded) {
-                                    VoIPPreNotificationService.dismiss(""", """                                if (call instanceof TL_phone.TL_phoneCallDiscarded && (VoIPPreNotificationService.pendingCall == null || VoIPPreNotificationService.pendingCall.id == call.id)) { // NEKO:VG77
+sub('TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java', """                                if (call instanceof TLGen_PhoneCall_phoneCallDiscarded) {
+                                    VoIPPreNotificationService.dismiss(""", """                                if (call instanceof TLGen_PhoneCall_phoneCallDiscarded && (VoIPPreNotificationService.pendingCall == null || VoIPPreNotificationService.pendingCall.id == call.id)) { // NEKO:VG77
                                     VoIPPreNotificationService.dismiss(""")
 sub('TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPPreNotificationService.java', '            startRinging(context, account, user_id);\n        });\n', """            startRinging(context, account, user_id);
             AndroidUtilities.runOnUIThread(() -> { // NEKO:VG78

@@ -23,7 +23,7 @@ import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
@@ -149,7 +149,7 @@ public final class ChatActions {
             secret |= DialogObject.isEncryptedDialog(id);
             notFavorite |= !ChatFlags.has(page.getCurrentAccount(), id, ChatFlags.FAVORITE);
             categorized |= Categories.isCategorized(page.getCurrentAccount(), id);
-            final TLRPC.User user = DialogObject.isUserDialog(id) ? mc.getUser(id) : null;
+            final TLGen_User user = DialogObject.isUserDialog(id) ? mc.getUser(id) : null;
             people &= user != null && !UserObject.isUserSelf(user);
             links &= username(mc, id) != null;
         }
@@ -232,7 +232,7 @@ public final class ChatActions {
                 CategorySheet.remove(page, selected, close);
                 break;
             case GROUP: {
-                final ArrayList<TLRPC.User> users = new ArrayList<>();
+                final ArrayList<TLGen_User> users = new ArrayList<>();
                 for (long id : selected) if (mc.getUser(id) != null) users.add(mc.getUser(id));
                 PeopleActions.addToChat(page, users, close);
                 break;

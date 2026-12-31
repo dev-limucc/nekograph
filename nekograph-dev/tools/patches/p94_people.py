@@ -38,13 +38,13 @@ x.before(P, '        nameTextView.setPadding(0, AndroidUtilities.dp(6), 0, Andro
 x.sub(M, '''            if (error != null) {
                 return;
             }
-            TLRPC.Updates updates = (TLRPC.Updates) response;
+            TLGen_Updates updates = (TLGen_Updates) response;
             processUpdates(updates, false);
             if (isChannel && !self) {''', '''            if (error != null) {
                 org.nekograph.feature.people.RemoveMembers.failed(whenDone); // NEKO:RM1
                 return;
             }
-            TLRPC.Updates updates = (TLRPC.Updates) response;
+            TLGen_Updates updates = (TLGen_Updates) response;
             processUpdates(updates, false);
             if (isChannel && !self) {''')
 x.finish()

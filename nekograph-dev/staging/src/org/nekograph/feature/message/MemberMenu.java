@@ -20,6 +20,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.AvatarPreviewer.MenuItem;
 import org.telegram.ui.Cells.ChatMessageCell;
@@ -55,7 +56,7 @@ public final class MemberMenu {
     }
 
     /** Name, username and since when, above the lines of the menu. */
-    public static CharSequence head(TLRPC.User member, int date) {
+    public static CharSequence head(TLGen_User member, int date) {
         final SpannableStringBuilder text = new SpannableStringBuilder(UserObject.getUserName(member));
         text.setSpan(new TypefaceSpan(AndroidUtilities.bold()), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         if (hasUsername(member)) text.append("\n@").append(UserObject.getPublicUsername(member));
@@ -64,19 +65,19 @@ public final class MemberMenu {
     }
 
     /** Who made this member an admin, or null: nobody, or me. */
-    public static TLRPC.User promoter(BaseFragment page, TLObject member) {
+    public static TLGen_User promoter(BaseFragment page, TLObject member) {
         final TLObject p = plain(member);
         return p instanceof TLRPC.TL_channelParticipantAdmin ? other(page, ((TLRPC.TL_channelParticipantAdmin) p).promoted_by, Members.id(p)) : null;
     }
 
     public static ItemOptions promotedBy(BaseFragment page, TLObject member, ItemOptions menu) {
-        final TLRPC.User by = promoter(page, member);
+        final TLGen_User by = promoter(page, member);
         return by == null ? menu : menu.add(R.drawable.msg_admin_add, formatString(R.string.EditAdminPromotedBy, UserObject.getUserName(by)), () -> page.presentFragment(ProfileActivity.of(by.id)));
     }
 
     public static ItemOptions invitedBy(BaseFragment page, TLObject member, ItemOptions menu) {
         final TLObject p = plain(member);
-        final TLRPC.User by = other(page, p instanceof TLRPC.ChannelParticipant ? ((TLRPC.ChannelParticipant) p).inviter_id : p instanceof TLRPC.ChatParticipant ? ((TLRPC.ChatParticipant) p).inviter_id : 0, Members.id(p));
+        final TLGen_User by = other(page, p instanceof TLRPC.ChannelParticipant ? ((TLRPC.ChannelParticipant) p).inviter_id : p instanceof TLRPC.ChatParticipant ? ((TLRPC.ChatParticipant) p).inviter_id : 0, Members.id(p));
         return by == null ? menu : menu.addGap().addProfile(by, getString(R.string.NekoInvitedBy), () -> page.presentFragment(ProfileActivity.of(by.id)));
     }
 
@@ -91,11 +92,11 @@ public final class MemberMenu {
         return member instanceof TLRPC.TL_chatChannelParticipant ? ((TLRPC.TL_chatChannelParticipant) member).channelParticipant : member;
     }
 
-    private static TLRPC.User other(BaseFragment page, long id, long member) {
+    private static TLGen_User other(BaseFragment page, long id, long member) {
         return id == 0 || id == member || id == page.getUserConfig().getClientUserId() ? null : page.getMessagesController().getUser(id);
     }
 
-    public static boolean hasUsername(TLRPC.User member) {
+    public static boolean hasUsername(TLGen_User member) {
         return !TextUtils.isEmpty(UserObject.getPublicUsername(member));
     }
 
@@ -103,8 +104,8 @@ public final class MemberMenu {
     public static Map<MenuItem, Runnable> more(ChatActivity page, ChatMessageCell cell, TLObject writer) {
         Hint.PICTURE.done();
         final Map<MenuItem, Runnable> more = new LinkedHashMap<>();
-        final TLRPC.User user = writer instanceof TLRPC.User ? (TLRPC.User) writer : null;
-        final TLRPC.Chat channel = user == null ? (TLRPC.Chat) writer : null, here = page.getCurrentChat();
+        final TLGen_User user = writer instanceof TLGen_User ? (TLGen_User) writer : null;
+        final TLGen_Chat channel = user == null ? (TLGen_Chat) writer : null, here = page.getCurrentChat();
         final long id = user == null ? -channel.id : user.id;
         if (here != null && !ChatObject.isChannelAndNotMegaGroup(here)) {
             more.put(MenuItem.MESSAGES, () -> messages(page, here.id, id));

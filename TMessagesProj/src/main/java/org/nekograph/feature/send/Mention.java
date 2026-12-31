@@ -17,6 +17,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.AnimatedEmojiSpan;
 import org.telegram.ui.Components.ChatActivityEnterView;
@@ -70,7 +71,7 @@ public final class Mention {
     }
 
     /** A hold on a person in the list after @: asks for the name to show and puts it where the @ was typed. */
-    public static boolean named(BaseFragment page, ChatActivityEnterView input, TLRPC.User user, int from, int length) {
+    public static boolean named(BaseFragment page, ChatActivityEnterView input, TLGen_User user, int from, int length) {
         TextPrompt.show(page, getString(R.string.NekoMentionName), UserObject.getUserName(user), R.string.OK, TextPrompt.NAME, name -> {
             if (name.isEmpty()) return false;
             final SpannableString text = new SpannableString(name + " ");
@@ -86,7 +87,7 @@ public final class Mention {
         try {
             final int line = text.indexOf('_');
             if (line > 0) return new Span(Long.parseLong(text.substring(0, line), 16), Long.parseUnsignedLong(text.substring(line + 1), 16));
-            final TLRPC.User user = MessagesController.getInstance(UserConfig.selectedAccount).getUser(Long.parseLong(text));
+            final TLGen_User user = MessagesController.getInstance(UserConfig.selectedAccount).getUser(Long.parseLong(text));
             return user == null || UserObject.isDeleted(user) ? null : new Span(user.id, user.access_hash);
         } catch (NumberFormatException e) {
             return null;
@@ -111,7 +112,7 @@ public final class Mention {
     public static void keepKeys(Spannable shown, List<TLRPC.MessageEntity> entities) {
         if (entities == null) return;
         for (TLRPC.MessageEntity e : entities) {
-            final TLRPC.InputUser user = e instanceof TLRPC.TL_inputMessageEntityMentionName ? ((TLRPC.TL_inputMessageEntityMentionName) e).user_id : null;
+            final TLGen_InputUser user = e instanceof TLRPC.TL_inputMessageEntityMentionName ? ((TLRPC.TL_inputMessageEntityMentionName) e).user_id : null;
             if (user == null || user.access_hash == 0 || e.offset + e.length > shown.length()) continue;
             for (URLSpanUserMention old : shown.getSpans(e.offset, e.offset + e.length, URLSpanUserMention.class)) {
                 if (old instanceof Span || shown.getSpanStart(old) != e.offset) continue;
@@ -123,9 +124,9 @@ public final class Mention {
     }
 
     /** Who is sent to the server; Telegram itself knows only people it has met. */
-    public static TLRPC.InputUser user(TLRPC.InputUser official, URLSpanUserMention span) {
-        if (!(span instanceof Span) || ((Span) span).key == 0 || !(official instanceof TLRPC.TL_inputUserEmpty)) return official;
-        final TLRPC.TL_inputUser user = new TLRPC.TL_inputUser();
+    public static TLGen_InputUser user(TLGen_InputUser official, URLSpanUserMention span) {
+        if (!(span instanceof Span) || ((Span) span).key == 0 || !(official instanceof TLGen_InputUser_inputUserEmpty)) return official;
+        final TLGen_InputUser_inputUser user = new TLGen_InputUser_inputUser();
         user.user_id = Long.parseLong(span.getURL());
         user.access_hash = ((Span) span).key;
         return user;

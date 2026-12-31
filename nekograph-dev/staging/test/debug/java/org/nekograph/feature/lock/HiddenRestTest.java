@@ -65,7 +65,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Adapters.DialogsSearchAdapter;
@@ -107,7 +107,7 @@ import java.util.concurrent.Callable;
 final class HiddenRestTest {
 
     private static final int WIDGET = 990_002;
-    private static final Class<TLRPC.TL_messages_search> SEARCH = TLRPC.TL_messages_search.class;
+    private static final Class<TLMethod_messages_search> SEARCH = TLMethod_messages_search.class;
 
     private HiddenRestTest() {
     }
@@ -233,7 +233,7 @@ final class HiddenRestTest {
             answer(history(19), called(account, 18, FRIEND, PERSON));
             soon("and goes on by itself until it can show somebody", "[Person 1] true", there);
             Thread.sleep(300); // the end of a short list asks for more
-            for (Object more : asked(SEARCH)) answer(more, new TLRPC.TL_messages_messages());
+            for (Object more : asked(SEARCH)) answer(more, new TLGen_messages_Messages_messages());
 
             in(UI, () -> {
                 Locks.open(account);
@@ -248,16 +248,16 @@ final class HiddenRestTest {
             asked(SEARCH);
             in(UI, () -> deleteAll(page));
             answer(history(0), called(account, 20, PERSON, PERSON, FRIEND, PERSON));
-            final Class<TLRPC.TL_messages_deleteMessages> some = TLRPC.TL_messages_deleteMessages.class;
+            final Class<TLMethod_messages_deleteMessages> some = TLMethod_messages_deleteMessages.class;
             is("\"Delete all calls\" deletes only those without a hidden person", "[18]", held(next(some), some).id);
-            answer(history(17), new TLRPC.TL_messages_messages());
+            answer(history(17), new TLGen_messages_Messages_messages());
             soon("and the page shows nobody any more", "[] false", there);
 
             in(UI, () -> {
                 Locks.open(account);
                 deleteAll(page);
             });
-            is("In the section it is the request of Telegram for all calls", true, next(TLRPC.TL_messages_deletePhoneCallHistory.class) != null);
+            is("In the section it is the request of Telegram for all calls", true, next(TLMethod_messages_deletePhoneCallHistory.class) != null);
         } finally {
             in(UI, () -> {
                 Locks.close();
@@ -281,8 +281,8 @@ final class HiddenRestTest {
     }
 
     /** A call with each of these people, the first one with this id, the others below it. */
-    private static TLRPC.TL_messages_messages called(int account, int id, long... people) {
-        final TLRPC.TL_messages_messages calls = new TLRPC.TL_messages_messages();
+    private static TLGen_messages_Messages_messages called(int account, int id, long... people) {
+        final TLGen_messages_Messages_messages calls = new TLGen_messages_Messages_messages();
         for (long person : people) {
             final TLRPC.Message call = phoned(account, person).messageOwner;
             call.id = id--;
@@ -296,13 +296,13 @@ final class HiddenRestTest {
     static void named(int account) throws Exception {
         final MessagesController mc = MessagesController.getInstance(account);
         attempt("The next channel", () -> both(account, "The next channel with new posts, below the end of a channel", "null", String.valueOf(OWN), () -> {
-            final TLRPC.Dialog own = mc.dialogs_dict.get(OWN);
-            final ArrayList<TLRPC.Dialog> work = mc.dialogFiltersById.get(WORK).dialogs;
+            final TLGen_Dialog own = mc.dialogs_dict.get(OWN);
+            final ArrayList<TLGen_Dialog> work = mc.dialogFiltersById.get(WORK).dialogs;
             final int flags = own.flags, unread = own.unread_count;
             own.flags |= 1;
             own.unread_count = 5;
             work.add(own);
-            final TLRPC.Dialog next = ChatPullingDownDrawable.getNextUnreadDialog(CHANNEL, 0, WORK, false, null);
+            final TLGen_Dialog next = ChatPullingDownDrawable.getNextUnreadDialog(CHANNEL, 0, WORK, false, null);
             work.remove(own);
             own.flags = flags;
             own.unread_count = unread;
@@ -313,7 +313,7 @@ final class HiddenRestTest {
         attempt("What a bot may be given", () -> {
             in(UI, () -> {
                 for (long id : new long[]{known, secret}) {
-                    final TLRPC.TL_user user = new TLRPC.TL_user();
+                    final TLGen_User_user user = new TLGen_User_user();
                     user.id = id;
                     user.first_name = "Stranger";
                     mc.putUser(user, false);
@@ -350,7 +350,7 @@ final class HiddenRestTest {
         page(account, "Bots that asked for the fingerprint", FRIENDS, PEOPLE, BotBiometrySettings::new, HiddenPagesTest::nothing, HiddenPagesTest::names);
         fingers.edit().clear().commit();
         attempt("A website", () -> both(account, "The bot of a website where he is logged in", "Chrome, Android", "Person 2, Chrome, Android", () -> {
-            final TLRPC.TL_webAuthorization site = new TLRPC.TL_webAuthorization();
+            final TLGen_WebAuthorization site = new TLGen_WebAuthorization();
             site.bot_id = PERSON;
             site.domain = "example.org";
             site.browser = "Chrome";
@@ -360,23 +360,23 @@ final class HiddenRestTest {
             row.setSession(site, false);
             return ((TextView) SaveTest.field(row, "detailTextView")).getText();
         }));
-        final TL_account.connectedBots helpers = new TL_account.connectedBots();
+        final TLGen_account_ConnectedBots helpers = new TLGen_account_ConnectedBots();
         for (long id : new long[]{FRIEND, PERSON}) {
-            final TL_account.TL_connectedBot bot = new TL_account.TL_connectedBot();
+            final TLGen_ConnectedBot bot = new TLGen_ConnectedBot();
             bot.bot_id = id;
             helpers.connected_bots.add(bot);
         }
         page(account, "Bots that answer for him, on the page of his devices", ids(FRIEND), ids(FRIEND, PERSON), () -> new SessionsActivity(0), page -> {
-            for (Object one : asked(TL_account.getConnectedBots.class)) answer(one, helpers);
+            for (Object one : asked(TLMethod_account_getConnectedBots.class)) answer(one, helpers);
         }, page -> {
             final List<Long> bots = new ArrayList<>();
-            for (Object bot : (List<?>) SaveTest.field(page, "bots")) bots.add(((TL_account.TL_connectedBot) bot).bot_id);
+            for (Object bot : (List<?>) SaveTest.field(page, "bots")) bots.add(((TLGen_ConnectedBot) bot).bot_id);
             return bots;
         });
         in(UI, () -> BusinessChatbotController.getInstance(account).invalidate(false));
 
         page(account, "The row with the group of a channel, on the page where it is edited", "false", "true", () -> {
-            final TLRPC.TL_channelFull about = new TLRPC.TL_channelFull();
+            final TLGen_ChatFull_channelFull about = new TLGen_ChatFull_channelFull();
             about.id = -CHANNEL;
             about.linked_chat_id = -GROUP;
             final ChatEditActivity page = new ChatEditActivity(with("chat_id", -CHANNEL));
@@ -390,14 +390,14 @@ final class HiddenRestTest {
         final DialogsActivity page = new DialogsActivity(null);
         set(page, "requestPeerType", kind);
         final Set<Long> all = new HashSet<>();
-        for (TLRPC.Dialog one : page.getDialogsArray(account, DialogsActivity.DIALOGS_TYPE_BOT_REQUEST_PEER, 0, false)) all.add(one.id);
+        for (TLGen_Dialog one : page.getDialogsArray(account, DialogsActivity.DIALOGS_TYPE_BOT_REQUEST_PEER, 0, false)) all.add(one.id);
         final List<Long> found = new ArrayList<>();
         for (long id : some) if (all.contains(id)) found.add(id);
         return found.toString();
     }
 
-    private static TLRPC.TL_channel channel(long dialog) {
-        final TLRPC.TL_channel channel = new TLRPC.TL_channel();
+    private static TLGen_Chat_channel channel(long dialog) {
+        final TLGen_Chat_channel channel = new TLGen_Chat_channel();
         channel.id = -dialog;
         channel.title = "Channel";
         channel.photo = new TLRPC.TL_chatPhotoEmpty();
@@ -527,7 +527,7 @@ final class HiddenRestTest {
     }
 
     private static void select(ContactsActivity page, long person) throws Exception {
-        @SuppressWarnings("unchecked") final LongSparseArray<TLRPC.User> selected = (LongSparseArray<TLRPC.User>) SaveTest.field(page, "selectedContacts");
+        @SuppressWarnings("unchecked") final LongSparseArray<TLGen_User> selected = (LongSparseArray<TLGen_User>) SaveTest.field(page, "selectedContacts");
         selected.put(person, page.getMessagesController().getUser(person));
         call(page, "updateSelectedCount", false);
         page.getSimpleActionBar().showActionMode(false);
@@ -563,7 +563,7 @@ final class HiddenRestTest {
             });
         });
         attempt("Direct messages", () -> {
-            final TLRPC.TL_channel direct = channel(-990_105L);
+            final TLGen_Chat_channel direct = channel(-990_105L);
             direct.monoforum = true;
             direct.linked_monoforum_id = -OWN;
             in(STAGE, () -> mc.putChat(direct, false));
@@ -604,7 +604,7 @@ final class HiddenRestTest {
         chat.id = id;
         chat.user_id = person;
         mc.putEncryptedChat(chat, false);
-        final TLRPC.TL_dialog row = new TLRPC.TL_dialog();
+        final TLGen_Dialog_dialog row = new TLGen_Dialog_dialog();
         row.id = DialogObject.makeEncryptedDialogId(id);
         mc.dialogs_dict.put(row.id, row);
     }
@@ -631,7 +631,7 @@ final class HiddenRestTest {
             set(player, "playlistGlobalSearchParams", search);
             player.loadMoreMusic();
         });
-        answer(next(SEARCH), new TLRPC.TL_messages_messages());
+        answer(next(SEARCH), new TLGen_messages_Messages_messages());
         is("The player asks no more for songs when an empty answer came", true, search.endReached);
         in(UI, () -> player.cleanupPlayer(true, true));
     }

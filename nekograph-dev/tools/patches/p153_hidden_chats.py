@@ -15,7 +15,7 @@ def before(path, anchor, new): x.before(path, anchor, full(new))
 
 
 # ---- a group that becomes a supergroup
-after(C, '''        TLRPC.Chat oldChat = chats.get(chat.id);
+after(C, '''        TLGen_Chat oldChat = chats.get(chat.id);
         if (oldChat == chat) {
             return;
         }
@@ -24,9 +24,9 @@ after(C, '''        TLRPC.Chat oldChat = chats.get(chat.id);
 
 # ---- pinned chats
 sub(C, '''        if (taskId == 0) {
-            ArrayList<TLRPC.Dialog> dialogs = getDialogs(folderId);
+            ArrayList<TLGen_Dialog> dialogs = getDialogs(folderId);
 ''', '''        if (taskId == 0) {
-            ArrayList<TLRPC.Dialog> dialogs = LockPins.complete(currentAccount, folderId, getDialogs(folderId)); // NEKO:HC2
+            ArrayList<TLGen_Dialog> dialogs = LockPins.complete(currentAccount, folderId, getDialogs(folderId)); // NEKO:HC2
 ''')
 sub(C, '''        dialog.pinned = pin;
         if (pin) {
@@ -35,35 +35,35 @@ sub(C, '''        dialog.pinned = pin;
         if (pin) {
             int maxPinnedNum = LockPins.first(currentAccount, folderId); // NEKO:HC2
 ''')
-sub(C, '''                    ArrayList<TLRPC.Dialog> dialogs = getDialogs(folderId);
+sub(C, '''                    ArrayList<TLGen_Dialog> dialogs = getDialogs(folderId);
 
                     int pinnedNum = firstIsFolder ? 1 : 0;
-''', '''                    ArrayList<TLRPC.Dialog> dialogs = LockPins.complete(currentAccount, folderId, getDialogs(folderId)); // NEKO:HC2
+''', '''                    ArrayList<TLGen_Dialog> dialogs = LockPins.complete(currentAccount, folderId, getDialogs(folderId)); // NEKO:HC2
 
                     int pinnedNum = firstIsFolder ? 1 : 0;
 ''')
 for one in ('dialog1', 'dialog'):
-    old = '''            ArrayList<TLRPC.Dialog> dialogs = getMessagesController().getDialogs(folderId);
+    old = '''            ArrayList<TLGen_Dialog> dialogs = getMessagesController().getDialogs(folderId);
             for (int a = 0, N = dialogs.size(); a < N; a++) {
-                TLRPC.Dialog ''' + one + ' = dialogs.get(a);\n'
+                TLGen_Dialog ''' + one + ' = dialogs.get(a);\n'
     sub(D, old, old.replace('getMessagesController().getDialogs(folderId);', 'LockPins.complete(currentAccount, folderId, getMessagesController().getDialogs(folderId)); // NEKO:HC3'))
 sub(D, 'getMessagesController().pinDialog(selectedDialog, pin, null, -1);', 'getMessagesController().pinDialog(selectedDialog, pin, null, LockPins.task(currentAccount, selectedDialog, folderId)); // NEKO:HC3')
 sub(U + 'Components/Premium/LimitReachedBottomSheet.java', '''                int pinnedCount = 0;
-                ArrayList<TLRPC.Dialog> dialogs = MessagesController.getInstance(currentAccount).getDialogs(0);
+                ArrayList<TLGen_Dialog> dialogs = MessagesController.getInstance(currentAccount).getDialogs(0);
 ''', '''                int pinnedCount = 0;
-                ArrayList<TLRPC.Dialog> dialogs = LockPins.complete(currentAccount, 0, MessagesController.getInstance(currentAccount).getDialogs(0)); // NEKO:HC4
+                ArrayList<TLGen_Dialog> dialogs = LockPins.complete(currentAccount, 0, MessagesController.getInstance(currentAccount).getDialogs(0)); // NEKO:HC4
 ''')
 
 # ---- folders: links never carry them, pages do not show them, saving keeps them
 for where in ('', 'getBaseFragment().'):
-    old = '                    TLRPC.Chat chat = ' + where + '''getMessagesController().getChat(-did);
+    old = '                    TLGen_Chat chat = ' + where + '''getMessagesController().getChat(-did);
                     if (canAddToFolder(chat)'''
     sub(F, old + ') {', old + ' && !Locks.isHidden(currentAccount, did)) { // NEKO:HC5')
 before(F, '''        items.add(ItemInner.asAnimatedHeader(''', '''        final ArrayList<Long> newAlwaysShow = LockLists.shown(currentAccount, this.newAlwaysShow, Long::longValue), newNeverShow = LockLists.shown(currentAccount, this.newNeverShow, Long::longValue); // NEKO:HC6
 ''')
 sub(F, 'formatPluralString("FilterInviteChats", invite.peers.size())', 'formatPluralString("FilterInviteChats", LockLists.shown(currentAccount, invite.peers, DialogObject::getPeerDialogId).size() /* NEKO:HC6 */)')
 L = U + 'FilterChatlistActivity.java'
-after(L, '''                TLRPC.Peer peer = invite.peers.get(i);
+after(L, '''                TLGen_Peer peer = invite.peers.get(i);
                 long did = DialogObject.getPeerDialogId(peer);
 ''', '''                if (Locks.sealed(currentAccount, did)) continue; // NEKO:HC7
 ''')
@@ -84,9 +84,9 @@ before(S, '''                    if (!(object instanceof String) && (!getUserCon
 sub(S, 'delegate.didSelectChats(result, filterFlags);', 'delegate.didSelectChats(LockLists.withUnseen(currentAccount, result, initialIds, Long::longValue), filterFlags); // NEKO:HC8')
 
 # ---- the open section: one list of all hidden chats, those of the archive too
-after(C, '''            TLRPC.Dialog d = allDialogs.get(a);
-            final boolean isCommunity = d instanceof TLRPC.TL_dialogCommunity;
-            if (d instanceof TLRPC.TL_dialog || isCommunity) {
+after(C, '''            TLGen_Dialog d = allDialogs.get(a);
+            final boolean isCommunity = d instanceof TLGen_Dialog_dialogCommunity;
+            if (d instanceof TLGen_Dialog_dialog || isCommunity) {
 ''', '''                if (Locks.sealed(currentAccount, d.id)) continue; // NEKO:HC9
 ''')
 OLD = 'if (!filterCachePreloaded || filter == null || filter.isDefault() || dialogs == null || dialogs.isEmpty()'
@@ -116,7 +116,7 @@ before(D, '        if (visibleItemCount > 0 && ' + NEAR, '        if (Locks.isOp
 # ---- stories: the lists of the controller stay complete, everybody else gets them without hidden chats
 T = U + 'Stories/StoriesController.java'
 for one in ('dialogListStories', 'hiddenListStories'):
-    x.sub(T, f'    private ArrayList<TL_stories.PeerStories> {one} = new ArrayList<>();', f'    private org.nekograph.feature.lock.StoryList {one} = new org.nekograph.feature.lock.StoryList(); // NEKO:HC12')
+    x.sub(T, f'    private ArrayList<TLGen_PeerStories> {one} = new ArrayList<>();', f'    private org.nekograph.feature.lock.StoryList {one} = new org.nekograph.feature.lock.StoryList(); // NEKO:HC12')
 x.sub(T, 'if (user != null && (!isContactOrService(user) || org.nekograph.feature.lock.Locks.sealed(currentAccount, dialogId))) { // NEKO:VG63', 'if (user != null && !isContactOrService(user)) {')
 x.sub(T, 'return (dialogListStories != null && dialogListStories.size() > 0) || hasSelfStories();', 'return (dialogListStories != null && dialogListStories.shown(currentAccount).size() > 0) || hasSelfStories(); // NEKO:HC12')
 x.sub(T, '        return dialogListStories;\n', '        return dialogListStories.shown(currentAccount); // NEKO:HC12\n')
@@ -125,7 +125,7 @@ x.sub(T, 'return hasMoreHidden ? Math.max(1, totalStoriesCountHidden) : hiddenLi
 x.sub(T, 'return hasMore ? Math.max(1, totalStoriesCount) : dialogListStories.size();', 'return (hasMore ? Math.max(1, totalStoriesCount) : dialogListStories.size()) - dialogListStories.unseen(currentAccount); // NEKO:HC12')
 x.sub(T, 'return !hiddenListStories.isEmpty();', 'return !hiddenListStories.shown(currentAccount).isEmpty(); // NEKO:HC12')
 # those that a hashtag or a place finds; the number of all of them holds until the last ones have come
-after(T, '                    for (TL_stories.TL_foundStory s : r.stories) {\n', '                        if (Locks.sealed(currentAccount, DialogObject.getPeerDialogId(s.peer))) continue; // NEKO:HC12\n')
+after(T, '                    for (TLGen_FoundStory s : r.stories) {\n', '                        if (Locks.sealed(currentAccount, DialogObject.getPeerDialogId(s.peer))) continue; // NEKO:HC12\n')
 after(T, '                    last_offset = messageObjects.size() >= r.count || r.stories.isEmpty() ? null : r.next_offset;\n', '                    if (last_offset == null) this.count = messageObjects.size(); // NEKO:HC12\n')
 x.after(U + 'Stories/StoryViewer.java', '''        } else if (id == NotificationCenter.storiesUpdated) {
 ''', '''            if (org.nekograph.feature.lock.StoryList.mustClose(currentAccount, storiesViewPager)) { instantClose(); return; } // NEKO:HC13
@@ -195,8 +195,8 @@ sub(B, '                if (!contains.containsKey(id)) {', '                if (
 sub(B, '            for (long id : userIds) {\n                boolean found = false;', '            for (long id : userIds) {\n                boolean found = Locks.sealed(currentAccount, id); // NEKO:HC25')
 sub(B, 'userCell.setType(item.type, item.typeCount, item.user);', 'userCell.setType(item.type, item.typeCount, item.user != null && Locks.sealed(currentAccount, item.user.id) ? null : item.user); // NEKO:HC25')
 sub(U + 'Components/GroupVoipInviteAlert.java', 'contacts.addAll(' + K + 'contacts);', 'contacts.addAll(LockLists.people(currentAccount)); // NEKO:HC26')
-sub(U + 'Components/InviteMembersBottomSheet.java', 'ArrayList<TLRPC.TL_contact> arrayList = ContactsController.getInstance(account).contacts;', 'ArrayList<TLRPC.TL_contact> arrayList = LockLists.people(account); // NEKO:HC27')
-OLD = '    private boolean filter(TLRPC.User user) {\n        if (user == null'
+sub(U + 'Components/InviteMembersBottomSheet.java', 'ArrayList<TLGen_Contact> arrayList = ContactsController.getInstance(account).contacts;', 'ArrayList<TLGen_Contact> arrayList = LockLists.people(account); // NEKO:HC27')
+OLD = '    private boolean filter(TLGen_User user) {\n        if (user == null'
 sub(U + 'MultiContactsSelectorBottomSheet.java', OLD + ')', OLD + ' || Locks.sealed(currentAccount, user.id)) // NEKO:HC28')
 B = U + 'Components/Premium/boosts/'
 OLD = """BoostRepository.searchChats(currentChat.id, 0, query, 50, peers -> {
@@ -206,8 +206,8 @@ OLD = """BoostRepository.searchChats(currentChat.id, 0, query, 50, peers -> {
                     this.peers.clear();
                     this.peers.addAll("""
 sub(B + 'SelectorBottomSheet.java', OLD + 'peers);', OLD + 'LockLists.shown(currentAccount, new ArrayList<>(peers), DialogObject::getPeerDialogId)); // NEKO:HC29')
-after(B + 'UserSelectorBottomSheet.java', '                final TLRPC.TL_contacts_found r = (TLRPC.TL_contacts_found) res;\n', '                Locks.drop(currentAccount, r); // NEKO:HC30\n')
-after(U + 'Gifts/GiftRecipientSheet.java', '                final TLRPC.TL_contacts_found found = (TLRPC.TL_contacts_found) res;\n', '                Locks.drop(currentAccount, found); // NEKO:HC31\n')
+after(B + 'UserSelectorBottomSheet.java', '                final TLGen_contacts_Found r = (TLGen_contacts_Found) res;\n', '                Locks.drop(currentAccount, r); // NEKO:HC30\n')
+after(U + 'Gifts/GiftRecipientSheet.java', '                final TLGen_contacts_Found found = (TLGen_contacts_Found) res;\n', '                Locks.drop(currentAccount, found); // NEKO:HC31\n')
 after(M + 'MediaDataController.java', '        hints = org.nekograph.feature.lock.Locks.hints(currentAccount, hints); // NEKO:VG45\n', ''.join(f'        {one} = LockLists.shown(currentAccount, {one}, bot -> DialogObject.getPeerDialogId(bot.peer)); // NEKO:HC32\n' for one in ('inlineBots', 'guestBots', 'webapps')))
 
 # ---- searching: messages of hidden and locked chats, hidden chats themselves
@@ -225,7 +225,7 @@ OLD = '\n    }\n\n    public boolean hasRecentSearch() {'
 sub(B, '        }, ConnectionsManager.RequestFlagFailOnServerErrors);' + OLD, '        }); // NEKO:HC35' + OLD)
 after(B, '                                TLRPC.Message msg = msgs.messages.get(i);\n', '                                if (Locks.covers(currentAccount, MessageObject.getDialogId(msg))) continue; // NEKO:HC35\n')
 ANSWER = '(res, err) -> AndroidUtilities.runOnUIThread(() -> {'
-for page, found, answer, mark in ('Channels', 'messages', '(TLRPC.TL_contacts_found) res', 'HC36'), ('Bots', 'searchMessages', 'res', 'HC37'):
+for page, found, answer, mark in ('Channels', 'messages', '(TLGen_contacts_Found) res', 'HC36'), ('Bots', 'searchMessages', 'res', 'HC37'):
     B, OLD = U + 'Components/Dialogs' + page + 'Adapter.java', '\n                if (searchId != search' + page + 'Id'
     sub(B, SEND + 'req, ' + ANSWER + OLD, OURS + 'req, 0, () -> searchId == search' + page + 'Id, ' + ANSWER + ' // NEKO:' + mark + OLD)
     after(B, FILL, '        ' + FOUND.format(found, mark))
@@ -257,11 +257,11 @@ OLD = """                    endReached = res.chats.isEmpty() || res.chats.size(
                     chats.addAll("""
 sub(B, OLD + 'res.chats);', OLD + 'LockLists.shown(profileActivity.getCurrentAccount(), res.chats, chat -> -chat.id)); // NEKO:HC43')
 after(C, '                    MessagesController.getInstance(currentAccount).putChats(rez.chats, false);\n', '                    rez.chats = LockLists.shown(currentAccount, rez.chats, chat -> -chat.id); // NEKO:HC44\n')
-OLD = '                final TLRPC.User user = getUser(dialogId);\n                if (chat == null && user == null'
+OLD = '                final TLGen_User user = getUser(dialogId);\n                if (chat == null && user == null'
 sub(C, OLD + ') {', OLD + ' || Locks.sealed(currentAccount, dialogId)) { // NEKO:HC44')
 before(U + 'Components/FolderBottomSheet.java', """        if (peers != null) {
             for (int i = 0; i < peers.size(); ++i) {
-                TLRPC.Peer peer = peers.get(i);
+                TLGen_Peer peer = peers.get(i);
                 if (peer == null) {""", """        peers = LockLists.shown(currentAccount, peers, DialogObject::getPeerDialogId); // NEKO:HC45
         alreadyPeers = LockLists.shown(currentAccount, alreadyPeers, DialogObject::getPeerDialogId); // NEKO:HC45
         selectedPeers.removeIf(id -> Locks.sealed(currentAccount, id)); // NEKO:HC45
@@ -276,8 +276,8 @@ before(U + 'SaveToGallerySettingsActivity.java', '                items.add(new 
 sub(U + 'ChooseChannelFragment.java', 'if (chat == null || ChatObject.isMegagroup(chat)) continue;', 'if (chat == null || ChatObject.isMegagroup(chat) || Locks.sealed(currentAccount, -chat.id)) continue; // NEKO:HC51')
 sub(U + 'ChatLinkActivity.java', '                chats = res.chats;', '                chats = LockLists.shown(currentAccount, res.chats, chat -> -chat.id); // NEKO:HC52')
 after(U + 'community/CommunityEditActivity.java', '                final long peerId = DialogObject.getPeerDialogId(communityPeer.peer);\n', '                if (Locks.sealed(currentAccount, peerId)) continue; // NEKO:HC53\n')
-sub(U + 'community/CommunitySheet.java', 'for (TLRPC.Chat chat : chatsToAddToCommunity) {', 'for (TLRPC.Chat chat : LockLists.shown(currentAccount, chatsToAddToCommunity, chat -> -chat.id)) { // NEKO:HC54')
-after(U + 'community/CommunityCreateActivity.java', '    private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {\n', '        final ArrayList<TLRPC.Chat> joinedCommunities = LockLists.shown(currentAccount, this.joinedCommunities, chat -> -chat.id); // NEKO:HC55\n')
+sub(U + 'community/CommunitySheet.java', 'for (TLGen_Chat chat : chatsToAddToCommunity) {', 'for (TLGen_Chat chat : LockLists.shown(currentAccount, chatsToAddToCommunity, chat -> -chat.id)) { // NEKO:HC54')
+after(U + 'community/CommunityCreateActivity.java', '    private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {\n', '        final ArrayList<TLGen_Chat> joinedCommunities = LockLists.shown(currentAccount, this.joinedCommunities, chat -> -chat.id); // NEKO:HC55\n')
 OLD = 'if (myBoost.peer != null && DialogObject.getPeerDialogId(myBoost.peer) != -currentChat.id'
 sub(U + 'Components/Premium/boosts/ReassignBoostBottomSheet.java', OLD + ') {', OLD + ' && !Locks.sealed(currentAccount, DialogObject.getPeerDialogId(myBoost.peer))) { // NEKO:HC56')
 OLD = 'if (infos.size() == 1'
@@ -304,7 +304,7 @@ OLD = '''
                     ReadDialog dialog'''
 sub(B, 'if (DialogObject.isFolderDialogId(did)) {' + OLD, 'if (DialogObject.isFolderDialogId(did) || Locks.isHidden(currentAccount, did) != hidden) { // NEKO:HC60' + OLD)
 sub(M + 'MusicPlayerService.java', '            if (messageObject.isFromUser()) {', '            if (Viewers.staysInside(messageObject)) { // NEKO:HC61 only the time\n            } else if (messageObject.isFromUser()) {')
-OLD = '\n                if (owner.peer_id instanceof TLRPC.TL_peerUser) {\n                    intent.setData('
+OLD = '\n                if (owner.peer_id instanceof TLGen_Peer_peerUser) {\n                    intent.setData('
 sub(M + 'MusicPlayerService.java', '            if (fromId != 0) {' + OLD, '            if (fromId != 0 && !HiddenAccounts.isHidden(messageObject.currentAccount)) { // NEKO:HC61' + OLD)
 B = U + 'Components/FragmentContextView.java'
 sub(B, '                .add(NotificationCenter.groupCallVisibilityChanged);\n', '''                .add(NotificationCenter.groupCallVisibilityChanged)
@@ -341,8 +341,8 @@ sub(U + 'Components/ChatAttachAlert.java', 'if (bot.show_in_attach_menu && Media
 sub(U + 'DialogsActivity.java', 'if (attachMenuBot.show_in_side_menu) {', 'if (attachMenuBot.show_in_side_menu && !Locks.sealed(currentAccount, attachMenuBot.bot_id)) { // NEKO:HC67')
 B = M + 'ContactsController.java'
 sub(B, 'if (forceUpdate || ownContacts.indexOfKey(userId) >= 0) {', 'if (forceUpdate || ownContacts.indexOfKey(userId) >= 0 || LockLists.isUnwritten(currentAccount, userId)) { // NEKO:HC68')
-OLD = '    private void performWriteContactsToPhoneBook() {\n        final ArrayList<TLRPC.TL_contact> contactsArray = new ArrayList<>(contacts);'
-sub(B, OLD, '    public void performWriteContactsToPhoneBook() { // NEKO:HC68\n        final ArrayList<TLRPC.TL_contact> contactsArray = LockLists.written(currentAccount); // NEKO:HC68')
+OLD = '    private void performWriteContactsToPhoneBook() {\n        final ArrayList<TLGen_Contact> contactsArray = new ArrayList<>(contacts);'
+sub(B, OLD, '    public void performWriteContactsToPhoneBook() { // NEKO:HC68\n        final ArrayList<TLGen_Contact> contactsArray = LockLists.written(currentAccount); // NEKO:HC68')
 sub(B, 'if (systemAccount == null || user == null) {', 'if (systemAccount == null || user == null || LockLists.isUnwritten(currentAccount, user.id)) { // NEKO:HC68')
 
 x.finish()

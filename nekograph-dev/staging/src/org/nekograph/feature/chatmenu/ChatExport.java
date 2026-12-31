@@ -19,6 +19,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.BulletinFactory;
 
@@ -77,17 +78,17 @@ final class ChatExport {
         }
         final int account = page.getCurrentAccount();
         final MessagesController controller = MessagesController.getInstance(account);
-        final TLRPC.ChatFull known = controller.getChatFull(-dialog);
+        final TLGen_ChatFull known = controller.getChatFull(-dialog);
         if (known != null || !ChatObject.isChannel(-dialog, account)) {
             begin(known);
             return;
         }
-        final TLRPC.TL_channels_getFullChannel ask = new TLRPC.TL_channels_getFullChannel();
+        final TLMethod_channels_getFullChannel ask = new TLMethod_channels_getFullChannel();
         ask.channel = controller.getInputChannel(-dialog);
-        ConnectionsManager.getInstance(account).sendRequest(ask, (response, error) -> AndroidUtilities.runOnUIThread(() -> begin(response instanceof TLRPC.TL_messages_chatFull ? ((TLRPC.TL_messages_chatFull) response).full_chat : null)));
+        ConnectionsManager.getInstance(account).sendRequest(ask, (response, error) -> AndroidUtilities.runOnUIThread(() -> begin(response instanceof TLGen_messages_ChatFull ? ((TLGen_messages_ChatFull) response).full_chat : null)));
     }
 
-    private void begin(TLRPC.ChatFull info) {
+    private void begin(TLGen_ChatFull info) {
         if (info != null && info.migrated_from_chat_id != 0) parts.add(-info.migrated_from_chat_id);
         parts.add(dialog);
         next(1);
@@ -96,7 +97,7 @@ final class ChatExport {
     /** The page of messages from this one on. */
     private void next(int from) {
         final long part = parts.element();
-        final TLRPC.TL_messages_getHistory history = ServerMessages.all(page.getCurrentAccount(), part, from, 100);
+        final TLMethod_messages_getHistory history = ServerMessages.all(page.getCurrentAccount(), part, from, 100);
         history.add_offset = -history.limit;
         ServerMessages.load(page.getCurrentAccount(), part, history, 0, got -> {
             if (progress.stopped) end(false);

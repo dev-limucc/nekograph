@@ -26,7 +26,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.Utilities;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Adapters.DialogsSearchAdapter;
@@ -157,8 +157,8 @@ public final class ListTest {
         final DialogsActivity page = (DialogsActivity) LaunchActivity.getLastFragment();
         proof.then(0, () -> {
                     for (int i = 1; i <= 4; i++) {
-                        final TLRPC.TL_topPeer person = new TLRPC.TL_topPeer();
-                        person.peer = new TLRPC.TL_peerUser();
+                        final TLGen_TopPeer person = new TLGen_TopPeer();
+                        person.peer = new TLGen_Peer_peerUser();
                         person.peer.user_id = 880_000_000L + i;
                         person.rating = 5 - i;
                         media.hints.add(person);

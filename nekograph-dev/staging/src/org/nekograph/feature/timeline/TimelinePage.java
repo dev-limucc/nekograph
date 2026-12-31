@@ -22,6 +22,7 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.Components.ChatActivityTopPanelLayout;
 import org.telegram.ui.Components.ItemOptions;
@@ -56,12 +57,12 @@ public final class TimelinePage extends MultiChatPage {
 
     private List<Long> channels() {
         final List<Long> ids = new ArrayList<>();
-        for (TLRPC.Dialog d : getMessagesController().getAllDialogs()) if (isShown(d)) ids.add(d.id);
+        for (TLGen_Dialog d : getMessagesController().getAllDialogs()) if (isShown(d)) ids.add(d.id);
         return ids;
     }
 
-    private boolean isShown(TLRPC.Dialog d) {
-        final TLRPC.Chat chat = d == null || d.folder_id != 0 || d.id >= 0 ? null : getMessagesController().getChat(-d.id);
+    private boolean isShown(TLGen_Dialog d) {
+        final TLGen_Chat chat = d == null || d.folder_id != 0 || d.id >= 0 ? null : getMessagesController().getChat(-d.id);
         if (!ChatObject.isChannelAndNotMegaGroup(chat) || chat.restricted || !Categories.isIn(currentAccount, category, d.id) || Locks.isGuarded(currentAccount, d.id)) return false;
         final boolean own = chat.creator || chat.admin_rights != null;
         return owner == 0 || own == (owner == 1);

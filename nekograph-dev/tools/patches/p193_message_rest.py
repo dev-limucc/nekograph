@@ -15,7 +15,7 @@ x.sub(MEDIA, '''        boolean last = traversePlaylist(currentPlayList, isPlayl
         if (stays) currentPlaylistNum = ended; // NEKO:MH5
         if (stays || last && byStop && SharedConfig.repeatMode == 0 && !forceLoopCurrentPlaylist) { // NEKO:MH5
 ''')
-x.before(CHAT, '''                if (!isQuickRepliesOrWelcomeMessagesMode() && !(obj.messageOwner.action instanceof TLRPC.TL_messageActionGeoProximityReached) && (!obj.isOut() || obj.messageOwner.from_scheduled) && chatMode != MODE_SAVED) {
+x.before(CHAT, '''                if (!isQuickRepliesOrWelcomeMessagesMode() && !(obj.messageOwner.action instanceof TLGen_MessageAction_messageActionGeoProximityReached) && (!obj.isOut() || obj.messageOwner.from_scheduled) && chatMode != MODE_SAVED) {
 ''', '''                if (reversed && placeToPaste == 0 && !messages.isEmpty() && messages.get(0).isDateObject) placeToPaste = 1; // NEKO:RP1
 ''')
 x.sub(CHAT, '''                            messagesByDaysSorted.remove(obj.dateKeyInt);
@@ -23,9 +23,9 @@ x.sub(CHAT, '''                            messagesByDaysSorted.remove(obj.dateK
 ''', '''                            messagesByDaysSorted.remove(obj.dateKeyInt);
                             int dindex = reversed ? index - 1 : index; // NEKO:RP2
 ''')
-x.sub(CHAT, '''TL_messageActionTodoAppendTasks) && !obj.messageOwner.from_scheduled) {
+x.sub(CHAT, '''_messageActionTodoAppendTasks) && !obj.messageOwner.from_scheduled) {
                     removeUnreadPlane(true);
-''', '''TL_messageActionTodoAppendTasks) && !obj.messageOwner.from_scheduled && !org.nekograph.Hook.isMultiChat(this)) { // NEKO:RP3
+''', '''_messageActionTodoAppendTasks) && !obj.messageOwner.from_scheduled && !org.nekograph.Hook.isMultiChat(this)) { // NEKO:RP3
                     removeUnreadPlane(true);
 ''')
 x.sub(CHAT, '''                    int totalItemCount = chatAdapter.getItemCount();
@@ -49,7 +49,7 @@ x.sub(CHAT, '''                            if (pagedownButtonShowedByScroll && i
                                 totalDy += nekoDown; // NEKO:RP4
 ''')
 x.after(CHAT, '''
-        sideControlsButtonsLayout = new ChatActivitySideControlsButtonsLayout(context, resourceProvider, blurredBackgroundButtonsColorProvider, glassBackgroundDrawableFactory);
+        sideControlsButtonsLayout = new ChatActivitySideControlsButtonsLayout(context, resourceProvider, blurredBackgroundSideButtonsColorProvider, glassBackgroundDrawableFactory);
 ''', '''        sideControlsButtonsLayout.newestOnTop = reversed; // NEKO:RP5
 ''')
 x.before(SIDE, '''    private int gravity = Gravity.LEFT | Gravity.BOTTOM;

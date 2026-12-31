@@ -22,6 +22,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.AvatarPreviewer;
 import org.telegram.ui.AvatarPreviewer.MenuItem;
@@ -81,7 +82,7 @@ public final class PictureTouch {
         } else {
             return false;
         }
-        final TLRPC.User past = cell instanceof ManageCell ? ((ManageCell) cell).past : null;
+        final TLGen_User past = cell instanceof ManageCell ? ((ManageCell) cell).past : null;
         final int does = past != null ? PICTURES : (id > 0 ? user : group).get();
         if (id == 0 || does == 0 || !hits(cell, holder, image, x, y)) return false;
         final BaseFragment page = page(list);
@@ -107,8 +108,8 @@ public final class PictureTouch {
 
     private static boolean open(BaseFragment page, RecyclerListView list, View holder, ImageReceiver image, long dialog, int does) {
         final long id = ChatFace.peer(page.getCurrentAccount(), dialog);
-        final TLRPC.User person = id > 0 ? page.getMessagesController().getUser(id) : null;
-        final TLRPC.Chat chat = id < 0 ? page.getMessagesController().getChat(-id) : null;
+        final TLGen_User person = id > 0 ? page.getMessagesController().getUser(id) : null;
+        final TLGen_Chat chat = id < 0 ? page.getMessagesController().getChat(-id) : null;
         if (person == null && chat == null) return false;
         final TLRPC.FileLocation picture = picture(person == null ? chat : person);
         final Runnable profile = () -> {
@@ -150,21 +151,21 @@ public final class PictureTouch {
 
     /** The big picture of a person or a chat, or null. */
     public static TLRPC.FileLocation picture(TLObject owner) {
-        if (owner instanceof TLRPC.User) return ((TLRPC.User) owner).photo == null ? null : ((TLRPC.User) owner).photo.photo_big;
-        return ((TLRPC.Chat) owner).photo == null ? null : ((TLRPC.Chat) owner).photo.photo_big;
+        if (owner instanceof TLGen_User) return ((TLGen_User) owner).photo == null ? null : ((TLGen_User) owner).photo.photo_big;
+        return ((TLGen_Chat) owner).photo == null ? null : ((TLGen_Chat) owner).photo.photo_big;
     }
 
     /** All its pictures; the first one opens out of the one in the list. */
     public static void showPictures(BaseFragment page, RecyclerListView list, View holder, ImageReceiver image, TLObject owner) {
-        final boolean person = owner instanceof TLRPC.User;
+        final boolean person = owner instanceof TLGen_User;
         final TLRPC.FileLocation picture = picture(owner);
-        final int dc = person ? ((TLRPC.User) owner).photo.dc_id : ((TLRPC.Chat) owner).photo.dc_id;
+        final int dc = person ? ((TLGen_User) owner).photo.dc_id : ((TLGen_Chat) owner).photo.dc_id;
         if (dc != 0) picture.dc_id = dc;
-        view(page, list, holder, image, person ? ((TLRPC.User) owner).id : -((TLRPC.Chat) owner).id, picture, null);
+        view(page, list, holder, image, person ? ((TLGen_User) owner).id : -((TLGen_Chat) owner).id, picture, null);
     }
 
     /** The picture of that time alone: with the person the viewer would show the one of today. */
-    private static boolean showPast(BaseFragment page, RecyclerListView list, View holder, ImageReceiver image, TLRPC.User past) {
+    private static boolean showPast(BaseFragment page, RecyclerListView list, View holder, ImageReceiver image, TLGen_User past) {
         final ImageLocation picture = ImageLocation.getForUser(page.getCurrentAccount(), past, ImageLocation.TYPE_BIG);
         if (picture != null) view(page, list, holder, image, 0, past.photo.photo_big, picture);
         return picture != null;

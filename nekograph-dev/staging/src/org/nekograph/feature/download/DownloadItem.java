@@ -4,6 +4,7 @@ import org.nekograph.feature.kept.Protection;
 import org.nekograph.feature.select.MessageActions;
 import org.telegram.messenger.MessageObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -102,7 +103,7 @@ public final class DownloadItem {
 
     /** May this message be queued? A file of its own, nothing protected, nothing that destroys itself. */
     public static boolean canAdd(MessageObject m) {
-        if (m == null || m.messageOwner == null || m.contentType != 0 || m.getId() <= 0 || m.isSending() || m.isSendError() || MessageActions.isApart(m)) return false;
+        if (m == null || m.messageOwner == null || m.contentType != ChatItemType.MESSAGE || m.getId() <= 0 || m.isSending() || m.isSendError() || MessageActions.isApart(m)) return false;
         if (m.isAnyKindOfSticker() || m.isRoundOnce() || m.isVoiceOnce() || m.isSecretMedia() || m.needDrawBluredPreview()) return false;
         if (Protection.forbids(m)) return false;
         // the picture of a link belongs to the text

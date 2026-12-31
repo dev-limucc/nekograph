@@ -18,7 +18,7 @@ import org.nekograph.settings.NekoSettingsActivity;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesController.DialogFilter;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.Components.FilterTabsView;
 import org.telegram.ui.Components.RecyclerListView;
@@ -72,9 +72,9 @@ public final class Tabs15Test {
         mc.dialogFilters.clear();
         Collections.addAll(mc.dialogFilters, main, work, personal, news);
         for (int i = 0; i < 4; i++) mc.dialogFilters.get(i).order = i;
-        final List<TLRPC.DialogFilter> server = new ArrayList<>();
+        final List<TLGen_DialogFilter> server = new ArrayList<>();
         for (int id : new int[]{WORK, PERSONAL, NEWS}) {
-            final TLRPC.TL_dialogFilter f = new TLRPC.TL_dialogFilter();
+            final TLGen_DialogFilter_dialogFilter f = new TLGen_DialogFilter_dialogFilter();
             f.id = id;
             f.emoticon = id == PERSONAL ? "👤" : null;
             server.add(f);

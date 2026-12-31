@@ -5,8 +5,8 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
 import org.telegram.tgnet.tl.TL_iv;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ArticleViewer;
 import org.telegram.ui.ChannelAdminLogActivity;
@@ -108,7 +108,7 @@ public final class LinkCheckTest {
 
     /** The newest messages of a chat become links, and links open in the browser of Telegram. */
     public static void fill(int account, long dialog) throws Exception {
-        final TLRPC.TL_messages_messages list = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages list = new TLGen_messages_Messages_messages();
         for (int i = 0; i < SENT.length; i++) {
             final int above = SENT.length - 1 - i;
             final TLRPC.TL_message m = new TLRPC.TL_message();
@@ -127,7 +127,7 @@ public final class LinkCheckTest {
         MessagesStorage.getInstance(account).putMessages(list, dialog, -1, 0, false, 0, 0);
         final Field settings = MessagesController.class.getDeclaredField("webBrowserSettings");
         settings.setAccessible(true);
-        settings.set(MessagesController.getInstance(account), new TL_account.TL_webBrowserSettings());
+        settings.set(MessagesController.getInstance(account), new TLGen_account_WebBrowserSettings_webBrowserSettings());
     }
 
     /** Every way to open an address, the questions of Telegram among them. An honest one gets the question of Telegram as before. */
@@ -160,11 +160,11 @@ public final class LinkCheckTest {
         final TL_iv.textUrl link = new TL_iv.textUrl();
         link.text = text("Take your gift now");
         link.url = "https://telegram-gift.example.com";
-        final TLRPC.TL_webPage page = new TLRPC.TL_webPage();
+        final TLGen_WebPage_webPage page = new TLGen_WebPage_webPage();
         page.id = 790001;
         page.url = page.display_url = "https://example.com/article";
         page.site_name = page.title = "Example";
-        page.cached_page = new TL_iv.TL_page();
+        page.cached_page = new TLGen_Page_page();
         page.cached_page.url = page.url;
         page.cached_page.blocks.add(paragraph(text("An article.")));
         page.cached_page.blocks.add(paragraph(link));

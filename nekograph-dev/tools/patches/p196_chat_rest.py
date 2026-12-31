@@ -26,8 +26,8 @@ x.sub(UI + 'ChatActivity.java', 'if (org.nekograph.Hook.noUserThemes()) return f
 x.sub(UI + 'ChatActivity.java', '            setCurrentTheme(chatTheme, newWallpaper, animated, forceDark, false);\n',
       '            setCurrentTheme(' + ONLY_OWN + 'dialog_id) ? null : chatTheme, newWallpaper, animated, forceDark, false); // NEKO:RV4\n')
 
-x.sub(UI + 'ChatActivity.java', '        if (minDateChild != null) {\n            boolean showFloatingView = false;\n',
-      '        if (minDateChild != null && org.nekograph.Hook.showsDate()) { // NEKO:RV5\n            boolean showFloatingView = false;\n')
+x.sub(UI + 'ChatActivity.java', '        if (minDateChild != null) {\n            // the floating date rests',
+      '        if (minDateChild != null && org.nekograph.Hook.showsDate()) { // NEKO:RV5\n            // the floating date rests')
 
 x.after(UI + 'ChatActivity.java', '        migrated_to = arguments.getInt("migrated_to", 0);\n', '''        if (startLoadFromMessageId != 0 && arguments.getLong("migrated_to", 0) != 0 && !isThreadChat()) { // NEKO:RV6
             // a message from before the group was upgraded: the chat opens as always and goes there as its own search does

@@ -12,6 +12,7 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.Components.BulletinFactory;
@@ -67,8 +68,8 @@ public final class MemberFilter {
     }
 
     /** Some kinds the server can pick out itself. */
-    public TLRPC.ChannelParticipantsFilter server(TLRPC.ChannelParticipantsFilter official) {
-        return official instanceof TLRPC.TL_channelParticipantsRecent ? Members.filter(kind) : official;
+    public TLGen_ChannelParticipantsFilter server(TLGen_ChannelParticipantsFilter official) {
+        return official instanceof TLGen_ChannelParticipantsFilter_channelParticipantsRecent ? Members.filter(kind) : official;
     }
 
     /** Before the page counts its rows. */
@@ -82,7 +83,7 @@ public final class MemberFilter {
     }
 
     public boolean hasMore() {
-        final TLRPC.Chat group = page.getMessagesController().getChat(chat);
+        final TLGen_Chat group = page.getMessagesController().getChat(chat);
         return !end && ChatObject.isChannel(group) && (group.participants_count == 0 || group.participants_count > Members.PART);
     }
 
@@ -108,7 +109,7 @@ public final class MemberFilter {
         if (loading || busy.getAsBoolean()) return;
         final int asked = round;
         loading = true;
-        Members.load(page, chat, server(new TLRPC.TL_channelParticipantsRecent()), offset, (part, error) -> {
+        Members.load(page, chat, server(new TLGen_ChannelParticipantsFilter_channelParticipantsRecent()), offset, (part, error) -> {
             if (asked != round) return;
             loading = false;
             end = part == null || part.participants.isEmpty();

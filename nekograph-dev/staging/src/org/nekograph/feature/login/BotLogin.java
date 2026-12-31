@@ -13,8 +13,8 @@ import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.InputSerializedData;
 import org.telegram.tgnet.OutputSerializedData;
-import org.telegram.tgnet.TLObject;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.TLMethod;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.BulletinFactory;
@@ -24,12 +24,17 @@ final class BotLogin {
 
     private static final String TOKEN = "\\d{5,16}:[\\w-]{30,}";
 
-    private static final class Request extends TLObject {
+    private static final class Request extends TLMethod<TLGen_auth_Authorization> {
         String token;
 
         @Override
-        public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
-            return TLRPC.auth_Authorization.TLdeserialize(stream, constructor, exception);
+        public String getName() {
+            return "auth.importBotAuthorization";
+        }
+
+        @Override
+        public TLGen_auth_Authorization deserializeResponseT(InputSerializedData stream, int constructor, boolean exception) {
+            return TLGen_auth_Authorization.TLdeserialize(stream, constructor, exception);
         }
 
         @Override
@@ -45,7 +50,7 @@ final class BotLogin {
     private BotLogin() {
     }
 
-    static void ask(BaseFragment page, int account, Utilities.Callback<TLRPC.TL_auth_authorization> onAuthorized) {
+    static void ask(BaseFragment page, int account, Utilities.Callback<TLGen_auth_Authorization_authorization> onAuthorized) {
         TextPrompt.explained(page, getString(R.string.NekoBotLogin), getString(R.string.NekoBotLoginInfo), R.string.NekoBotLoginYes, TextPrompt.ADDRESS, token -> {
             if (!token.matches(TOKEN)) return false;
             final int here = find(account, Long.parseLong(token.substring(0, token.indexOf(':'))));
@@ -65,7 +70,7 @@ final class BotLogin {
         return -1;
     }
 
-    private static void send(BaseFragment page, int account, String token, Utilities.Callback<TLRPC.TL_auth_authorization> onAuthorized) {
+    private static void send(BaseFragment page, int account, String token, Utilities.Callback<TLGen_auth_Authorization_authorization> onAuthorized) {
         final Request request = new Request();
         request.token = token;
         final Progress progress = new Progress(page);
@@ -73,7 +78,7 @@ final class BotLogin {
         ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             progress.hide();
             if (progress.stopped || page.getParentActivity() == null) return;
-            if (response instanceof TLRPC.TL_auth_authorization) onAuthorized.run((TLRPC.TL_auth_authorization) response);
+            if (response instanceof TLGen_auth_Authorization_authorization) onAuthorized.run((TLGen_auth_Authorization_authorization) response);
             else failed(page, error == null || error.text == null ? "" : error.text);
         }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagTryDifferentDc | ConnectionsManager.RequestFlagEnableUnauthorized);
     }

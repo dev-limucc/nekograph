@@ -16,6 +16,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.Components.BulletinFactory;
 
 import java.util.ArrayList;
@@ -49,7 +50,7 @@ public final class FavoriteMessages {
     }
 
     public static boolean canMark(MessageObject m) {
-        return m.getRealId() > 0 && !MessageActions.isApart(m) && m.contentType == 0 && !m.isSponsored() && !DialogObject.isEncryptedDialog(m.getDialogId());
+        return m.getRealId() > 0 && !MessageActions.isApart(m) && m.contentType == ChatItemType.MESSAGE && !m.isSponsored() && !DialogObject.isEncryptedDialog(m.getDialogId());
     }
 
     public static boolean canMark(BaseFragment page, List<MessageObject> messages) {

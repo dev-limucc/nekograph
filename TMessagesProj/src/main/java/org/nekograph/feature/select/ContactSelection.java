@@ -15,7 +15,7 @@ import org.nekograph.feature.people.DevicePicture;
 import org.nekograph.feature.people.WatchPage;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
@@ -57,7 +57,7 @@ public final class ContactSelection {
     }
 
     /** Not each icon fits everybody, and two of them say what they would do now. */
-    public static void changed(BaseFragment page, SimpleActionBarMenu bar, LongSparseArray<TLRPC.User> selected) {
+    public static void changed(BaseFragment page, SimpleActionBarMenu bar, LongSparseArray<TLGen_User> selected) {
         final View edit = ListSelection.find(bar, EDIT), hide = ListSelection.find(bar, HIDE), block = ListSelection.find(bar, BLOCK), dots = ListSelection.find(bar, DOTS);
         final boolean one = selected.size() == 1;
         if (one) Blocked.load(page.getCurrentAccount());
@@ -69,26 +69,26 @@ public final class ContactSelection {
         ((ActionBarMenuItem) dots).setSubItemShown(SPECIAL, one);
     }
 
-    private static ArrayList<TLRPC.User> users(LongSparseArray<TLRPC.User> selected) {
-        final ArrayList<TLRPC.User> users = new ArrayList<>();
+    private static ArrayList<TLGen_User> users(LongSparseArray<TLGen_User> selected) {
+        final ArrayList<TLGen_User> users = new ArrayList<>();
         for (int i = 0; i < selected.size(); i++) users.add(selected.valueAt(i));
         return users;
     }
 
-    private static List<Long> ids(LongSparseArray<TLRPC.User> selected) {
+    private static List<Long> ids(LongSparseArray<TLGen_User> selected) {
         final List<Long> ids = new ArrayList<>();
         for (int i = 0; i < selected.size(); i++) ids.add(selected.keyAt(i));
         return ids;
     }
 
     /** True when the click was one of ours. */
-    public static boolean click(BaseFragment page, int id, RecyclerView.Adapter<?> list, LongSparseArray<TLRPC.User> selected, Runnable changed, Runnable close) {
+    public static boolean click(BaseFragment page, int id, RecyclerView.Adapter<?> list, LongSparseArray<TLGen_User> selected, Runnable changed, Runnable close) {
         if (id == ListSelection.ALL) {
             (all(list, selected) ? changed : close).run();
             return true;
         }
         if (id < EDIT || id > HIDE) return false;
-        final ArrayList<TLRPC.User> users = users(selected);
+        final ArrayList<TLGen_User> users = users(selected);
         if (id == EDIT && users.size() == 1) {
             final Bundle args = new Bundle();
             args.putLong("user_id", users.get(0).id);
@@ -109,7 +109,7 @@ public final class ContactSelection {
             WatchPage.askKinds(page, users.get(0).id);
             close.run();
         } else if (id == SHORTCUT) {
-            for (TLRPC.User user : users) page.getMediaDataController().installShortcut(user.id, MediaDataController.SHORTCUT_TYPE_USER_OR_CHAT);
+            for (TLGen_User user : users) page.getMediaDataController().installShortcut(user.id, MediaDataController.SHORTCUT_TYPE_USER_OR_CHAT);
             close.run();
         } else if (id == PICTURE) {
             DevicePicture.ask(page, users, close);
@@ -118,7 +118,7 @@ public final class ContactSelection {
     }
 
     /** Every contact the list shows now; people from the global search are not contacts. False when all of them were selected before. */
-    private static boolean all(RecyclerView.Adapter<?> list, LongSparseArray<TLRPC.User> selected) {
+    private static boolean all(RecyclerView.Adapter<?> list, LongSparseArray<TLGen_User> selected) {
         final int before = selected.size();
         for (int i = 0, n = list.getItemCount(); i < n; i++) {
             Object row = null;
@@ -129,7 +129,7 @@ public final class ContactSelection {
                 final int section = sections.getSectionForPosition(i), place = sections.getPositionInSectionForPosition(i);
                 if (section >= 0 && place >= 0) row = sections.getItem(section, place);
             }
-            if (row instanceof TLRPC.User && ((TLRPC.User) row).contact) selected.put(((TLRPC.User) row).id, (TLRPC.User) row);
+            if (row instanceof TLGen_User && ((TLGen_User) row).contact) selected.put(((TLGen_User) row).id, (TLGen_User) row);
         }
         if (selected.size() == before) return false;
         list.notifyDataSetChanged();

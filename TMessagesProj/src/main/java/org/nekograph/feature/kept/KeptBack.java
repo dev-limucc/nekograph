@@ -13,6 +13,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -30,7 +31,7 @@ final class KeptBack {
     /** On the thread of the storage. It comes into its chat like every new message, so the list of chats, the counter and the notification agree. */
     static void arrive(int account, TLRPC.Message m) {
         final MessagesStorage storage = MessagesStorage.getInstance(account);
-        final TLRPC.Chat chat = m.dialog_id < 0 ? storage.getChat(-m.dialog_id) : null;
+        final TLGen_Chat chat = m.dialog_id < 0 ? storage.getChat(-m.dialog_id) : null;
         final boolean listed = !StoredMessages.numbers(account, "SELECT 1 FROM dialogs WHERE did=" + m.dialog_id).isEmpty();
         // a topic would take it for its last message, and about a chat that is not in the list the server would be asked
         if (!listed || m.reply_to != null || ChatObject.isForum(chat) || ChatObject.isMonoForum(chat)) {
@@ -111,7 +112,7 @@ final class KeptBack {
 
     /** Like old history: nothing is counted and no gap is closed. last: one of them is the newest of the chat. */
     private static void store(int account, long dialog, List<TLRPC.Message> messages, boolean last) {
-        final TLRPC.TL_messages_messages page = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages page = new TLGen_messages_Messages_messages();
         for (TLRPC.Message m : messages) {
             m.unread = m.media_unread = false;
             page.messages.add(m);
@@ -122,9 +123,9 @@ final class KeptBack {
 
     /** On the main thread. The server does not have these messages any more: they are not pinned in their chat and give it no keyboard. */
     static void detach(int account, long dialog, Collection<Integer> ids) {
-        final TLRPC.ChatFull group = MessagesController.getInstance(account).getChatFull(-dialog);
+        final TLGen_ChatFull group = MessagesController.getInstance(account).getChatFull(-dialog);
         if (group != null && ids.contains(group.pinned_msg_id)) group.pinned_msg_id = 0;
-        final TLRPC.UserFull person = MessagesController.getInstance(account).getUserFull(dialog);
+        final TLGen_UserFull person = MessagesController.getInstance(account).getUserFull(dialog);
         if (person != null && ids.contains(person.pinned_msg_id)) person.pinned_msg_id = 0;
         final MessagesStorage storage = MessagesStorage.getInstance(account);
         final String chat = " WHERE uid=" + dialog;

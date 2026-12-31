@@ -13,7 +13,7 @@ import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.RequestDelegateTimestamp;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_aicompose;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Components.AiAlways;
 import org.telegram.ui.Components.BulletinFactory;
 
@@ -49,15 +49,15 @@ public final class AiRequests {
 
     /** true: the request is answered here and does not go to Telegram. */
     public static boolean answer(int account, int token, TLObject request, RequestDelegate done, RequestDelegateTimestamp doneAt) {
-        final boolean compose = request instanceof TLRPC.TL_messages_composeMessageWithAI;
-        if (!compose && !(request instanceof TLRPC.TL_messages_summarizeText) || !isOn()) return false;
+        final boolean compose = request instanceof TLMethod_messages_composeMessageWithAI;
+        if (!compose && !(request instanceof TLMethod_messages_summarizeText) || !isOn()) return false;
         final long id = id(account, token);
         final Job job = new Job();
         jobs.put(id, job);
         final Consumer<TLObject> reply = result -> finish(id, job, result, null, done, doneAt);
         final Consumer<String> fail = error -> finish(id, job, null, error, done, doneAt);
-        if (compose) compose(account, job, (TLRPC.TL_messages_composeMessageWithAI) request, reply, fail);
-        else summarize(account, job, (TLRPC.TL_messages_summarizeText) request, reply, error -> {
+        if (compose) compose(account, job, (TLMethod_messages_composeMessageWithAI) request, reply, fail);
+        else summarize(account, job, (TLMethod_messages_summarizeText) request, reply, error -> {
             // Telegram's page says nothing when a summary fails
             BulletinFactory.global().createErrorBulletin(error).show();
             fail.accept(error);
@@ -97,18 +97,17 @@ public final class AiRequests {
         if (job.canceled) job.call.cancel();
     }
 
-    private static void compose(int account, Job job, TLRPC.TL_messages_composeMessageWithAI request, Consumer<TLObject> reply, Consumer<String> fail) {
+    private static void compose(int account, Job job, TLMethod_messages_composeMessageWithAI request, Consumer<TLObject> reply, Consumer<String> fail) {
         final TLRPC.TL_textWithEntities before = request.text;
         start(job, task(account, request), before, after -> Utilities.globalQueue.postRunnable(() -> {
-            final TLRPC.TL_composedMessageWithAI result = new TLRPC.TL_composedMessageWithAI();
+            final TLGen_messages_ComposedMessageWithAI result = new TLGen_messages_ComposedMessageWithAI();
             result.result_text = after;
             result.diff_text = request.proofread ? AiDiff.of(before, after) : null;
-            if (result.diff_text != null) result.flags |= TLObject.FLAG_0;
             reply.accept(result);
         }), fail);
     }
 
-    private static String task(int account, TLRPC.TL_messages_composeMessageWithAI request) {
+    private static String task(int account, TLMethod_messages_composeMessageWithAI request) {
         final StringBuilder task = new StringBuilder();
         if (request.proofread) task.append("Correct the spelling, the grammar and the punctuation. Change nothing that is right; if all is right, give the text back as it is. ");
         final String style = style(account, request.tone);
@@ -121,18 +120,18 @@ public final class AiRequests {
     }
 
     /** null: no style is asked for. */
-    private static String style(int account, TL_aicompose.InputAiComposeTone tone) {
-        if (tone instanceof TL_aicompose.inputAiComposeToneSingleUse) return ((TL_aicompose.inputAiComposeToneSingleUse) tone).custom_prompt;
-        final TL_aicompose.AiComposeTone known = AiAlways.findTone(account, tone);
-        if (known instanceof TL_aicompose.TL_aiComposeTone) {
-            final TL_aicompose.TL_aiComposeTone own = (TL_aicompose.TL_aiComposeTone) known;
+    private static String style(int account, TLGen_InputAiComposeTone tone) {
+        if (tone instanceof TLGen_InputAiComposeTone_inputAiComposeToneSingleUse) return ((TLGen_InputAiComposeTone_inputAiComposeToneSingleUse) tone).custom_prompt;
+        final TLGen_AiComposeTone known = AiAlways.findTone(account, tone);
+        if (known instanceof TLGen_AiComposeTone_aiComposeTone) {
+            final TLGen_AiComposeTone_aiComposeTone own = (TLGen_AiComposeTone_aiComposeTone) known;
             if (!TextUtils.isEmpty(own.prompt)) return own.prompt;
             // somebody else's style shows only its name and an example
-            final TL_aicompose.aiComposeToneExample example = own.example_english;
+            final TLGen_AiComposeToneExample example = own.example_english;
             return own.title + (example == null || example.from == null || example.to == null ? "" : "\nExample before: " + example.from.text + "\nExample after: " + example.to.text);
         }
-        if (tone instanceof TL_aicompose.inputAiComposeToneDefault) {
-            final String name = ((TL_aicompose.inputAiComposeToneDefault) tone).tone;
+        if (tone instanceof TLGen_InputAiComposeTone_inputAiComposeToneDefault) {
+            final String name = ((TLGen_InputAiComposeTone_inputAiComposeToneDefault) tone).tone;
             return TextUtils.isEmpty(name) ? null : name.equals("voice") ? "Clean written text made from speech: leave out filler words, false starts and repetitions, set the punctuation, change nothing else." : name;
         }
         return tone == null ? null : "clear and natural";
@@ -142,7 +141,7 @@ public final class AiRequests {
         return Locale.forLanguageTag(code.replace('_', '-')).getDisplayName(Locale.ENGLISH) + " (" + code + ")";
     }
 
-    private static void summarize(int account, Job job, TLRPC.TL_messages_summarizeText request, Consumer<TLObject> reply, Consumer<String> fail) {
+    private static void summarize(int account, Job job, TLMethod_messages_summarizeText request, Consumer<TLObject> reply, Consumer<String> fail) {
         final long dialog = DialogObject.getPeerDialogId(request.peer);
         final String language = request.to_lang == null ? AiSettings.languageRule("the text") : "Answer in " + language(request.to_lang) + ".";
         final String from = "SELECT data, mid, uid, date FROM %s WHERE uid = " + dialog + " AND mid = " + request.id;

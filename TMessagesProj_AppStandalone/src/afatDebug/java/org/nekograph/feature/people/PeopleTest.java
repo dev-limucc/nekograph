@@ -27,7 +27,7 @@ import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.Vector;
-import org.telegram.tgnet.tl.TL_update;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.SimpleActionBarMenuItem;
 import org.telegram.ui.LaunchActivity;
@@ -133,12 +133,12 @@ public final class PeopleTest {
         for (String one : news.split(" ")) {
             final String[] part = one.substring(1).split("@");
             final int at = zero + Integer.parseInt(part[0]), told = part.length == 1 ? at : zero + Integer.parseInt(part[1]);
-            OnlineTimes.status(account, person, one.charAt(0) == '?' ? new TLRPC.TL_userStatusRecently() : status(one.charAt(0) == '+', at), told);
+            OnlineTimes.status(account, person, one.charAt(0) == '?' ? new TLGen_UserStatus_userStatusRecently() : status(one.charAt(0) == '+', at), told);
         }
     }
 
-    private static TLRPC.UserStatus status(boolean online, int at) {
-        final TLRPC.UserStatus status = online ? new TLRPC.TL_userStatusOnline() : new TLRPC.TL_userStatusOffline();
+    private static TLGen_UserStatus status(boolean online, int at) {
+        final TLGen_UserStatus status = online ? new TLGen_UserStatus_userStatusOnline() : new TLGen_UserStatus_userStatusOffline();
         status.expires = online ? at + 300 : at;
         return status;
     }
@@ -161,7 +161,7 @@ public final class PeopleTest {
         Watch.setTracked(account, update, true);
         Watch.setTracked(account, user, true);
         send(account, online(account, update));
-        final TLRPC.User fresh = person(61, "Fresh", "fresh_61", false);
+        final TLGen_User fresh = person(61, "Fresh", "fresh_61", false);
         fresh.status = status(true, now(account));
         MessagesController.getInstance(account).putUser(fresh, false);
         later(800, () -> {
@@ -214,7 +214,7 @@ public final class PeopleTest {
         final long contact = FIRST + 70, stranger = FIRST + 71, chat = LIST + 2, bot = LIST + 9;
         mc.putUser(person(70, "Contact", "contact_70", true), false);
         mc.putUser(person(71, "Stranger", "stranger_71", false), false);
-        final TLRPC.TL_contact row = new TLRPC.TL_contact();
+        final TLGen_Contact row = new TLGen_Contact();
         row.user_id = contact;
         ContactsController.getInstance(account).contactsDict.put(contact, row);
         OnlineTimes.whose.set(1);
@@ -256,15 +256,15 @@ public final class PeopleTest {
                     PersonEvents.listen(changes);
                     ContactsController.getInstance(account).reloadContactsStatusesMaybe(true);
                 })
-                .until(3000, () -> Proof.asked(account, TLRPC.TL_contacts_getStatuses.class) != null)
-                .then(0, () -> Proof.answer(account, TLRPC.TL_contacts_getStatuses.class, statuses(first, now - 5000)))
+                .until(3000, () -> Proof.asked(account, TLMethod_contacts_getStatuses.class) != null)
+                .then(0, () -> Proof.answer(account, TLMethod_contacts_getStatuses.class, statuses(first, now - 5000)))
                 .then(1000, () -> {
                     seen(account, first, "a status that Telegram has asked for by itself is written down");
                     Check.same("the page of the times is told, the page of the changes is not", "1 0", called[0] + " " + called[1]);
                     ContactsController.getInstance(account).reloadContactsStatusesMaybe(true);
                 })
-                .until(3000, () -> Proof.asked(account, TLRPC.TL_contacts_getStatuses.class) != null)
-                .then(0, () -> Proof.answer(account, TLRPC.TL_contacts_getStatuses.class, statuses(first, now - 5000)))
+                .until(3000, () -> Proof.asked(account, TLMethod_contacts_getStatuses.class) != null)
+                .then(0, () -> Proof.answer(account, TLMethod_contacts_getStatuses.class, statuses(first, now - 5000)))
                 .then(1000, () -> {
                     Check.same("the same status again: no page is told", "1 0", called[0] + " " + called[1]);
                     OnlineTimes.unlisten(times);
@@ -272,8 +272,8 @@ public final class PeopleTest {
                     Watch.tracker.set(false);
                     ContactsController.getInstance(account).reloadContactsStatusesMaybe(true);
                 })
-                .until(3000, () -> Proof.asked(account, TLRPC.TL_contacts_getStatuses.class) != null)
-                .then(0, () -> Proof.answer(account, TLRPC.TL_contacts_getStatuses.class, statuses(second, now - 4000)))
+                .until(3000, () -> Proof.asked(account, TLMethod_contacts_getStatuses.class) != null)
+                .then(0, () -> Proof.answer(account, TLMethod_contacts_getStatuses.class, statuses(second, now - 4000)))
                 .then(800, () -> {
                     rows(account, second, got -> Check.same("nothing is written while the tracker is off", "", got));
                     Watch.tracker.set(true);
@@ -288,11 +288,11 @@ public final class PeopleTest {
                 });
     }
 
-    private static Vector<TLRPC.TL_contactStatus> statuses(long person, int seen) {
-        final TLRPC.TL_contactStatus one = new TLRPC.TL_contactStatus();
+    private static Vector<TLGen_ContactStatus> statuses(long person, int seen) {
+        final TLGen_ContactStatus one = new TLGen_ContactStatus();
         one.user_id = person;
         one.status = status(false, seen);
-        final Vector<TLRPC.TL_contactStatus> all = new Vector<>(TLRPC.TL_contactStatus::TLdeserialize);
+        final Vector<TLGen_ContactStatus> all = new Vector<>(TLGen_ContactStatus::TLdeserialize);
         all.objects.add(one);
         return all;
     }
@@ -362,7 +362,7 @@ public final class PeopleTest {
     /** "Comes online" is told once for each time. */
     private static Proof notices(int account) {
         final long person = FIRST + 74;
-        final TLRPC.User ann = person(74, "Ann", "ann_74", true);
+        final TLGen_User ann = person(74, "Ann", "ann_74", true);
         return new Proof("notices")
                 .then(0, () -> {
                     MessagesController.getInstance(account).putUser(ann, false);
@@ -389,8 +389,8 @@ public final class PeopleTest {
                 });
     }
 
-    private static TLRPC.Update online(int account, long person) {
-        final TL_update.TL_updateUserStatus news = new TL_update.TL_updateUserStatus();
+    private static TLGen_Update online(int account, long person) {
+        final TLGen_Update_updateUserStatus news = new TLGen_Update_updateUserStatus();
         news.user_id = person;
         news.status = status(true, now(account));
         return news;
@@ -414,8 +414,8 @@ public final class PeopleTest {
     // endregion
     // region changes
 
-    private static TLRPC.User person(int i, String name, String login, boolean contact) {
-        final TLRPC.TL_user u = new TLRPC.TL_user();
+    private static TLGen_User person(int i, String name, String login, boolean contact) {
+        final TLGen_User_user u = new TLGen_User_user();
         u.id = FIRST + i;
         u.access_hash = i;
         u.first_name = name;
@@ -425,27 +425,28 @@ public final class PeopleTest {
         return u;
     }
 
-    private static void send(int account, TLRPC.Update... updates) {
-        final ArrayList<TLRPC.Update> all = new ArrayList<>(Arrays.asList(updates));
+    private static void send(int account, TLGen_Update... updates) {
+        final ArrayList<TLGen_Update> all = new ArrayList<>(Arrays.asList(updates));
         Utilities.stageQueue.postRunnable(() -> MessagesController.getInstance(account).processUpdateArray(all, null, null, false, 0));
     }
 
     /** The person has this name and a new username. */
-    private static TLRPC.Update named(long person, String name) {
-        final TL_update.TL_updateUserName update = new TL_update.TL_updateUserName();
+    private static TLGen_Update named(long person, String name) {
+        final TLGen_Update_updateUserName update = new TLGen_Update_updateUserName();
         update.user_id = person;
         update.first_name = name;
         update.last_name = "";
-        final TLRPC.TL_username login = new TLRPC.TL_username();
+        final TLGen_Username login = new TLGen_Username();
         login.active = true;
         login.username = "new_" + person % 100;
         update.usernames.add(login);
         return update;
     }
 
-    private static TLRPC.Update pictured(int i, boolean mine) {
-        final TL_update.TL_updateUserPhoto update = new TL_update.TL_updateUserPhoto();
-        update.user_id = FIRST + i;
+    /** The server tells a new photo with the person, no longer with an update of its own (Telegram 13.5.0). */
+    private static TLGen_User pictured(int i, boolean mine) {
+        final TLGen_User update = person(i, "Ann", "old_" + i, false);
+        update.flags |= 32;
         update.photo = new TLRPC.TL_userProfilePhoto();
         update.photo.photo_id = 7777;
         update.photo.personal = mine;
@@ -454,21 +455,21 @@ public final class PeopleTest {
         return update;
     }
 
-    private static void store(int account, TLRPC.User... people) {
+    private static void store(int account, TLGen_User... people) {
         MessagesStorage.getInstance(account).putUsersAndChats(new ArrayList<>(Arrays.asList(people)), null, true, true);
     }
 
     private static void log(int account) {
         final MessagesController mc = MessagesController.getInstance(account);
-        for (int i = 10; i < 14; i++) mc.putUser(person(i, "Ann", "old_" + i, i == 10), false);
-        send(account, named(FIRST + 10, "Renamed"), named(FIRST + 11, "Renamed"), pictured(12, true), pictured(13, false));
+        for (int i = 10; i < 12; i++) mc.putUser(person(i, "Ann", "old_" + i, i == 10), false);
+        send(account, named(FIRST + 10, "Renamed"), named(FIRST + 11, "Renamed"));
         // people who are only in Telegram's database
-        store(account, person(14, "Ann", "old_14", false), person(15, "Ann", "old_15", false), person(16, "Ann", "old_16", true), person(18, "Ann", "old_18", false));
+        store(account, person(12, "Ann", "old_12", false), person(13, "Ann", "old_13", false), person(14, "Ann", "old_14", false), person(15, "Ann", "old_15", false), person(16, "Ann", "old_16", true), person(18, "Ann", "old_18", false));
         MessagesStorage.getInstance(account).getStorageQueue().postRunnable(() -> later(0, () -> {
-            final TLRPC.User met = person(14, "Eve", "old_14", false), fresh = person(17, "Eve", "new_17", false);
+            final TLGen_User met = person(14, "Eve", "old_14", false), fresh = person(17, "Eve", "new_17", false);
             mc.putUser(met, false);
             mc.putUser(fresh, false);
-            store(account, met, fresh, person(15, "Eve", "old_15", false), person(16, "Eve", "new_16", true));
+            store(account, pictured(12, true), pictured(13, false), met, fresh, person(15, "Eve", "old_15", false), person(16, "Eve", "new_16", true));
             send(account, named(FIRST + 18, "Renamed"));
         }));
         later(1500, () -> NekoDb.queue.postRunnable(() -> {
@@ -596,7 +597,7 @@ public final class PeopleTest {
 
     /** Without an owner every profile counts as the own one. */
     private static void owner(int account, boolean there) {
-        final TLRPC.TL_user owner = new TLRPC.TL_user();
+        final TLGen_User_user owner = new TLGen_User_user();
         owner.id = 1;
         try {
             org.nekograph.Proof.put(org.telegram.messenger.UserConfig.getInstance(account), "currentUser", there ? owner : null);

@@ -9,6 +9,7 @@ import org.nekograph.feature.download.SaveTest;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.LaunchActivity;
 
@@ -92,7 +93,7 @@ public final class ExportTest {
         m.date = 1766600000 + id * 60;
         m.message = text;
         m.dialog_id = 880000001;
-        m.peer_id = new TLRPC.TL_peerUser();
+        m.peer_id = new TLGen_Peer_peerUser();
         m.peer_id.user_id = 880000001;
         m.from_id = m.peer_id;
         m.media = new TLRPC.TL_messageMediaEmpty();

@@ -4,7 +4,6 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
@@ -27,6 +26,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.messenger.TranslateController;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.ActionBar.ServiceType;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.ChatActivity;
@@ -212,13 +212,11 @@ public final class SideButtons {
         this.x = x;
         bottom = y;
         this.y = place();
-        final Paint paint = cell.getThemedPaint(Theme.key_paint_chatActionBackground), selected = cell.getThemedPaint(Theme.key_paint_chatActionBackgroundSelected);
-        cell.applyServiceShaderMatrix();
+        cell.setServicePosition();
         for (int i = 0, n = count(); i < n; i++) {
             if (quick && there != (i == held)) continue;
             final float cx = x + dp(16), cy = top(i) + dp(16);
-            canvas.drawCircle(cx, cy, dp(16), pressed == i ? selected : paint);
-            if (cell.hasGradientService()) canvas.drawCircle(cx, cy, dp(16), Theme.chat_actionBackgroundGradientDarkenPaint);
+            canvas.drawCircle(cx, cy, dp(16), cell.getServicePaint(pressed == i ? ServiceType.ACTION_SELECTED : ServiceType.ACTION, 1f));
             rect.set(cx - dp(16), cy - dp(16), cx + dp(16), cy + dp(16));
             GlassRim.light(canvas, rect, 1);
             final Drawable icon = icon(i);

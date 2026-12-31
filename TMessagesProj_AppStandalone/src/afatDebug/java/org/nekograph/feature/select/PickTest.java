@@ -4,7 +4,7 @@ import android.view.View;
 
 import org.nekograph.Proof;
 import org.telegram.messenger.MessagesController;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Cells.ProfileSearchCell;
 import org.telegram.ui.Components.RecyclerListView;
@@ -24,7 +24,7 @@ public final class PickTest {
 
     public static String run(int account) {
         final MessagesController chats = MessagesController.getInstance(account);
-        final TLRPC.Chat first = chats.getChat(990_003L), second = chats.getChat(990_007L);
+        final TLGen_Chat first = chats.getChat(990_003L), second = chats.getChat(990_007L);
         // made-up groups allow nothing to a mere member
         first.creator = second.creator = true;
         chats.sortDialogs(null);
@@ -48,7 +48,7 @@ public final class PickTest {
                 .run();
     }
 
-    private static void tap(TLRPC.Chat chat) {
+    private static void tap(TLGen_Chat chat) {
         final View row = Proof.find(LaunchActivity.getLastFragment().getFragmentView(), v -> v instanceof ProfileSearchCell && ((ProfileSearchCell) v).getDialogId() == -chat.id);
         final RecyclerListView list = (RecyclerListView) row.getParent();
         list.clickItem(row, list.getChildAdapterPosition(row));

@@ -24,8 +24,9 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.Bulletin;
 import org.telegram.ui.Components.FilterTabsView;
@@ -189,7 +190,7 @@ public final class SmallTest {
     private static void id(int account) {
         final ChatActivity chat = (ChatActivity) LaunchActivity.getLastFragment();
         for (MessageObject message : chat.messages) {
-            if (message.contentType != 0 || message.getRealId() <= 0) continue;
+            if (message.contentType != ChatItemType.MESSAGE || message.getRealId() <= 0) continue;
             final String name = getString(R.string.NekoCopyId) + " (#" + message.getRealId() + ")";
             final List<Integer> options = new ArrayList<>();
             Check.same("\"Copy ID\" is hidden at first", false, names(chat, message, options).contains(name));
@@ -217,7 +218,7 @@ public final class SmallTest {
 
     /** The own number on the pages that show it. The account lives in memory only. */
     private static void number(int account) {
-        final TLRPC.User me = new TLRPC.TL_user();
+        final TLGen_User me = new TLGen_User_user();
         me.id = 880_000_199L;
         me.first_name = "Me";
         me.phone = PHONE;

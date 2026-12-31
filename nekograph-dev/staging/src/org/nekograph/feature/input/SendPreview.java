@@ -13,6 +13,7 @@ import org.telegram.messenger.MessagePreviewParams;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow;
@@ -77,7 +78,7 @@ public final class SendPreview {
 
     public static MessagePreviewParams.Messages fill(ActionBarPopupWindow.ActionBarPopupWindowLayout menu, ChatActivity chat, MessagePreviewParams shown, MessagePreviewView view) {
         final ChatActivityEnterView field = chat.getChatActivityEnterView();
-        final TLRPC.User user = chat.getCurrentUser();
+        final TLGen_User user = chat.getCurrentUser();
         final boolean self = UserObject.isUserSelf(user);
         add(menu, chat, view, R.drawable.msg_send, R.string.Send, () -> field.getSendButton().callOnClick());
         if (chat.canScheduleMessage()) {
@@ -85,7 +86,7 @@ public final class SendPreview {
             add(menu, chat, view, R.drawable.msg_calendar2, self ? R.string.SetReminder : R.string.ScheduleMessage, () -> AndroidUtilities.runOnUIThread(() ->
                     AlertsCreator.createScheduleDatePickerDialog(chat.getParentActivity(), chat.getDialogId(), field::nekoSend, chat.getResourceProvider()), 270));
             // Telegram waits only for people whose last visit it knows exactly
-            if (!self && user != null && !user.bot && user.status instanceof TLRPC.TL_userStatusOffline) {
+            if (!self && user != null && !user.bot && user.status instanceof TLGen_UserStatus_userStatusOffline) {
                 add(menu, chat, view, R.drawable.msg_online, R.string.SendWhenOnline, () -> field.nekoSend(true, 0x7FFFFFFE, 0));
             }
         }

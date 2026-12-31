@@ -10,6 +10,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -49,11 +50,11 @@ public final class ChatHtml {
         out.append("<div class=\"m\" id=\"").append(part).append(String.valueOf(m.id)).append("\"><b class=\"n\">").append(safe(ChatFace.name(account, message.getFromChatId())))
                 .append("</b> <small>").append(safe(LocaleController.getInstance().getFormatterDay().format(m.date * 1000L))).append("</small>\n");
         if (m.reply_to != null && m.reply_to.reply_to_msg_id != 0) {
-            final TLRPC.Peer in = m.reply_to.reply_to_peer_id;
+            final TLGen_Peer in = m.reply_to.reply_to_peer_id;
             final boolean here = in == null || MessageObject.peersEqual(in, m.peer_id);
             out.append("<small><a");
             // an answer to what was written before the group became a supergroup leads there, one to another chat nowhere
-            if (here || in instanceof TLRPC.TL_peerChat) out.append(" href=\"#").append(here ? part : 'o').append(String.valueOf(m.reply_to.reply_to_msg_id)).append('"');
+            if (here || in instanceof TLGen_Peer_peerChat) out.append(" href=\"#").append(here ? part : 'o').append(String.valueOf(m.reply_to.reply_to_msg_id)).append('"');
             out.append('>').append(safe(getString(R.string.Reply))).append("</a></small>\n");
         }
         if (m.noforwards) {
@@ -111,16 +112,16 @@ public final class ChatHtml {
             final TLRPC.TL_messageMediaPoll poll = (TLRPC.TL_messageMediaPoll) media;
             all.append(poll.poll.question.text).append('\n');
             for (TLRPC.PollAnswer answer : poll.poll.answers) {
-                final TLRPC.PollAnswerVoters votes = MessageObject.getPollResult(poll, answer.option);
+                final TLGen_PollAnswerVoters votes = MessageObject.getPollResult(poll, answer.option);
                 all.append("\u2022 ").append(answer.text.text).append(votes == null || votes.voters == 0 ? "" : " (" + votes.voters + ")").append('\n');
             }
         } else if (media instanceof TLRPC.TL_messageMediaToDo) {
-            final TLRPC.TodoList list = ((TLRPC.TL_messageMediaToDo) media).todo;
+            final TLGen_TodoList list = ((TLRPC.TL_messageMediaToDo) media).todo;
             all.append(list.title.text).append('\n');
-            for (TLRPC.TodoItem item : list.list) all.append("\u2022 ").append(item.title.text).append('\n');
+            for (TLGen_TodoItem item : list.list) all.append("\u2022 ").append(item.title.text).append('\n');
         } else if (media instanceof TLRPC.TL_messageMediaContact) {
             all.append(ContactsController.formatName(media.first_name, media.last_name)).append(", ").append(media.phone_number).append('\n');
-        } else if (media.geo instanceof TLRPC.TL_geoPoint) {
+        } else if (media.geo instanceof TLGen_GeoPoint_geoPoint) {
             if (!TextUtils.isEmpty(media.title)) all.append(media.title).append(", ").append(media.address).append('\n');
             all.append(media.geo.lat).append(", ").append(media.geo._long).append('\n');
         }

@@ -187,7 +187,7 @@ x.before(PROFILE, '                    } else if (position == addMemberRow) {\n 
 x.sub(PROFILE, 'membersSectionRow == -1 || isNextPositionMember);', 'membersSectionRow == -1 || isNextPositionMember || nekoFilterRow != -1 /* NEKO:RG11 */);')
 x.after(PROFILE, '            put(++pointer, addMemberRow, sparseIntArray);\n', '            put(++pointer, nekoFilterRow, sparseIntArray); // NEKO:RG11\n')
 x.before(PROFILE, '            @Override\n            protected void onSelectedTabChanged() {\n                updateSelectedMediaTabText();', '''            @Override
-            public void setChatUsers(ArrayList<Integer> order, TLRPC.ChatFull info) { // NEKO:RG11
+            public void setChatUsers(ArrayList<Integer> order, TLGen_ChatFull info) { // NEKO:RG11
                 super.setChatUsers(nekoMembers.order(info, order), nekoMembers.of(info, order));
             }
 
@@ -276,7 +276,7 @@ x.before(GROUP, '                .addIf(allowSetAdmin, R.drawable.msg_admins, ed
 x.sub(U + 'Adapters/MentionsAdapter.java', 'return searchResultHashtags != null || searchResultCommands != null;', 'return searchResultUsernames != null || searchResultHashtags != null || searchResultCommands != null; // NEKO:RG18')
 x.before(U + 'ChatActivity.java', '''            if (object instanceof MentionsAdapter.EphemeralCommand) {
                 MentionsAdapter.EphemeralCommand ephemeralCommand''',
-         '            if (object instanceof TLRPC.User && !searchingForUser && currentEncryptedChat == null) return org.nekograph.feature.send.Mention.named(this, chatActivityEnterView, (TLRPC.User) object, mentionContainer.getAdapter().getResultStartPosition(), mentionContainer.getAdapter().getResultLength()); // NEKO:RG18\n')
+         '            if (object instanceof TLGen_User && !searchingForUser && currentEncryptedChat == null) return org.nekograph.feature.send.Mention.named(this, chatActivityEnterView, (TLGen_User) object, mentionContainer.getAdapter().getResultStartPosition(), mentionContainer.getAdapter().getResultLength()); // NEKO:RG18\n')
 
 # ---- "Profile picture" in the menu of a profile, and the picture for the contacts of the phone in the viewer
 SAVE = '''            otherItem.addSubItem(gallery_menu_save, R.drawable.msg_gallery, LocaleController.getString(R.string.SaveToGallery));

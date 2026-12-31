@@ -6,8 +6,8 @@ import org.nekograph.design.Ask;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC.Chat;
 import org.telegram.tgnet.TLRPC.TL_chatBannedRights;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Cells.CheckBoxCell;
 
@@ -55,18 +55,18 @@ public final class StickerRights {
     }
 
     /** What of stickers and GIFs may be sent here, or null. */
-    public static String names(Chat chat) {
+    public static String names(TLGen_Chat chat) {
         final boolean stickers = ChatObject.canSendStickers(chat), gifs = gifs(chat);
         if (stickers && gifs) return getString(R.string.SendMediaPermissionStickersGifs);
         return stickers ? getString(R.string.StickersName) : gifs ? getString(R.string.AccDescrGIFs) : null;
     }
 
-    private static boolean gifs(Chat chat) {
+    private static boolean gifs(TLGen_Chat chat) {
         return ChatObject.isIgnoredChatRestrictionsForBoosters(chat) || ChatObject.canUserDoAction(chat, ChatObject.ACTION_SEND_GIFS);
     }
 
     public static boolean forbidsGifs(int account, long chatId) {
-        final Chat chat = MessagesController.getInstance(account).getChat(chatId);
+        final TLGen_Chat chat =MessagesController.getInstance(account).getChat(chatId);
         return chat != null && !gifs(chat);
     }
 

@@ -12,7 +12,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
@@ -33,7 +33,7 @@ public final class ContactFilter implements NotificationCenter.NotificationCente
 
     private final int account;
     private int kind;
-    private HashMap<String, ArrayList<TLRPC.TL_contact>> source, sections;
+    private HashMap<String, ArrayList<TLGen_Contact>> source, sections;
     private ArrayList<String> letters;
     private Runnable redraw;
 
@@ -113,7 +113,7 @@ public final class ContactFilter implements NotificationCenter.NotificationCente
         if (inside instanceof ContactsEmptyView) ((ContactsEmptyView) inside).nekoFiltered(kind != PeopleFilter.ALL);
     }
 
-    public HashMap<String, ArrayList<TLRPC.TL_contact>> sections() {
+    public HashMap<String, ArrayList<TLGen_Contact>> sections() {
         final ContactsController all = ContactsController.getInstance(account);
         if (kind == PeopleFilter.ALL) return all.usersSectionsDict;
         if (source != all.usersSectionsDict) {
@@ -121,7 +121,7 @@ public final class ContactFilter implements NotificationCenter.NotificationCente
             sections = new HashMap<>();
             letters = new ArrayList<>();
             for (String letter : all.sortedUsersSectionsArray) {
-                final ArrayList<TLRPC.TL_contact> found = fitting(source.get(letter));
+                final ArrayList<TLGen_Contact> found = fitting(source.get(letter));
                 if (found.isEmpty()) continue;
                 sections.put(letter, found);
                 letters.add(letter);
@@ -136,15 +136,15 @@ public final class ContactFilter implements NotificationCenter.NotificationCente
     }
 
     /** The list sorted by time; who is online changes all the time, so it is made anew. */
-    public ArrayList<TLRPC.TL_contact> byTime(ArrayList<TLRPC.TL_contact> list) {
+    public ArrayList<TLGen_Contact> byTime(ArrayList<TLGen_Contact> list) {
         if (kind == PeopleFilter.ALL) return list;
         final long me = UserConfig.getInstance(account).getClientUserId();
-        final ArrayList<TLRPC.TL_contact> found = fitting(Locks.contacts(account));
+        final ArrayList<TLGen_Contact> found = fitting(Locks.contacts(account));
         found.removeIf(c -> c.user_id == me);
         return found;
     }
 
-    private ArrayList<TLRPC.TL_contact> fitting(List<TLRPC.TL_contact> list) {
+    private ArrayList<TLGen_Contact> fitting(List<TLGen_Contact> list) {
         if (list == null) return new ArrayList<>();
         final MessagesController mc = MessagesController.getInstance(account);
         return list.stream().filter(c -> PeopleFilter.fits(account, mc.getUser(c.user_id), kind)).collect(Collectors.toCollection(ArrayList::new));

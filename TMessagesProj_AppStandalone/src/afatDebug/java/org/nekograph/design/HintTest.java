@@ -20,9 +20,10 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Cells.ChatMessageCell;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.Bulletin;
 import org.telegram.ui.Components.HintsController;
@@ -80,12 +81,9 @@ public final class HintTest {
         // the two bars of a chat are on the pages below as well
         expect(proof, "a group: the recent chats", Hint.RECENT, HintTest::openChat);
         expect(proof, "the next time its members", Hint.MEMBERS, HintTest::openChat);
-        expect(proof, "the hint of Telegram over the tabs goes first", null, () -> {
+        // the hint of Telegram over the tabs comes only with two accounts
+        expect(proof, "the tab Chats is explained", Hint.LINKS, () -> {
             HintsController.Hint.AccountSwitchHint.reset();
-            open(new MainTabsActivity());
-        });
-        expect(proof, "the next time the tab Chats is explained", Hint.LINKS, () -> {
-            HintsController.Hint.AccountSwitchHint.doNotShowAgain();
             open(new MainTabsActivity());
         });
         expect(proof, "Timeline", Hint.TIMELINE, () -> open(new TimelinePage()));
@@ -187,9 +185,9 @@ public final class HintTest {
     /** Two people of the list, both of them mutual. */
     private static void openContacts(int account) {
         final ContactsController people = ContactsController.getInstance(account);
-        final ArrayList<TLRPC.TL_contact> two = new ArrayList<>();
+        final ArrayList<TLGen_Contact> two = new ArrayList<>();
         for (long id = PERSON; id < PERSON + 2; id++) {
-            final TLRPC.TL_contact c = new TLRPC.TL_contact();
+            final TLGen_Contact c = new TLGen_Contact();
             c.user_id = id;
             c.mutual = true;
             two.add(c);
@@ -206,7 +204,7 @@ public final class HintTest {
     /** Opens a message that is cut off, as a tap on its last line does. */
     private static void cutLong(ChatActivity chat) throws Exception {
         for (MessageObject m : chat.messages) {
-            if (m.contentType != 0 || (m.nekoShort & 3) == 0) continue;
+            if (m.contentType != ChatItemType.MESSAGE || (m.nekoShort & 3) == 0) continue;
             final Method toggle = Class.forName("org.nekograph.feature.bubble.ShortText").getDeclaredMethod("toggle", ChatActivity.class, MessageObject.class);
             toggle.setAccessible(true);
             toggle.invoke(null, chat, m);
@@ -243,7 +241,7 @@ public final class HintTest {
 
     private static void forward(ChatActivity chat) {
         for (MessageObject m : chat.messages) {
-            if (m.contentType != 0) continue;
+            if (m.contentType != ChatItemType.MESSAGE) continue;
             ForwardSheet.open(chat, new ArrayList<>(Collections.singletonList(m)), null, () -> { });
             return;
         }

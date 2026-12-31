@@ -17,8 +17,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
-import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_wallet;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ChatActivity;
@@ -70,9 +69,9 @@ public final class Accounts4Test {
         proof.then(0, () -> Proof.that(press(AlertDialog.BUTTON_POSITIVE), "the question has a button for it", Proof.screen()))
                 .until(LONGEST, () -> row() == null)
                 .then(0, () -> Proof.that(row() == null, "logged out, the account is off the list at once", Proof.texts(page.getFragmentView())))
-                .until(LONGEST, () -> Proof.asked(THIRD, TLRPC.TL_auth_logOut.class) != null)
+                .until(LONGEST, () -> Proof.asked(THIRD, TLMethod_auth_logOut.class) != null)
                 .then(0, () -> {
-                    Proof.that(Proof.asked(THIRD, TLRPC.TL_auth_logOut.class) != null && !Accounts.isOff(THIRD), "and may use the network again, or the server would never hear of it", Accounts.isOff(THIRD));
+                    Proof.that(Proof.asked(THIRD, TLMethod_auth_logOut.class) != null && !Accounts.isOff(THIRD), "and may use the network again, or the server would never hear of it", Accounts.isOff(THIRD));
                     page.finishFragment(false);
                 });
     }
@@ -102,7 +101,7 @@ public final class Accounts4Test {
                 .putLong("userId", user).putString("pubkey", "aa").putString("phrase", "-").putString("iv", "-").putBoolean("locked", false).commit();
         Proof.put(MessagesController.getInstance(THIRD).config.walletAvailable, "value", true);
         final GramWallet wallet = GramWallet.getInstance(THIRD);
-        wallet.updateState(new TL_wallet.TL_walletStateEmpty());
+        wallet.updateState(new TLGen_WalletState_walletStateEmpty());
         final GramWallet.AddressInfo info = new GramWallet.AddressInfo();
         info.address = WALLET;
         info.balance = MONEY;
@@ -176,7 +175,7 @@ public final class Accounts4Test {
         final ChatActivity[] chat = new ChatActivity[1];
         final ChatThemeBottomSheet[] sheet = new ChatThemeBottomSheet[1];
         proof.then(0, () -> {
-            final TLRPC.User self = UserConfig.getInstance(0).getCurrentUser();
+            final TLGen_User self = UserConfig.getInstance(0).getCurrentUser();
             MessagesController.getInstance(0).putUser(self, true);
             TestReceiver.open(0, self.id);
         }).until(LONGEST, () -> LaunchActivity.getLastFragment() instanceof ChatActivity).then(SETTLES, () -> {

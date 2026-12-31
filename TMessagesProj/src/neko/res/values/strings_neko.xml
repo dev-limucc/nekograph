@@ -902,7 +902,7 @@
     <string name="NekoVoiceQuality768">768 kbps</string>
     <string name="NekoVoiceQuality256">256 kbps</string>
     <string name="NekoVoiceQuality128">128 kbps</string>
-    <string name="NekoVoiceQualityInfo">Lower quality makes smaller files. It uses the old recorder, which has no noise suppression.</string>
+    <string name="NekoVoiceQualityInfo">Lower quality keeps only the lower tones of the voice, which makes smaller files.</string>
     <string name="NekoNoiseSuppression">Noise suppression</string>
     <string name="NekoFiles">File Manager</string>
     <string name="NekoFilesPhotos">Photos</string>

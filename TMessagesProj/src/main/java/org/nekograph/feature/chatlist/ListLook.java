@@ -13,7 +13,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Components.SwipeGestureSettingsView;
 
 import java.util.ArrayList;
@@ -50,7 +50,7 @@ public final class ListLook {
             for (int i = 0; i < last.size(); i++) {
                 if (last.valueAt(i) == null) continue;
                 for (MessageObject m : last.valueAt(i)) {
-                    if (m != null && m.messageOwner.action instanceof TLRPC.TL_messageActionHistoryClear) m.messageText = clearedText();
+                    if (m != null && m.messageOwner.action instanceof TLGen_MessageAction_messageActionHistoryClear) m.messageText = clearedText();
                 }
             }
         }
@@ -71,7 +71,7 @@ public final class ListLook {
 
     /** A hidden archive stays where Telegram hides it, above all chats. */
     public static void addArchive(MessagesController controller, MessagesController.DialogFilter[] tabs) {
-        final TLRPC.Dialog archive = controller.dialogs_dict.get(DialogObject.makeFolderDialogId(1));
+        final TLGen_Dialog archive = controller.dialogs_dict.get(DialogObject.makeFolderDialogId(1));
         if (archive == null || !archiveInTabs.on() || SharedConfig.archiveHidden || controller.getDialogs(1).isEmpty()) return;
         for (int i = 0; i < tabs.length; i++) {
             if (tabs[i] != null && (i == 0 || tabs[i] != tabs[0])) tabs[i].dialogs.add(0, archive);

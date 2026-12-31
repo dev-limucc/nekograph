@@ -15,7 +15,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.tl.TL_account;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.LaunchActivity;
@@ -61,7 +61,7 @@ public final class AlwaysOnline {
             if (!UserConfig.getInstance(i).isClientActivated() || Accounts.isOff(i)) continue;
             final ConnectionsManager server = ConnectionsManager.getInstance(i);
             server.resumeNetworkMaybe();
-            sent[i] = server.sendRequest(new TL_account.updateStatus(), null);
+            sent[i] = server.sendRequest(new TLMethod_account_updateStatus(), null);
         }
     }
 

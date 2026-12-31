@@ -15,6 +15,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.QRCodeBottomSheet;
 import org.telegram.ui.Components.TermsOfServiceView;
@@ -58,8 +59,8 @@ public final class LogoTest {
             return "logo person " + page.presentFragment(new QrShareActivity(args));
         }
         if (place == 2) {
-            final TLRPC.TL_help_termsOfService text = new TLRPC.TL_help_termsOfService();
-            text.id = new TLRPC.TL_dataJSON();
+            final TLGen_help_TermsOfService text = new TLGen_help_TermsOfService();
+            text.id = new TLGen_DataJSON();
             text.id.data = "";
             text.text = "Made up by a test.";
             final TermsOfServiceView view = new TermsOfServiceView(activity);
@@ -86,7 +87,7 @@ public final class LogoTest {
         return new Proof("logo")
                 .then(0, () -> LaunchActivity.instance.checkAppUpdate(true, null))
                 .then(900, () -> Check.same("\"Update\" says that there is none by itself", true, Proof.screen().contains(getString(R.string.NekoNoUpdate))))
-                .then(0, () -> Check.same("and Telegram is not asked for the official app", null, Proof.asked(account, TLRPC.TL_help_getAppUpdate.class)))
+                .then(0, () -> Check.same("and Telegram is not asked for the official app", null, Proof.asked(account, TLMethod_help_getAppUpdate.class)))
                 .run();
     }
 

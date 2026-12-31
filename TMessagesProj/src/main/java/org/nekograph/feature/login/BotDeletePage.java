@@ -21,7 +21,7 @@ import org.nekograph.design.Rows;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.Cells.GroupCreateUserCell;
 import org.telegram.ui.ChatActivity;
@@ -147,7 +147,7 @@ final class BotDeletePage extends ListPage {
 
     /** Somebody has written since the filter was asked. */
     private boolean hasNews(long id) {
-        final TLRPC.Dialog chat = getMessagesController().dialogs_dict.get(id);
+        final TLGen_Dialog chat = getMessagesController().dialogs_dict.get(id);
         return chat != null && chat.last_message_date > dates.get(id);
     }
 

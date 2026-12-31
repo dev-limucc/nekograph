@@ -20,6 +20,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.ChatActivity;
@@ -124,7 +125,7 @@ public final class AppCheckTest {
         m.peer_id = MessagesController.getInstance(account).getPeer(dialog);
         m.from_id = MessagesController.getInstance(account).getPeer(sent.from);
         if (sent.from == ROBOT) {
-            m.fwd_from = new TLRPC.TL_messageFwdHeader();
+            m.fwd_from = new TLGen_MessageFwdHeader_messageFwdHeader();
             m.fwd_from.flags = 1;
             m.fwd_from.from_id = MessagesController.getInstance(account).getPeer(STRANGER);
             m.fwd_from.date = m.date;
@@ -140,7 +141,7 @@ public final class AppCheckTest {
 
     /** The newest messages of a chat become app files that are on the phone. */
     public static void fill(int account, long dialog) throws Exception {
-        final TLRPC.TL_messages_messages list = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages list = new TLGen_messages_Messages_messages();
         for (int i = 0; i < SENT.length; i++) {
             final TLRPC.Message m = message(account, dialog, i);
             SENT[i].write(FileLoader.getInstance(account).getPathToMessage(m));

@@ -47,10 +47,11 @@ import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_keyboard;
-import org.telegram.tgnet.tl.TL_update;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Cells.ChatMessageCell;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.LaunchActivity;
 
@@ -247,7 +248,7 @@ public final class Kept2Test {
         is("it counts as one new message and is the last of the chat", "1 13", dialog("unread_count") + " " + dialog("last_mid"));
         is("the list of chats says the same", "1 13", main(() -> mc.dialogs_dict.get(chat).unread_count + " " + mc.dialogs_dict.get(chat).top_message));
 
-        final TLRPC.MessageAction renamed = new TLRPC.TL_messageActionChatEditTitle();
+        final TLGen_MessageAction renamed = new TLGen_MessageAction_messageActionChatEditTitle();
         renamed.title = "New name";
         page(-1, 0, Arrays.asList(over(16), line(15, renamed)));
         is("a service line is there; Telegram may have taken the one with a timer already", true, stored().contains(15));
@@ -338,7 +339,7 @@ public final class Kept2Test {
         is("the same text is not kept twice", "Text 2 (1)", earlier(2));
         ownEdit(2, "Changed 2", "Changed 2");
         is("only the picture was changed: nothing to keep", "Text 2 (1)", earlier(2));
-        final TL_update.TL_updateEditChannelMessage update = new TL_update.TL_updateEditChannelMessage();
+        final TLGen_Update_updateEditChannelMessage update = new TLGen_Update_updateEditChannelMessage();
         for (int i = 0; i < 2; i++) {
             update.message = edited(3, "Changed 3");
             update(update);
@@ -511,6 +512,12 @@ public final class Kept2Test {
         say("note: the list of 20 000 was there after " + (System.currentTimeMillis() - start) + " ms");
     }
 
+    private static String ids(List<?> asked) {
+        final List<Object> ids = new ArrayList<>();
+        for (Object one : asked) ids.add(one instanceof TLGen_InputMessage_inputMessageID ? ((TLGen_InputMessage_inputMessageID) one).id : one);
+        return ids.toString();
+    }
+
     /** The app asks the server again for messages that it does not have any more. */
     private void again() throws Exception {
         begin(GROUPS - 3, 12);
@@ -521,13 +528,13 @@ public final class Kept2Test {
         set(Kept.deleted, 1);
         final ChatActivity page = open();
         delete(10, 11);
-        final Map.Entry<TLRPC.TL_channels_getMessages, RequestDelegate> three = reload(ChatActivity.MODE_DEFAULT, 9, 10, 11), scheduled = reload(ChatActivity.MODE_SCHEDULED, 10);
-        is("the server is not asked for kept ones, but for a scheduled one with the same number", "[9] [10]", three.getKey().id + " " + scheduled.getKey().id);
+        final Map.Entry<TLMethod_channels_getMessages, RequestDelegate> three = reload(ChatActivity.MODE_DEFAULT, 9, 10, 11), scheduled = reload(ChatActivity.MODE_SCHEDULED, 10);
+        is("the server is not asked for kept ones, but for a scheduled one with the same number", "[9] [10]", ids(three.getKey().id) + " " + ids(scheduled.getKey().id));
         answer(scheduled);
         answer(three, empty(9));
         is("it does not have the last one either: it is kept", "9d 10d 11d Text 9", rows() + " " + text(9));
         seen("and stays on the screen", "9 10 11 Text 9", () -> bins(page) + " " + main(() -> find(page, 9).messageText));
-        final Map.Entry<TLRPC.TL_channels_getMessages, RequestDelegate> late = reload(ChatActivity.MODE_DEFAULT, 7);
+        final Map.Entry<TLMethod_channels_getMessages, RequestDelegate> late = reload(ChatActivity.MODE_DEFAULT, 7);
         delete(7);
         answer(late, empty(7));
         is("one that is deleted before the answer comes is kept once and stays", "7d 9d 10d 11d Text 7", rows() + " " + text(7));
@@ -634,11 +641,11 @@ public final class Kept2Test {
         final AlertDialog question = question(group, 11);
         final String texts = texts(question);
         is("he is asked without \"for everyone\"", "true false", texts.contains("|" + getString(R.string.AreYouSureDeleteSingleMessage) + "|") + " " + texts.contains("|" + getString(R.string.AreYouSureDeleteSingleMessageMega) + "|"));
-        asked(TLRPC.TL_channels_deleteMessages.class);
+        asked(TLMethod_channels_deleteMessages.class);
         main(() -> question.getButton(DialogInterface.BUTTON_POSITIVE).performClick());
         settle();
         final List<Integer> sent = new ArrayList<>();
-        for (TLRPC.TL_channels_deleteMessages request : asked(TLRPC.TL_channels_deleteMessages.class).keySet()) sent.addAll(request.id);
+        for (TLMethod_channels_deleteMessages request : asked(TLMethod_channels_deleteMessages.class).keySet()) sent.addAll(request.id);
         is("it is gone, and the server is not told its number", " false []", rows() + " " + stored().contains(11) + " " + sent);
 
         begin(PEOPLE + 5, 0);
@@ -657,12 +664,12 @@ public final class Kept2Test {
     private void counted() throws Exception {
         begin(PEOPLE + 13, 0);
         set(Kept.deleted, 1);
-        final TLRPC.Message line = line(521, new TLRPC.TL_messageActionScreenshotTaken()), text = message(522);
+        final TLRPC.Message line = line(521, new TLGen_MessageAction_messageActionScreenshotTaken()), text = message(522);
         line.unread = text.unread = true;
         storage.putMessages(new ArrayList<>(Arrays.asList(line, text)), true, true, false, 0, 0, 0);
         settle();
         main(() -> {
-            final TLRPC.Dialog d = mc.dialogs_dict.get(chat);
+            final TLGen_Dialog d = mc.dialogs_dict.get(chat);
             d.unread_count = 2;
             d.top_message = 522;
             return null;
@@ -681,10 +688,10 @@ public final class Kept2Test {
         final ChatActivity page = open();
         delete(534);
         for (int id : new int[]{533, 534}) {
-            asked(TLRPC.TL_messages_getOutboxReadDate.class);
+            asked(TLMethod_messages_getOutboxReadDate.class);
             touch(page, id, true);
             seen(id == 533 ? "his own message: the menu is open" : "a kept one: the menu is open", true, () -> isMenuOpen(page));
-            is(id == 533 ? "and asks when it was read" : "and asks nothing", id == 533 ? 1 : 0, asked(TLRPC.TL_messages_getOutboxReadDate.class).size());
+            is(id == 533 ? "and asks when it was read" : "and asks nothing", id == 533 ? 1 : 0, asked(TLMethod_messages_getOutboxReadDate.class).size());
             main(() -> {
                 page.closeMenu();
                 return null;
@@ -700,7 +707,7 @@ public final class Kept2Test {
         set(Translator.google, 0);
         page(-1, 0, messages(546, 545, 544, 543, 542));
         delete(544, 546);
-        asked(TLRPC.TL_messages_translateText.class);
+        asked(TLMethod_messages_translateText.class);
         final Method push = TranslateController.class.getDeclaredMethod("pushToTranslate", MessageObject.class, String.class, Utilities.Callback4.class);
         push.setAccessible(true);
         final Utilities.Callback4<Boolean, Integer, TLRPC.TL_textWithEntities, String> done = (transcription, id, text, language) -> {
@@ -712,7 +719,7 @@ public final class Kept2Test {
         // it collects for a moment
         Thread.sleep(400);
         final List<Object> sent = new ArrayList<>();
-        for (TLRPC.TL_messages_translateText request : asked(TLRPC.TL_messages_translateText.class).keySet()) sent.add(request.peer != null ? request.id : request.text.stream().map(text -> text.text).collect(Collectors.toList()));
+        for (TLMethod_messages_translateText request : asked(TLMethod_messages_translateText.class).keySet()) sent.add(request.peer != null ? request.id : request.text.stream().map(text -> text.text).collect(Collectors.toList()));
         is("kept messages are translated by their texts, the others by their numbers", "[[543, 542], [Text 544, Text 546], [545]]", sent);
     }
 
@@ -796,7 +803,7 @@ public final class Kept2Test {
         sql("DELETE FROM messages_v2 WHERE uid=" + dialog, "DELETE FROM messages_holes WHERE uid=" + dialog, "DELETE FROM unread_push_messages WHERE uid=" + dialog,
                 "UPDATE dialogs SET unread_count=0, last_mid=" + n + ", inbox_max=" + n + ", outbox_max=" + n + " WHERE did=" + dialog);
         main(() -> {
-            final TLRPC.Dialog d = mc.dialogs_dict.get(dialog);
+            final TLGen_Dialog d = mc.dialogs_dict.get(dialog);
             d.unread_count = 0;
             d.top_message = d.read_inbox_max_id = d.read_outbox_max_id = n;
             mc.dialogs_read_inbox_max.put(dialog, n);
@@ -819,7 +826,7 @@ public final class Kept2Test {
         m.date = now - 40_000 + id * 60;
         m.dialog_id = chat;
         m.peer_id = mc.getPeer(chat);
-        m.from_id = new TLRPC.TL_peerUser();
+        m.from_id = new TLGen_Peer_peerUser();
         m.from_id.user_id = chat > 0 ? chat : author(id);
         m.flags = 256;
         m.message = "Text " + id;
@@ -844,7 +851,7 @@ public final class Kept2Test {
     }
 
     /** A line about something that has happened. */
-    private TLRPC.Message line(int id, TLRPC.MessageAction action) {
+    private TLRPC.Message line(int id, TLGen_MessageAction action) {
         final TLRPC.Message m = new TLRPC.TL_messageService();
         m.id = id;
         m.date = now;
@@ -901,24 +908,24 @@ public final class Kept2Test {
 
     /** As after an answer of the server; -1: it is only stored. */
     private void page(int type, int max, List<TLRPC.Message> messages) throws Exception {
-        final TLRPC.TL_messages_messages page = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages page = new TLGen_messages_Messages_messages();
         page.messages.addAll(messages);
         storage.putMessages(page, chat, type, max, false, 0, 0);
         settle();
     }
 
-    private void update(TLRPC.Update update) throws Exception {
+    private void update(TLGen_Update update) throws Exception {
         Utilities.stageQueue.postRunnable(() -> mc.processUpdateArray(new ArrayList<>(Collections.singletonList(update)), null, null, false, 0));
         settle();
     }
 
     private void delete(int... ids) throws Exception {
         if (chat > 0) {
-            final TL_update.TL_updateDeleteMessages update = new TL_update.TL_updateDeleteMessages();
+            final TLGen_Update_updateDeleteMessages update = new TLGen_Update_updateDeleteMessages();
             for (int id : ids) update.messages.add(id);
             update(update);
         } else {
-            final TL_update.TL_updateDeleteChannelMessages update = new TL_update.TL_updateDeleteChannelMessages();
+            final TLGen_Update_updateDeleteChannelMessages update = new TLGen_Update_updateDeleteChannelMessages();
             update.channel_id = -chat;
             for (int id : ids) update.messages.add(id);
             update(update);
@@ -961,14 +968,14 @@ public final class Kept2Test {
     }
 
     /** The app asks for these messages again. */
-    private Map.Entry<TLRPC.TL_channels_getMessages, RequestDelegate> reload(int mode, int... ids) throws Exception {
-        asked(TLRPC.TL_channels_getMessages.class);
+    private Map.Entry<TLMethod_channels_getMessages, RequestDelegate> reload(int mode, int... ids) throws Exception {
+        asked(TLMethod_channels_getMessages.class);
         call(mc, "reloadMessages", new Class<?>[]{ArrayList.class, long.class, int.class}, list(ids), chat, mode);
-        return asked(TLRPC.TL_channels_getMessages.class).entrySet().iterator().next();
+        return asked(TLMethod_channels_getMessages.class).entrySet().iterator().next();
     }
 
     private void answer(Map.Entry<?, RequestDelegate> request, TLRPC.Message... messages) throws Exception {
-        final TLRPC.TL_messages_channelMessages answer = new TLRPC.TL_messages_channelMessages();
+        final TLGen_messages_Messages_channelMessages answer = new TLGen_messages_Messages_channelMessages();
         answer.messages.addAll(Arrays.asList(messages));
         Utilities.stageQueue.postRunnable(() -> request.getValue().run(answer, null));
         settle();
@@ -979,7 +986,7 @@ public final class Kept2Test {
         final TL_keyboard.TL_keyboardButton button = new TL_keyboard.TL_keyboardButton();
         button.text = "Button";
         button.type = new TL_keyboard.TL_buttonTypeDefault();
-        final TL_keyboard.KeyboardButtonRow row = new TL_keyboard.KeyboardButtonRow();
+        final TLGen_KeyboardButtonRow row = new TLGen_KeyboardButtonRow();
         row.buttons.add(button);
         final TLRPC.TL_replyKeyboardMarkup keyboard = new TLRPC.TL_replyKeyboardMarkup();
         keyboard.rows.add(row);
@@ -1184,7 +1191,7 @@ public final class Kept2Test {
     /** Without dates and other lines. */
     private static List<MessageObject> shown(ChatActivity page) {
         final List<MessageObject> all = new ArrayList<>();
-        for (MessageObject m : page.messages) if (m.contentType == 0) all.add(m);
+        for (MessageObject m : page.messages) if (m.contentType == ChatItemType.MESSAGE) all.add(m);
         return all;
     }
 

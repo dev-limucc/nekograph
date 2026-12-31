@@ -27,7 +27,7 @@ import org.telegram.messenger.MediaController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.LaunchActivity;
@@ -45,7 +45,7 @@ public final class SpecialNotice {
     private SpecialNotice() {
     }
 
-    static void show(int account, TLRPC.User user, int type, String now) {
+    static void show(int account, TLGen_User user, int type, String now) {
         if (Accounts.isQuiet(account) || Locks.isHidden(account, user.id)) return;
         AndroidUtilities.runOnUIThread(() -> {
             final boolean silent = isRecording();
@@ -60,7 +60,7 @@ public final class SpecialNotice {
         return MediaController.getInstance().isRecordingAudio() || camera != null && camera.getVisibility() == View.VISIBLE;
     }
 
-    private static void post(int account, TLRPC.User user, int type, String now, boolean silent) {
+    private static void post(int account, TLGen_User user, int type, String now, boolean silent) {
         final Context context = ApplicationLoader.applicationContext;
         final Intent open = new Intent(context, LaunchActivity.class).setAction("com.tmessages.openchat" + tag(account) + user.id + "_" + type).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 .putExtra("userId", user.id).putExtra("currentAccount", account);

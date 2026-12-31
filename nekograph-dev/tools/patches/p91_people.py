@@ -4,7 +4,7 @@ from patchlib import Patch
 x = Patch(sys.argv[1])
 M = 'TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java'
 E = 'org.nekograph.feature.people.PersonEvents'
-x.after(M, '            TLRPC.Update baseUpdate = updates.get(c);\n', f'            {E}.update(currentAccount, baseUpdate); // NEKO:PE1\n')
+x.after(M, '            TLGen_Update baseUpdate = updates.get(c);\n', f'            {E}.update(currentAccount, baseUpdate); // NEKO:PE1\n')
 x.sub(M, """                users.put(user.id, user);
                 if (user.id == getUserConfig().getClientUserId()) {""", f"""                {E}.changed(currentAccount, oldUser, user); // NEKO:PE2
                 users.put(user.id, user);

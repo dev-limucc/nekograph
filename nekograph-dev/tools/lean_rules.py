@@ -15,7 +15,7 @@ DEEP = re.compile(r'\), "(\w+)"(?=\))')
 PICKER = 'org.telegram.ui.Components.Paint.ColorPickerBottomSheet'
 SHOWN = f'-keepnames class {PICKER}\n-keep class {PICKER}$ColorPickerView {{ *; }}\n'
 # Finger knows a page of ours by its name, and stands in for methods of Android that the shrinker does not know
-FINGER = '-keepnames class org.nekograph.** extends org.telegram.ui.ActionBar.BaseFragment\n-keep class org.nekograph.Finger$Fence { *; }\n'
+FINGER = '-keepnames class org.nekograph.** extends org.telegram.ui.ActionBar.BaseFragment\n-keepnames class org.telegram.tlgen.**\n-keep class org.nekograph.Finger$Fence { *; }\n'
 # several names in one call
 MANY, WORD = re.compile(r'\bmessages\([^;]*?\)'), re.compile(r'"(\w+)"')
 texts = [f.read_text(encoding='utf-8') for f in pathlib.Path('staging/test/debug/java').rglob('*.java')]

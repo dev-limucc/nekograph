@@ -13,7 +13,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.VideoEditedInfo;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.ChatAttachAlert;
@@ -55,7 +55,7 @@ public final class RoundFromVideo {
 
     private static boolean takesRound(ChatActivity chat) {
         if (chat.isSecretChat()) return false;
-        final TLRPC.UserFull person = chat.getCurrentUserInfo();
+        final TLGen_UserFull person = chat.getCurrentUserInfo();
         return chat.getCurrentChat() != null ? ChatObject.canSendRoundVideo(chat.getCurrentChat()) : person == null || !person.voice_messages_forbidden;
     }
 

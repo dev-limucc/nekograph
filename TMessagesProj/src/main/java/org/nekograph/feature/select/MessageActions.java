@@ -32,7 +32,9 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.Cells.SharedAudioCell;
 import org.telegram.ui.Cells.SharedDocumentCell;
 import org.telegram.ui.ChatActivity;
@@ -209,7 +211,7 @@ public final class MessageActions {
     public static String link(BaseFragment page, MessageObject m, long topic) {
         final long dialog = m.getDialogId();
         if (dialog >= 0 || m.scheduled || Kept.isDeleted(m)) return null;
-        final TLRPC.Chat chat = page.getMessagesController().getChat(-dialog);
+        final TLGen_Chat chat = page.getMessagesController().getChat(-dialog);
         if (!ChatObject.isChannel(chat)) return null;
         final String name = ChatObject.getPublicUsername(chat);
         final StringBuilder b = new StringBuilder("https://").append(page.getMessagesController().linkPrefix).append('/');
@@ -254,7 +256,7 @@ public final class MessageActions {
 
     public static void goTo(BaseFragment page, long dialog, int message) {
         final Bundle args = new Bundle();
-        final TLRPC.Chat group = page.getMessagesController().getChat(-dialog);
+        final TLGen_Chat group = page.getMessagesController().getChat(-dialog);
         if (DialogObject.isEncryptedDialog(dialog)) {
             args.putInt("enc_id", DialogObject.getEncryptedChatId(dialog));
         } else if (dialog > 0) {
@@ -351,7 +353,7 @@ public final class MessageActions {
     }
 
     public static boolean canRepeat(ChatActivity chat, List<MessageObject> messages) {
-        for (MessageObject m : messages) if (m.contentType != 0 || !m.canForwardMessage()) return false;
+        for (MessageObject m : messages) if (m.contentType != ChatItemType.MESSAGE || !m.canForwardMessage()) return false;
         return chat.getChatMode() == ChatActivity.MODE_DEFAULT && chat.canSendMessage() && chat.getMessagesController().getSendPaidMessagesStars(chat.getDialogId()) == 0 && !isProtected(chat, messages);
     }
 

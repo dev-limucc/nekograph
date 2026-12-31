@@ -23,6 +23,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.PermissionRequest;
@@ -42,9 +43,9 @@ public final class DevicePicture {
     }
 
     /** The newest picture of everybody. */
-    public static void ask(BaseFragment page, List<TLRPC.User> users, Runnable done) {
+    public static void ask(BaseFragment page, List<TLGen_User> users, Runnable done) {
         if (users.isEmpty()) return;
-        final TLRPC.User one = users.size() == 1 ? users.get(0) : null;
+        final TLGen_User one = users.size() == 1 ? users.get(0) : null;
         confirm(page, one == null ? formatPluralString("StoryPrivacyContacts", users.size()) : UserObject.getUserName(one), null, () -> {
             done.run();
             if (one == null) putAll(page, users);
@@ -53,7 +54,7 @@ public final class DevicePicture {
     }
 
     /** One person and this picture, looked for in the background. tell: where the answer appears, null for the page. */
-    public static void askOne(BaseFragment page, TLRPC.User user, Supplier<File> picture, BulletinFactory tell) {
+    public static void askOne(BaseFragment page, TLGen_User user, Supplier<File> picture, BulletinFactory tell) {
         confirm(page, UserObject.getUserName(user), tell, () -> putOne(page, user, picture, tell));
     }
 
@@ -72,19 +73,19 @@ public final class DevicePicture {
         else place.createSimpleBulletin(R.raw.contact_check, formatString(R.string.NekoDevicePictureDone, 1, 1)).show();
     }
 
-    private static void putOne(BaseFragment page, TLRPC.User user, Supplier<File> picture, BulletinFactory tell) {
+    private static void putOne(BaseFragment page, TLGen_User user, Supplier<File> picture, BulletinFactory tell) {
         Utilities.globalQueue.postRunnable(() -> {
             final int problem = put(user.phone, picture.get());
             AndroidUtilities.runOnUIThread(() -> say(page, tell, problem));
         });
     }
 
-    private static void putAll(BaseFragment page, List<TLRPC.User> users) {
+    private static void putAll(BaseFragment page, List<TLGen_User> users) {
         final Progress progress = new Progress(page);
         progress.say(getString(R.string.Loading));
         Utilities.globalQueue.postRunnable(() -> {
             int put = 0;
-            for (TLRPC.User user : users) {
+            for (TLGen_User user : users) {
                 if (progress.stopped) break;
                 if (put(user.phone, picture(page.getCurrentAccount(), user)) == 0) put++;
             }
@@ -100,7 +101,7 @@ public final class DevicePicture {
     }
 
     /** The large picture if it is on this phone, else the small one. */
-    public static File picture(int account, TLRPC.User user) {
+    public static File picture(int account, TLGen_User user) {
         if (user.photo == null) return null;
         for (TLRPC.FileLocation size : new TLRPC.FileLocation[]{user.photo.photo_big, user.photo.photo_small}) {
             final File file = size == null ? null : FileLoader.getInstance(account).getPathToAttach(size, true);

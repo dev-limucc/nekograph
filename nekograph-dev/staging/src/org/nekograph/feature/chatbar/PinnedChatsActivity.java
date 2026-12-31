@@ -12,7 +12,7 @@ import org.nekograph.feature.lock.LockLists;
 import org.nekograph.feature.select.ChatPickActivity;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.BulletinFactory;
 
@@ -78,8 +78,8 @@ public final class PinnedChatsActivity extends ManagePage<Long> {
             return;
         }
         final List<Long> free = new ArrayList<>();
-        for (TLRPC.Dialog d : getMessagesController().getAllDialogs()) {
-            if (!(d instanceof TLRPC.TL_dialogFolder) && !DialogObject.isEncryptedDialog(d.id) && !chats.contains(d.id)) free.add(d.id);
+        for (TLGen_Dialog d : getMessagesController().getAllDialogs()) {
+            if (!(d instanceof TLGen_Dialog_dialogFolder) && !DialogObject.isEncryptedDialog(d.id) && !chats.contains(d.id)) free.add(d.id);
         }
         presentFragment(new ChatPickActivity(getString(R.string.NekoPinnedChats), free, picked -> {
             chats.addAll(0, picked);

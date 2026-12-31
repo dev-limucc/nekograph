@@ -3,7 +3,7 @@ import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from patchlib import Patch
 x = Patch(sys.argv[1])
 R = 'TMessagesProj/src/main/java/org/telegram/'
-x.after(R + 'messenger/ChatThemeController.java', '    public TLRPC.WallPaper getDialogWallpaper(long dialogId) {\n', '        final TLRPC.WallPaper own = org.nekograph.Hook.ownWallpaper(currentAccount, dialogId); if (own != null) return own; // NEKO:CS1\n')
+x.after(R + 'messenger/ChatThemeController.java', '    public TLGen_WallPaper getDialogWallpaper(long dialogId) {\n', '        final TLGen_WallPaper own = org.nekograph.Hook.ownWallpaper(currentAccount, dialogId); if (own != null) return own; // NEKO:CS1\n')
 x.before(R + 'ui/ThemePreviewActivity.java', '        MessagesController.getInstance(currentAccount).saveWallpaperToServer(path, wallpaperInfo, slug != null && dialogId == 0, 0);\n', '        if (org.nekograph.Hook.keepsWallpaper(currentAccount, path != null ? toFile : null, wallpaperInfo, tlwallPaper != null ? tlwallPaper : selectedPattern)) { if (delegate != null) delegate.didSetNewBackground(tlwallPaper); finishFragment(); return; } // NEKO:CS2\n')
 C = R + 'ui/ChatActivity.java'
 x.after(C, '        activityResumeTime = System.currentTimeMillis();\n', '        if (org.nekograph.Hook.chatSettingsChanged(dialog_id)) { checkThemeEmoticonOrWallpaper(); updateBottomOverlay(); updateVisibleRows(); } // NEKO:CS3\n')

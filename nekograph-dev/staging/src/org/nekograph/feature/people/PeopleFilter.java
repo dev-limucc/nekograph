@@ -8,7 +8,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 
 import java.util.function.IntConsumer;
@@ -26,7 +26,7 @@ public final class PeopleFilter {
     }
 
     /** Admins are known to the chat, not to the user, so the caller sorts them out itself. */
-    public static boolean fits(int account, TLRPC.User user, int kind) {
+    public static boolean fits(int account, TLGen_User user, int kind) {
         if (user == null) return false;
         final MessagesController mc = MessagesController.getInstance(account);
         switch (kind) {
@@ -45,7 +45,7 @@ public final class PeopleFilter {
         }
     }
 
-    public static boolean isOnline(int account, TLRPC.User user) {
+    public static boolean isOnline(int account, TLGen_User user) {
         return user.id != UserConfig.getInstance(account).getClientUserId()
                 && (user.status != null && user.status.expires > ConnectionsManager.getInstance(account).getCurrentTime() || MessagesController.getInstance(account).onlinePrivacy.containsKey(user.id));
     }

@@ -22,6 +22,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.LaunchActivity;
@@ -128,25 +129,25 @@ public final class StatsTest {
 
     private static void requests(int account) {
         final MessagesController mc = MessagesController.getInstance(account);
-        final TLRPC.TL_messages_getHistory whole = (TLRPC.TL_messages_getHistory) new Source(account, GROUP, 0).before(500);
+        final TLMethod_messages_getHistory whole = (TLMethod_messages_getHistory) new Source(account, GROUP, 0).before(500);
         is("a chat", whole.peer.channel_id + " " + whole.offset_id + " " + whole.limit, -GROUP + " 500 100");
-        final TLRPC.TL_messages_getReplies topic = (TLRPC.TL_messages_getReplies) new Source(account, GROUP, 55).before(500);
+        final TLMethod_messages_getReplies topic = (TLMethod_messages_getReplies) new Source(account, GROUP, 55).before(500);
         is("a topic", topic.peer.channel_id + " " + topic.msg_id + " " + topic.offset_id, -GROUP + " 55 500");
-        final TLRPC.TL_channel direct = new TLRPC.TL_channel();
+        final TLGen_Chat_channel direct = new TLGen_Chat_channel();
         direct.id = -DIRECT;
         direct.title = "Direct messages";
         direct.megagroup = direct.monoforum = true;
         direct.photo = new TLRPC.TL_chatPhotoEmpty();
         mc.putChat(direct, false);
-        final TLRPC.TL_messages_getSavedHistory talk = (TLRPC.TL_messages_getSavedHistory) new Source(account, DIRECT, PERSON + 1).before(500);
+        final TLMethod_messages_getSavedHistory talk = (TLMethod_messages_getSavedHistory) new Source(account, DIRECT, PERSON + 1).before(500);
         is("a talk of a channel", talk.parent_peer.channel_id + " " + talk.peer.user_id + " " + talk.offset_id, -DIRECT + " " + (PERSON + 1) + " 500");
         final Recap november = new Recap(account, NOVEMBER);
-        final TLRPC.TL_messages_search mine = (TLRPC.TL_messages_search) november.request(GROUP, 0);
+        final TLMethod_messages_search mine = (TLMethod_messages_search) november.request(GROUP, 0);
         is("my part of a group in one month", mine.min_date + " " + mine.max_date + " " + (mine.from_id != null), at(NOVEMBER, 1, 0, 0) - 1 + " " + at(NOVEMBER + 1, 1, 0, 0) + " " + (UserConfig.getInstance(account).getClientUserId() != 0));
-        final TLRPC.TL_messages_getHistory private1 = (TLRPC.TL_messages_getHistory) november.request(PERSON + 1, 0), private2 = (TLRPC.TL_messages_getHistory) november.request(PERSON + 1, 300);
+        final TLMethod_messages_getHistory private1 = (TLMethod_messages_getHistory) november.request(PERSON + 1, 0), private2 = (TLMethod_messages_getHistory) november.request(PERSON + 1, 300);
         is("a private chat from the end of the month back", private1.offset_date + " " + private1.offset_id + " " + private2.offset_date + " " + private2.offset_id, at(NOVEMBER + 1, 1, 0, 0) + " 0 0 300");
         final Recap running = new Recap(account, Recap.month(Calendar.getInstance()));
-        is("the running month from now back", ((TLRPC.TL_messages_getHistory) running.request(PERSON + 1, 0)).offset_date, 0);
+        is("the running month from now back", ((TLMethod_messages_getHistory) running.request(PERSON + 1, 0)).offset_date, 0);
     }
 
     // what is missing
@@ -233,7 +234,7 @@ public final class StatsTest {
             all.add(file);
         }
         final TLRPC.Message line = sent(account, new TLRPC.TL_messageService(), GROUP, 106, at(NOVEMBER, 3, 10, 0), PERSON + 1);
-        line.action = new TLRPC.TL_messageActionChatEditTitle();
+        line.action = new TLGen_MessageAction_messageActionChatEditTitle();
         line.action.title = "Test group 3";
         all.add(line);
         all.add(text(account, GROUP, 107, at(NOVEMBER, 3, 23, 50), PERSON + 2, "late \u2764\uFE0F"));
@@ -241,7 +242,7 @@ public final class StatsTest {
         all.add(text(account, GROUP, 109, at(NOVEMBER, 4, 9, 15), GROUP, "from the admins \uD83D\uDC4D"));
         all.add(text(account, GROUP, 110, at(NOVEMBER, 5, 9, 45), CHANNEL, "from a channel"));
         final TLRPC.Message forwarded = text(account, GROUP, 111, at(NOVEMBER, 5, 14, 0), ME, "\uD83D\uDE21\uD83D\uDE21\uD83D\uDE21\uD83D\uDE21");
-        forwarded.fwd_from = new TLRPC.TL_messageFwdHeader();
+        forwarded.fwd_from = new TLGen_MessageFwdHeader_messageFwdHeader();
         forwarded.fwd_from.from_name = "Somebody";
         forwarded.fwd_from.flags |= 32;
         forwarded.fwd_from.date = forwarded.date;
@@ -301,8 +302,8 @@ public final class StatsTest {
                     put(account, PERSON + 6, talk, 0, 101);
                     put(account, GROUP, group, 0, 201);
                     loaded(account, 0, Integer.MAX_VALUE, 0);
-                    Proof.forget(account, TLRPC.TL_messages_getHistory.class);
-                    Proof.forget(account, TLRPC.TL_messages_search.class);
+                    Proof.forget(account, TLMethod_messages_getHistory.class);
+                    Proof.forget(account, TLMethod_messages_search.class);
                     after(account, () -> LaunchActivity.getLastFragment().presentFragment(page, false, true));
                 })
                 .until(4000, () -> button(page) != null)
@@ -313,17 +314,17 @@ public final class StatsTest {
                     Check.shows("the chat list is loaded to its end: nothing is said about it", seen, getString(R.string.NekoRecapCut), false);
                     page.onClick(button(page), null, 0, 0, 0);
                 })
-                .until(3000, () -> Proof.asked(account, TLRPC.TL_messages_getHistory.class) != null)
-                .then(0, () -> Proof.refuse(account, TLRPC.TL_messages_getHistory.class, 400, "CHANNEL_PRIVATE"))
-                .until(3000, () -> Proof.asked(account, TLRPC.TL_messages_search.class) != null)
+                .until(3000, () -> Proof.asked(account, TLMethod_messages_getHistory.class) != null)
+                .then(0, () -> Proof.refuse(account, TLMethod_messages_getHistory.class, 400, "CHANNEL_PRIVATE"))
+                .until(3000, () -> Proof.asked(account, TLMethod_messages_search.class) != null)
                 .then(0, () -> {
-                    Proof.that(Proof.asked(account, TLRPC.TL_messages_search.class) != null, "Telegram refuses one chat: the next one is asked for", "not asked");
-                    final TLRPC.TL_messages_messages found = new TLRPC.TL_messages_messages();
+                    Proof.that(Proof.asked(account, TLMethod_messages_search.class) != null, "Telegram refuses one chat: the next one is asked for", "not asked");
+                    final TLGen_messages_Messages_messages found = new TLGen_messages_Messages_messages();
                     for (int i = 5; i > 0; i--) found.messages.add(mine(account, 190 + i, at(month, 1, 7, i), false));
-                    Proof.answer(account, TLRPC.TL_messages_search.class, found);
+                    Proof.answer(account, TLMethod_messages_search.class, found);
                 })
-                .until(3000, () -> Proof.asked(account, TLRPC.TL_messages_search.class) != null)
-                .then(0, () -> Proof.answer(account, TLRPC.TL_messages_search.class, new TLRPC.TL_messages_messages()))
+                .until(3000, () -> Proof.asked(account, TLMethod_messages_search.class) != null)
+                .then(0, () -> Proof.answer(account, TLMethod_messages_search.class, new TLGen_messages_Messages_messages()))
                 .then(900, () -> {
                     final String seen = Check.texts(page.getFragmentView());
                     Check.shows("the refused chat stays not complete", seen, incomplete(1), true);
@@ -441,7 +442,7 @@ public final class StatsTest {
     private static void put(int account, long dialog, List<TLRPC.Message> messages, int... holes) {
         final MessagesController mc = MessagesController.getInstance(account);
         if (mc.getUser(ME) == null) {
-            final TLRPC.TL_user me = new TLRPC.TL_user();
+            final TLGen_User_user me = new TLGen_User_user();
             me.id = ME;
             me.first_name = "Myself";
             me.flags |= 2;
@@ -450,12 +451,12 @@ public final class StatsTest {
         sql(account, "DELETE FROM messages_v2 WHERE uid = " + dialog);
         sql(account, "DELETE FROM messages_holes WHERE uid = " + dialog);
         for (int i = 0; i < holes.length; i += 2) sql(account, "INSERT INTO messages_holes VALUES(" + dialog + ", " + holes[i] + ", " + holes[i + 1] + ")");
-        final TLRPC.TL_messages_messages list = new TLRPC.TL_messages_messages();
+        final TLGen_messages_Messages_messages list = new TLGen_messages_Messages_messages();
         list.messages.addAll(messages);
         MessagesStorage.getInstance(account).putMessages(list, dialog, -1, 0, false, 0, 0);
         final TLRPC.Message last = messages.get(messages.size() - 1);
         sql(account, "UPDATE dialogs SET unread_count = 0, date = " + last.date + ", last_mid = " + last.id + ", inbox_max = " + last.id + ", outbox_max = " + last.id + " WHERE did = " + dialog);
-        final TLRPC.Dialog in = mc.dialogs_dict.get(dialog);
+        final TLGen_Dialog in = mc.dialogs_dict.get(dialog);
         if (in != null) in.top_message = in.read_inbox_max_id = in.read_outbox_max_id = last.id;
         mc.dialogs_read_inbox_max.put(dialog, last.id);
     }

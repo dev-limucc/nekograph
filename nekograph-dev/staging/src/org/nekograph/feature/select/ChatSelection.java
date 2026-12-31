@@ -24,6 +24,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.ChatActivity;
 
 import java.util.ArrayList;
@@ -223,7 +224,7 @@ public final class ChatSelection {
             final boolean all = chat instanceof MultiChatPage, secret = chat.getCurrentEncryptedChat() != null;
             final List<MessageObject> list = new ArrayList<>();
             for (MessageObject m : chat.messages) {
-                if (m.contentType == 0 && (secret ? m.isSent() : m.getId() > 0) && !m.isSponsored() && !BlockedPeople.hides(chat, m) && (all || !Kept.isDeleted(m))) list.add(m);
+                if (m.contentType == ChatItemType.MESSAGE && (secret ? m.isSent() : m.getId() > 0) && !m.isSponsored() && !BlockedPeople.hides(chat, m) && (all || !Kept.isDeleted(m))) list.add(m);
             }
             Between.select(list, m -> selected[m.getDialogId() == chat.getDialogId() ? 0 : 1].indexOfKey(m.getId()) >= 0, toggle);
             toggle.run(null);

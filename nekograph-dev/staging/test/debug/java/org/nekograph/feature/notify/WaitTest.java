@@ -8,6 +8,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.SharedConfig.BackgroundActivityPrefs;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -21,10 +22,10 @@ public final class WaitTest {
     /** As if somebody were logged in; only in memory, and only to be used without a network. */
     public static String signed(boolean in) throws Exception {
         if (in) {
-            final TLRPC.User user = new TLRPC.TL_user();
+            final TLGen_User user = new TLGen_User_user();
             user.id = 880000099L;
             user.first_name = "Nobody";
-            user.status = new TLRPC.TL_userStatusEmpty();
+            user.status = new TLGen_UserStatus_userStatusEmpty();
             user.photo = new TLRPC.TL_userProfilePhotoEmpty();
             UserConfig.getInstance(0).setCurrentUser(user);
             MessagesController.getInstance(0).putUser(user, false);

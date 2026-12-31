@@ -5,6 +5,7 @@ import org.nekograph.Proof;
 import org.telegram.messenger.MessageObject;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.AvatarPreviewer.MenuItem;
 import org.telegram.ui.Cells.ChatMessageCell;
@@ -25,12 +26,12 @@ public final class MemberTest {
 
     public static String run(int account) {
         final ChatActivity chat = Proof.chat();
-        final TLRPC.Chat group = chat.getCurrentChat();
+        final TLGen_Chat group = chat.getCurrentChat();
         final ChatMessageCell cell = written(chat);
-        final TLRPC.User person = chat.getMessagesController().getUser(cell.getMessageObject().getSenderId());
+        final TLGen_User person = chat.getMessagesController().getUser(cell.getMessageObject().getSenderId());
         final TLRPC.UserProfilePhoto before = person.photo;
         final boolean owner = group.creator;
-        final TLRPC.TL_channel channel = new TLRPC.TL_channel();
+        final TLGen_Chat_channel channel = new TLGen_Chat_channel();
         channel.id = 990_900;
         channel.title = "Made up";
         channel.username = "made_up_channel";
@@ -50,7 +51,7 @@ public final class MemberTest {
                     Check.same("a person with a picture has the pictures too", READ + " AVATAR PERMISSION KICK", lines(chat, cell, person));
                     Check.same("a channel that writes here has all but the permissions", READ + " KICK", lines(chat, cell, channel));
                     Check.same("the group itself cannot be removed from itself", false, lines(chat, cell, group).contains("KICK"));
-                    final TLRPC.TL_user me = new TLRPC.TL_user();
+                    final TLGen_User_user me = new TLGen_User_user();
                     me.id = chat.getUserConfig().getClientUserId();
                     Check.same("neither can I", false, lines(chat, cell, me).contains("KICK"));
                     MemberMenu.more(chat, cell, person).get(MenuItem.AVATAR).run();
@@ -65,14 +66,14 @@ public final class MemberTest {
                     final BaseFragment top = LaunchActivity.getLastFragment();
                     Proof.that(top instanceof ChatRightsEditActivity, "the line of the permissions opens those of this person", top.getClass().getSimpleName());
                     top.finishFragment(false);
-                    Proof.forget(account, TLRPC.TL_channels_editBanned.class);
+                    Proof.forget(account, TLMethod_channels_editBanned.class);
                     MemberMenu.more(chat, cell, person).get(MenuItem.KICK).run();
                 })
-                .until(3000, () -> Proof.asked(account, TLRPC.TL_channels_editBanned.class) != null)
+                .until(3000, () -> Proof.asked(account, TLMethod_channels_editBanned.class) != null)
                 .then(0, () -> {
-                    final TLRPC.TL_channels_editBanned asked = Proof.asked(account, TLRPC.TL_channels_editBanned.class) == null ? null : Proof.asked(account, TLRPC.TL_channels_editBanned.class).getValue();
+                    final TLMethod_channels_editBanned asked = Proof.asked(account, TLMethod_channels_editBanned.class) == null ? null : Proof.asked(account, TLMethod_channels_editBanned.class).getValue();
                     Proof.that(asked != null && asked.channel.channel_id == group.id && asked.participant.user_id == person.id, "and the last one removes this person from this group", asked == null ? "nothing is asked for" : asked.participant.user_id);
-                    Proof.forget(account, TLRPC.TL_channels_editBanned.class);
+                    Proof.forget(account, TLMethod_channels_editBanned.class);
                     group.creator = owner;
                     person.photo = before;
                 })

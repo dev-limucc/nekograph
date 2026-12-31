@@ -25,6 +25,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.SendMessageChatArguments;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.AudioPlayerAlert;
@@ -367,16 +368,16 @@ public final class Files3Test {
                         }
                     }, () -> sent[0] = true);
                 })
-                .until(3000, () -> Proof.asked(account, TLRPC.TL_contacts_resolveUsername.class) != null)
-                .then(0, () -> Proof.answer(account, TLRPC.TL_contacts_resolveUsername.class, bot()))
-                .until(3000, () -> Proof.asked(account, TLRPC.TL_messages_getInlineBotResults.class) != null)
-                .then(0, () -> Proof.answer(account, TLRPC.TL_messages_getInlineBotResults.class, found()))
-                .until(4000, () -> Proof.asked(account, TLRPC.TL_messages_sendInlineBotResult.class) != null)
+                .until(3000, () -> Proof.asked(account, TLMethod_contacts_resolveUsername.class) != null)
+                .then(0, () -> Proof.answer(account, TLMethod_contacts_resolveUsername.class, bot()))
+                .until(3000, () -> Proof.asked(account, TLMethod_messages_getInlineBotResults.class) != null)
+                .then(0, () -> Proof.answer(account, TLMethod_messages_getInlineBotResults.class, found()))
+                .until(4000, () -> Proof.asked(account, TLMethod_messages_sendInlineBotResult.class) != null)
                 .then(300, () -> {
-                    final TLRPC.TL_messages_sendInlineBotResult film = Proof.asked(account, TLRPC.TL_messages_sendInlineBotResult.class).getValue();
-                    final TLRPC.InputQuickReplyShortcut reply = film.quick_reply_shortcut;
-                    Proof.that(sent[0] && reply instanceof TLRPC.TL_inputQuickReplyShortcut && "hello".equals(((TLRPC.TL_inputQuickReplyShortcut) reply).shortcut), "the video of a link among the quick replies becomes one of them", sent[0] + ", " + reply);
-                    final TLRPC.InputPeer person = film.reply_to instanceof TLRPC.TL_inputReplyToMonoForum ? film.reply_to.monoforum_peer_id : null;
+                    final TLMethod_messages_sendInlineBotResult film = Proof.asked(account, TLMethod_messages_sendInlineBotResult.class).getValue();
+                    final TLGen_InputQuickReplyShortcut reply = film.quick_reply_shortcut;
+                    Proof.that(sent[0] && reply instanceof TLGen_InputQuickReplyShortcut_inputQuickReplyShortcut && "hello".equals(((TLGen_InputQuickReplyShortcut_inputQuickReplyShortcut) reply).shortcut), "the video of a link among the quick replies becomes one of them", sent[0] + ", " + reply);
+                    final TLGen_InputPeer person = film.reply_to instanceof TLGen_InputReplyTo_inputReplyToMonoForum ? film.reply_to.monoforum_peer_id : null;
                     Proof.that(person != null && person.user_id == OTHER, "and in the direct messages of a channel it goes to the person of that topic", film.reply_to);
                 });
     }
@@ -421,7 +422,7 @@ public final class Files3Test {
 
     /** Where the video of a bot is refused, or would go to the wrong place. */
     private static void plain() {
-        final TLRPC.TL_channel closed = new TLRPC.TL_channel();
+        final TLGen_Chat_channel closed = new TLGen_Chat_channel();
         closed.id = 990_901;
         closed.title = "Made up";
         closed.megagroup = true;
@@ -452,29 +453,29 @@ public final class Files3Test {
         Proof.that(taken.isEmpty(), "a link stays a link in a welcome message, in a suggested post and in a group without videos", taken);
     }
 
-    private static TLRPC.TL_contacts_resolvedPeer bot() {
-        final TLRPC.TL_user bot = new TLRPC.TL_user();
+    private static TLGen_contacts_ResolvedPeer bot() {
+        final TLGen_User_user bot = new TLGen_User_user();
         bot.id = 880_000_099L;
         bot.access_hash = 1;
         bot.first_name = "Videos";
         bot.flags |= 1 | 2;
         bot.bot = true;
-        final TLRPC.TL_contacts_resolvedPeer answer = new TLRPC.TL_contacts_resolvedPeer();
-        answer.peer = new TLRPC.TL_peerUser();
+        final TLGen_contacts_ResolvedPeer answer = new TLGen_contacts_ResolvedPeer();
+        answer.peer = new TLGen_Peer_peerUser();
         answer.peer.user_id = bot.id;
         answer.users.add(bot);
         return answer;
     }
 
-    private static TLRPC.TL_messages_botResults found() {
-        final TLRPC.TL_botInlineMediaResult video = new TLRPC.TL_botInlineMediaResult();
+    private static TLGen_messages_BotResults_botResults found() {
+        final TLGen_BotInlineResult_botInlineMediaResult video = new TLGen_BotInlineResult_botInlineMediaResult();
         video.id = "g.1";
         video.type = "video";
         video.document = Queue2Test.document(FILM, "video/mp4", Queue2Test.round()).document;
         video.document.attributes.get(0).round_message = false;
-        video.send_message = new TLRPC.TL_botInlineMessageMediaAuto();
+        video.send_message = new TLGen_BotInlineMessage_botInlineMessageMediaAuto();
         video.send_message.message = "";
-        final TLRPC.TL_messages_botResults answer = new TLRPC.TL_messages_botResults();
+        final TLGen_messages_BotResults_botResults answer = new TLGen_messages_BotResults_botResults();
         answer.query_id = 7;
         answer.results.add(video);
         return answer;

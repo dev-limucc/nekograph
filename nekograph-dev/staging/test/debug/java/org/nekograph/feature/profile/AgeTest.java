@@ -3,7 +3,7 @@ package org.nekograph.feature.profile;
 import static org.nekograph.feature.profile.AccountAge.KNOWN;
 
 import org.nekograph.Check;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 /** The estimated month of a registration. */
 public final class AgeTest {
@@ -31,10 +31,10 @@ public final class AgeTest {
         Check.same("before the first one", KNOWN[0][1], AccountAge.estimate(1, NOW));
         Check.same("never later than now", NOW, AccountAge.estimate(9_000_000_000L, NOW));
 
-        final TLRPC.User user = user(), bot = user(), gone = user();
+        final TLGen_User user = user(), bot = user(), gone = user();
         bot.bot = true;
         gone.deleted = true;
-        final TLRPC.PeerSettings told = new TLRPC.TL_peerSettings();
+        final TLGen_PeerSettings told = new TLGen_PeerSettings_peerSettings();
         told.registration_month = "03.2019";
         final boolean before = AccountAge.guess.on();
         AccountAge.guess.set(false);
@@ -42,15 +42,15 @@ public final class AgeTest {
         Check.same("off: the month of Telegram", "March 2019", AccountAge.of(user, told));
         AccountAge.guess.set(true);
         Check.same("on: a guess", "~ July 2017", AccountAge.of(user, null));
-        Check.same("on: a guess when Telegram tells no month", "~ July 2017", AccountAge.of(user, new TLRPC.TL_peerSettings()));
+        Check.same("on: a guess when Telegram tells no month", "~ July 2017", AccountAge.of(user, new TLGen_PeerSettings_peerSettings()));
         Check.same("on: the month of Telegram wins", "March 2019", AccountAge.of(user, told));
         Check.same("on: not for a bot", "", AccountAge.of(bot, null));
         Check.same("on: not for a deleted account", "", AccountAge.of(gone, null));
         AccountAge.guess.set(before);
     }
 
-    private static TLRPC.User user() {
-        final TLRPC.User user = new TLRPC.TL_user();
+    private static TLGen_User user() {
+        final TLGen_User user = new TLGen_User_user();
         user.id = 400169472;
         return user;
     }
